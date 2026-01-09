@@ -236,10 +236,94 @@ async function getMe(req, res) {
   })
 }
 
+async function updateProfile(req, res, next) {
+  try {
+    const user = req.user
+    const { fullName, phone, gender, dob, address, settings } = req.body
+
+    if (phone) {
+      const existingPhone = await User.findOne({
+        phone: phone.trim(),
+        _id: { $ne: user._id }
+      })
+      if (existingPhone) {
+        return res.status(409).json({ error: 'Số điện thoại đã được sử dụng' })
+      }
+      user.phone = phone.trim()
+    }
+
+    if (fullName !== undefined) {
+      user.profile.fullName = fullName.trim()
+    }
+
+    if (gender !== undefined) {
+      if (gender && !['male', 'female', 'other'].includes(gender)) {
+        return res.status(400).json({ error: 'Giới tính không hợp lệ' })
+      }
+      user.profile.gender = gender || undefined
+    }
+
+    if (dob !== undefined) {
+      if (dob) {
+        const dobDate = new Date(dob)
+        if (isNaN(dobDate.getTime())) {
+          return res.status(400).json({ error: 'Ngày sinh không hợp lệ' })
+        }
+        user.profile.dob = dobDate
+      } else {
+        user.profile.dob = undefined
+      }
+    }
+
+    if (address !== undefined) {
+      user.profile.address = {
+        city: address.city?.trim() || '',
+        district: address.district?.trim() || '',
+        ward: address.ward?.trim() || '',
+        addressLine: address.addressLine?.trim() || ''
+      }
+    }
+
+    if (settings !== undefined) {
+      if (typeof settings.marketingEmail === 'boolean') {
+        user.settings.marketingEmail = settings.marketingEmail
+      }
+      if (typeof settings.pushNotification === 'boolean') {
+        user.settings.pushNotification = settings.pushNotification
+      }
+    }
+
+    await user.save()
+
+    res.json({
+      message: 'Cập nhật thông tin thành công',
+      user: {
+        id: user._id,
+        email: user.email,
+        phone: user.phone || '',
+        profile: {
+          fullName: user.profile?.fullName || '',
+          avatarUrl: user.profile?.avatarUrl || '',
+          gender: user.profile?.gender || '',
+          dob: user.profile?.dob || null,
+          address: user.profile?.address || {}
+        },
+        roles: user.roles,
+        isAdmin: user.roles.includes('admin'),
+        settings: user.settings || {},
+        createdAt: user.createdAt
+      }
+    })
+  } catch (err) {
+    next(err)
+  }
+}
+
 module.exports = {
   register,
   verifyOtp,
   resendOtp,
   login,
-  getMe
+  getMe,
+  updateProfile
 }

@@ -8,6 +8,7 @@ export const ROUTES = {
   LOGIN: '/login',
   REGISTER: '/register',
   PROFILE: '/tai-khoan',
+  EDIT_PROFILE: '/tai-khoan/chinh-sua',
   ADMIN: '/quan-tri'
 }
 

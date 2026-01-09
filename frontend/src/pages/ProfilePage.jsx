@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, Link } from 'react-router-dom'
 import { Header, Footer } from '../components/layout'
 import { STORAGE_KEYS, ROUTES } from '../utils/constants'
 
@@ -100,7 +100,15 @@ export default function ProfilePage() {
 
       <main className="pt-24 pb-16">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-8">Thông tin tài khoản</h1>
+          <div className="flex items-center justify-between mb-8">
+            <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">Thông tin tài khoản</h1>
+            <Link
+              to={ROUTES.EDIT_PROFILE}
+              className="px-5 py-2.5 font-semibold text-white bg-gradient-to-r from-orange-500 to-amber-500 rounded-xl hover:shadow-lg hover:shadow-orange-500/25 transition-all"
+            >
+              ✏️ Chỉnh sửa
+            </Link>
+          </div>
 
           <div className="bg-white rounded-2xl shadow-sm overflow-hidden">
             {/* Avatar & Basic Info */}

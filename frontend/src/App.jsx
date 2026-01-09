@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 
-import { HomePage, AuthPage, ProfilePage } from './pages'
+import { HomePage, AuthPage, ProfilePage, EditProfilePage } from './pages'
 
 function ScrollToTop() {
   const { pathname } = useLocation()
@@ -22,6 +22,7 @@ export default function App() {
         <Route path="/login" element={<AuthPage />} />
         <Route path="/register" element={<AuthPage />} />
         <Route path="/tai-khoan" element={<ProfilePage />} />
+        <Route path="/tai-khoan/chinh-sua" element={<EditProfilePage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </>
