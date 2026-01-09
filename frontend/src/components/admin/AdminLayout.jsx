@@ -1,0 +1,165 @@
+import { useState, useEffect } from 'react'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { STORAGE_KEYS, ROUTES } from '../../utils/constants'
+
+export default function AdminLayout({ children }) {
+  const location = useLocation()
+  const navigate = useNavigate()
+  const [sidebarOpen, setSidebarOpen] = useState(true)
+  const [user, setUser] = useState(null)
+
+  useEffect(() => {
+    const storedUser = localStorage.getItem(STORAGE_KEYS.USER)
+    if (storedUser) {
+      try {
+        const userData = JSON.parse(storedUser)
+        setUser(userData)
+        // Check if user is admin
+        if (!userData.roles?.includes('admin')) {
+          navigate(ROUTES.HOME)
+        }
+      } catch {
+        navigate(ROUTES.LOGIN)
+      }
+    } else {
+      navigate(ROUTES.LOGIN)
+    }
+  }, [navigate])
+
+  const handleLogout = async () => {
+    const token = localStorage.getItem(STORAGE_KEYS.TOKEN)
+    if (token) {
+      try {
+        const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api'
+        await fetch(`${API_URL}/auth/logout`, {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${token}` }
+        })
+      } catch {
+        // Ignore error
+      }
+    }
+    localStorage.removeItem(STORAGE_KEYS.TOKEN)
+    localStorage.removeItem(STORAGE_KEYS.USER)
+    navigate(ROUTES.LOGIN)
+  }
+
+  const menuItems = [
+    { icon: '📊', label: 'Tổng quan', path: '/quan-tri', exact: true },
+    { icon: '📦', label: 'Sản phẩm', path: '/quan-tri/san-pham' },
+    { icon: '🛍️', label: 'Đơn hàng', path: '/quan-tri/don-hang' },
+    { icon: '👥', label: 'Khách hàng', path: '/quan-tri/khach-hang' },
+    { icon: '📂', label: 'Danh mục', path: '/quan-tri/danh-muc' },
+    { icon: '🎫', label: 'Khuyến mãi', path: '/quan-tri/khuyen-mai' },
+    { icon: '💬', label: 'Liên hệ', path: '/quan-tri/lien-he' },
+    { icon: '⚙️', label: 'Cài đặt', path: '/quan-tri/cai-dat' },
+  ]
+
+  const isActive = (item) => {
+    if (item.exact) {
+      return location.pathname === item.path
+    }
+    return location.pathname.startsWith(item.path)
+  }
+
+  if (!user) return null
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      {/* Sidebar */}
+      <aside
+        className={`fixed top-0 left-0 h-full bg-white shadow-lg transition-all duration-300 z-40 ${
+          sidebarOpen ? 'w-64' : 'w-20'
+        }`}
+      >
+        <div className="flex items-center justify-between p-4 border-b">
+          {sidebarOpen && (
+            <Link to={ROUTES.HOME} className="flex items-center gap-2">
+              <span className="text-2xl">🐾</span>
+              <span className="text-xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-orange-500 to-amber-500">
+                PawHouse
+              </span>
+            </Link>
+          )}
+          <button
+            onClick={() => setSidebarOpen(!sidebarOpen)}
+            className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+          >
+            {sidebarOpen ? '◀' : '▶'}
+          </button>
+        </div>
+
+        <nav className="p-4 space-y-2">
+          {menuItems.map((item) => (
+            <Link
+              key={item.path}
+              to={item.path}
+              className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${
+                isActive(item)
+                  ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-md'
+                  : 'text-gray-700 hover:bg-orange-50'
+              }`}
+            >
+              <span className="text-xl">{item.icon}</span>
+              {sidebarOpen && <span className="font-medium">{item.label}</span>}
+            </Link>
+          ))}
+        </nav>
+
+        <div className="absolute bottom-0 left-0 right-0 p-4 border-t">
+          <button
+            onClick={handleLogout}
+            className="flex items-center gap-3 px-4 py-3 w-full rounded-lg text-red-600 hover:bg-red-50 transition-colors"
+          >
+            <span className="text-xl">🚪</span>
+            {sidebarOpen && <span className="font-medium">Đăng xuất</span>}
+          </button>
+        </div>
+      </aside>
+
+      {/* Main Content */}
+      <div
+        className={`transition-all duration-300 ${
+          sidebarOpen ? 'ml-64' : 'ml-20'
+        }`}
+      >
+        {/* Top Header */}
+        <header className="bg-white shadow-sm sticky top-0 z-30">
+          <div className="flex items-center justify-between px-6 py-4">
+            <div>
+              <h1 className="text-2xl font-bold text-gray-900">
+                Quản trị viên
+              </h1>
+              <p className="text-sm text-gray-500">
+                Xin chào, {user?.profile?.fullName || user?.email}
+              </p>
+            </div>
+
+            <div className="flex items-center gap-4">
+              <Link
+                to={ROUTES.HOME}
+                className="px-4 py-2 text-gray-600 hover:text-orange-500 transition-colors"
+              >
+                🏠 Trang chủ
+              </Link>
+              <div className="relative">
+                <button className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
+                  <span className="text-xl">🔔</span>
+                  <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span>
+                </button>
+              </div>
+              <div className="w-10 h-10 rounded-full bg-gradient-to-r from-orange-500 to-amber-500 flex items-center justify-center text-white font-semibold">
+                {user?.profile?.fullName?.charAt(0)?.toUpperCase() || user?.email?.charAt(0)?.toUpperCase()}
+              </div>
+            </div>
+          </div>
+        </header>
+
+        {/* Page Content */}
+        <main className="p-6">
+          {children}
+        </main>
+      </div>
+    </div>
+  )
+}
