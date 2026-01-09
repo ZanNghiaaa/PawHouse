@@ -26,7 +26,19 @@ export default function Header() {
     }
   }, [])
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    const token = localStorage.getItem(STORAGE_KEYS.TOKEN)
+    if (token) {
+      try {
+        const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api'
+        await fetch(`${API_URL}/auth/logout`, {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${token}` }
+        })
+      } catch {
+        // Ignore error, still logout locally
+      }
+    }
     localStorage.removeItem(STORAGE_KEYS.TOKEN)
     localStorage.removeItem(STORAGE_KEYS.USER)
     setUser(null)

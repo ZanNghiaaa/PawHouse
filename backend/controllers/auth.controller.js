@@ -319,11 +319,24 @@ async function updateProfile(req, res, next) {
   }
 }
 
+async function logout(req, res, next) {
+  try {
+    const user = req.user
+    user.tokenVersion += 1
+    await user.save()
+
+    res.json({ message: 'Đăng xuất thành công' })
+  } catch (err) {
+    next(err)
+  }
+}
+
 module.exports = {
   register,
   verifyOtp,
   resendOtp,
   login,
   getMe,
-  updateProfile
+  updateProfile,
+  logout
 }

@@ -10,5 +10,6 @@ router.post('/resend-otp', authController.resendOtp)
 router.post('/login', authController.login)
 router.get('/me', authenticate, authController.getMe)
 router.put('/profile', authenticate, authController.updateProfile)
+router.post('/logout', authenticate, authController.logout)
 
 module.exports = router
