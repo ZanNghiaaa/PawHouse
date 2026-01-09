@@ -1,15 +1,38 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
+import { STORAGE_KEYS, ROUTES } from '../../utils/constants'
 
 export default function Header() {
+  const navigate = useNavigate()
   const [isScrolled, setIsScrolled] = useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const [user, setUser] = useState(null)
+  const [dropdownOpen, setDropdownOpen] = useState(false)
 
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 50)
     window.addEventListener('scroll', handleScroll)
     return () => window.removeEventListener('scroll', handleScroll)
   }, [])
+
+  useEffect(() => {
+    const storedUser = localStorage.getItem(STORAGE_KEYS.USER)
+    if (storedUser) {
+      try {
+        setUser(JSON.parse(storedUser))
+      } catch {
+        setUser(null)
+      }
+    }
+  }, [])
+
+  const handleLogout = () => {
+    localStorage.removeItem(STORAGE_KEYS.TOKEN)
+    localStorage.removeItem(STORAGE_KEYS.USER)
+    setUser(null)
+    setDropdownOpen(false)
+    navigate(ROUTES.HOME)
+  }
 
   return (
     <header
@@ -46,18 +69,66 @@ export default function Header() {
 
           <div className="flex items-center gap-4">
             <div className="hidden lg:flex items-center gap-2">
-              <Link
-                to="/login"
-                className="px-4 py-2 rounded-full font-semibold text-gray-700 hover:bg-orange-50 transition-colors"
-              >
-                Đăng nhập
-              </Link>
-              <Link
-                to="/register"
-                className="px-5 py-2 rounded-full font-semibold text-white bg-gradient-to-r from-orange-500 to-amber-500 shadow-md shadow-orange-500/25 hover:shadow-lg hover:shadow-orange-500/35 hover:-translate-y-0.5 transition-all"
-              >
-                Đăng ký
-              </Link>
+              {user ? (
+                <div className="relative">
+                  <button
+                    onClick={() => setDropdownOpen(!dropdownOpen)}
+                    className="flex items-center gap-2 px-4 py-2 rounded-full hover:bg-orange-50 transition-colors"
+                  >
+                    <div className="w-8 h-8 rounded-full bg-orange-100 flex items-center justify-center">
+                      <span className="text-orange-600 font-semibold">
+                        {user.fullName?.charAt(0)?.toUpperCase() || user.email?.charAt(0)?.toUpperCase()}
+                      </span>
+                    </div>
+                    <span className="font-medium text-gray-700 max-w-[120px] truncate">
+                      {user.fullName || user.email}
+                    </span>
+                    <span className={`transition-transform ${dropdownOpen ? 'rotate-180' : ''}`}>▼</span>
+                  </button>
+                  {dropdownOpen && (
+                    <div className="absolute right-0 mt-2 w-48 bg-white rounded-xl shadow-lg border py-2 z-50">
+                      <Link
+                        to={ROUTES.PROFILE}
+                        onClick={() => setDropdownOpen(false)}
+                        className="block px-4 py-2 text-gray-700 hover:bg-orange-50 transition-colors"
+                      >
+                        👤 Tài khoản
+                      </Link>
+                      {user.isAdmin && (
+                        <Link
+                          to={ROUTES.ADMIN}
+                          onClick={() => setDropdownOpen(false)}
+                          className="block px-4 py-2 text-gray-700 hover:bg-orange-50 transition-colors"
+                        >
+                          ⚙️ Quản trị
+                        </Link>
+                      )}
+                      <hr className="my-2" />
+                      <button
+                        onClick={handleLogout}
+                        className="w-full text-left px-4 py-2 text-red-600 hover:bg-red-50 transition-colors"
+                      >
+                        🚪 Đăng xuất
+                      </button>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <>
+                  <Link
+                    to="/login"
+                    className="px-4 py-2 rounded-full font-semibold text-gray-700 hover:bg-orange-50 transition-colors"
+                  >
+                    Đăng nhập
+                  </Link>
+                  <Link
+                    to="/register"
+                    className="px-5 py-2 rounded-full font-semibold text-white bg-gradient-to-r from-orange-500 to-amber-500 shadow-md shadow-orange-500/25 hover:shadow-lg hover:shadow-orange-500/35 hover:-translate-y-0.5 transition-all"
+                  >
+                    Đăng ký
+                  </Link>
+                </>
+              )}
             </div>
             <button className="hidden sm:flex items-center gap-2 px-4 py-2 rounded-full bg-orange-50 hover:bg-orange-100 transition-colors">
               <span>🔍</span>
@@ -85,22 +156,40 @@ export default function Header() {
               </a>
             ))}
 
-            <div className="mt-2 grid grid-cols-2 gap-2">
-              <Link
-                to="/login"
-                onClick={() => setMobileMenuOpen(false)}
-                className="text-center px-4 py-3 rounded-xl font-semibold text-gray-700 bg-gray-50 hover:bg-orange-50 transition-colors"
-              >
-                Đăng nhập
-              </Link>
-              <Link
-                to="/register"
-                onClick={() => setMobileMenuOpen(false)}
-                className="text-center px-4 py-3 rounded-xl font-semibold text-white bg-gradient-to-r from-orange-500 to-amber-500 shadow-md shadow-orange-500/20 hover:shadow-lg hover:shadow-orange-500/30 transition-all"
-              >
-                Đăng ký
-              </Link>
-            </div>
+            {user ? (
+              <div className="mt-2 space-y-2">
+                <Link
+                  to={ROUTES.PROFILE}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="block text-center px-4 py-3 rounded-xl font-semibold text-gray-700 bg-gray-50 hover:bg-orange-50 transition-colors"
+                >
+                  👤 Tài khoản của tôi
+                </Link>
+                <button
+                  onClick={() => { handleLogout(); setMobileMenuOpen(false) }}
+                  className="w-full text-center px-4 py-3 rounded-xl font-semibold text-red-600 bg-red-50 hover:bg-red-100 transition-colors"
+                >
+                  🚪 Đăng xuất
+                </button>
+              </div>
+            ) : (
+              <div className="mt-2 grid grid-cols-2 gap-2">
+                <Link
+                  to="/login"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="text-center px-4 py-3 rounded-xl font-semibold text-gray-700 bg-gray-50 hover:bg-orange-50 transition-colors"
+                >
+                  Đăng nhập
+                </Link>
+                <Link
+                  to="/register"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="text-center px-4 py-3 rounded-xl font-semibold text-white bg-gradient-to-r from-orange-500 to-amber-500 shadow-md shadow-orange-500/20 hover:shadow-lg hover:shadow-orange-500/30 transition-all"
+                >
+                  Đăng ký
+                </Link>
+              </div>
+            )}
           </nav>
         </div>
       )}

@@ -220,9 +220,18 @@ async function getMe(req, res) {
     user: {
       id: user._id,
       email: user.email,
-      fullName: user.profile?.fullName || '',
+      phone: user.phone || '',
+      profile: {
+        fullName: user.profile?.fullName || '',
+        avatarUrl: user.profile?.avatarUrl || '',
+        gender: user.profile?.gender || '',
+        dob: user.profile?.dob || null,
+        address: user.profile?.address || {}
+      },
       roles: user.roles,
-      isAdmin: user.roles.includes('admin')
+      isAdmin: user.roles.includes('admin'),
+      settings: user.settings || {},
+      createdAt: user.createdAt
     }
   })
 }
