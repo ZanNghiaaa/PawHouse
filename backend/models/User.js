@@ -5,6 +5,8 @@ const userSchema = new mongoose.Schema({
   phone: { type: String, unique: true, sparse: true, trim: true },
   passwordHash: { type: String },
   status: { type: String, enum: ['active', 'banned', 'deleted'], default: 'active' },
+  isVerified: { type: Boolean, default: false },
+  tokenVersion: { type: Number, default: 0 },
 
   profile: {
     fullName: { type: String, trim: true },
