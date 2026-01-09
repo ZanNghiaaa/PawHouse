@@ -1,0 +1,48 @@
+const API_BASE = '/api'
+
+async function request(endpoint, options = {}) {
+  const url = `${API_BASE}${endpoint}`
+  const token = localStorage.getItem('pawhouse_token')
+
+  const headers = {
+    'Content-Type': 'application/json',
+    ...options.headers
+  }
+
+  if (token) {
+    headers.Authorization = `Bearer ${token}`
+  }
+
+  const res = await fetch(url, {
+    ...options,
+    headers
+  })
+
+  const data = await res.json()
+
+  if (!res.ok) {
+    const error = new Error(data.error || 'Request failed')
+    error.status = res.status
+    error.data = data
+    throw error
+  }
+
+  return data
+}
+
+export const api = {
+  get: (endpoint) => request(endpoint),
+  post: (endpoint, body) => request(endpoint, { method: 'POST', body: JSON.stringify(body) }),
+  put: (endpoint, body) => request(endpoint, { method: 'PUT', body: JSON.stringify(body) }),
+  delete: (endpoint) => request(endpoint, { method: 'DELETE' })
+}
+
+export const authApi = {
+  register: (data) => api.post('/auth/register', data),
+  verifyOtp: (data) => api.post('/auth/verify-otp', data),
+  resendOtp: (data) => api.post('/auth/resend-otp', data),
+  login: (data) => api.post('/auth/login', data),
+  me: () => api.get('/auth/me')
+}
+
+export default api
