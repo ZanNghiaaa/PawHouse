@@ -9,6 +9,7 @@ export const ROUTES = {
   REGISTER: '/register',
   PROFILE: '/tai-khoan',
   EDIT_PROFILE: '/tai-khoan/chinh-sua',
+
   ADMIN: '/quan-tri',
   ADMIN_PRODUCTS: '/quan-tri/san-pham',
   ADMIN_ORDERS: '/quan-tri/don-hang',
