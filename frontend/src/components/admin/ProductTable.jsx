@@ -1,0 +1,177 @@
+export default function ProductTable({
+  products,
+  categories,
+  onEdit,
+  onDelete,
+  onToggleStatus,
+}) {
+  const getCategoryNames = (categoryIds) => {
+    if (!categoryIds || categoryIds.length === 0) return "-";
+    return categoryIds
+      .map((id) => {
+        const catId = typeof id === "string" ? id : id._id;
+        const category = categories.find((c) => c._id === catId);
+        return category?.name || "";
+      })
+      .filter(Boolean)
+      .join(", ");
+  };
+
+  const formatPrice = (price) => {
+    if (!price) return "0đ";
+    return new Intl.NumberFormat("vi-VN", {
+      style: "currency",
+      currency: "VND",
+    }).format(price);
+  };
+
+  const formatDate = (date) => {
+    if (!date) return "-";
+    return new Date(date).toLocaleDateString("vi-VN");
+  };
+
+  if (products.length === 0) {
+    return (
+      <div className="bg-white rounded-lg shadow-md p-12 text-center">
+        <div className="text-6xl mb-4">📦</div>
+        <h3 className="text-xl font-semibold text-gray-900 mb-2">
+          Chưa có sản phẩm nào
+        </h3>
+        <p className="text-gray-600">Thêm sản phẩm đầu tiên để bắt đầu</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="bg-white rounded-lg shadow-md overflow-hidden">
+      <div className="overflow-x-auto">
+        <table className="min-w-full divide-y divide-gray-200">
+          <thead className="bg-gray-50">
+            <tr>
+              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                Sản phẩm
+              </th>
+              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                Thương hiệu
+              </th>
+              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                Danh mục
+              </th>
+              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                Trạng thái
+              </th>
+              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                Ngày tạo
+              </th>
+              <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                Thao tác
+              </th>
+            </tr>
+          </thead>
+          <tbody className="bg-white divide-y divide-gray-200">
+            {products.map((product) => {
+              const imageUrl =
+                product.images && product.images.length > 0
+                  ? typeof product.images[0] === "string"
+                    ? product.images[0]
+                    : product.images[0]?.url
+                  : null;
+
+              return (
+                <tr
+                  key={product._id}
+                  className="hover:bg-gray-50 transition-colors"
+                >
+                  <td className="px-6 py-4 whitespace-nowrap">
+                    <div className="flex items-center">
+                      <div className="h-12 w-12 flex-shrink-0">
+                        {imageUrl ? (
+                          <img
+                            className="h-12 w-12 rounded-lg object-cover border border-gray-200"
+                            src={imageUrl}
+                            alt={product.name}
+                            onError={(e) => {
+                              e.target.style.display = "none";
+                              e.target.nextElementSibling.style.display =
+                                "flex";
+                            }}
+                          />
+                        ) : null}
+                        <div
+                          className="h-12 w-12 rounded-lg bg-gray-200 flex items-center justify-center"
+                          style={{ display: imageUrl ? "none" : "flex" }}
+                        >
+                          <span className="text-gray-400 text-xl">📦</span>
+                        </div>
+                      </div>
+                      <div className="ml-4">
+                        <div className="text-sm font-medium text-gray-900">
+                          {product.name}
+                        </div>
+                        <div className="text-sm text-gray-500">
+                          {product.slug}
+                        </div>
+                      </div>
+                    </div>
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap">
+                    <div className="text-sm text-gray-900">
+                      {product.brand || "-"}
+                    </div>
+                  </td>
+                  <td className="px-6 py-4">
+                    <div className="text-sm text-gray-900 max-w-xs truncate">
+                      {getCategoryNames(product.categoryIds)}
+                    </div>
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap">
+                    <button
+                      onClick={() =>
+                        onToggleStatus(product._id, product.isActive)
+                      }
+                      className={`px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full transition-colors ${
+                        product.isActive
+                          ? "bg-green-100 text-green-800 hover:bg-green-200"
+                          : "bg-gray-100 text-gray-800 hover:bg-gray-200"
+                      }`}
+                    >
+                      {product.isActive ? "Hoạt động" : "Tạm ngưng"}
+                    </button>
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                    {formatDate(product.createdAt)}
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                    <div className="flex items-center justify-end gap-2">
+                      <button
+                        onClick={() => onEdit(product)}
+                        className="text-orange-600 hover:text-orange-900 transition-colors"
+                        title="Chỉnh sửa"
+                      >
+                        ✏️
+                      </button>
+                      <button
+                        onClick={() => onDelete(product._id)}
+                        className="text-red-600 hover:text-red-900 transition-colors"
+                        title="Xóa"
+                      >
+                        🗑️
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+
+      <div className="bg-gray-50 px-6 py-3 flex items-center justify-between border-t border-gray-200">
+        <div className="text-sm text-gray-700">
+          Tổng số <span className="font-medium">{products.length}</span> sản
+          phẩm
+        </div>
+      </div>
+    </div>
+  );
+}

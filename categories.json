@@ -1,0 +1,122 @@
+[
+  {
+    "_id": { "$oid": "6963c6d57a038bcd920076a1" },
+    "name": "Thức ăn cho chó",
+    "slug": "thuc-an-cho-cho",
+    "description": "Thức ăn khô, thức ăn ướt, snack cho chó các loại",
+    "icon": "🍖",
+    "isActive": true,
+    "parentId": null,
+    "createdAt": { "$date": "2026-01-11T15:50:45.021Z" },
+    "updatedAt": { "$date": "2026-01-11T15:50:45.021Z" },
+    "__v": 0
+  },
+  {
+    "_id": { "$oid": "6963c6d57a038bcd920076a2" },
+    "name": "Thức ăn cho mèo",
+    "slug": "thuc-an-cho-meo",
+    "description": "Thức ăn hạt, pate, thức ăn ướt cho mèo",
+    "icon": "🐱",
+    "isActive": true,
+    "parentId": null,
+    "createdAt": { "$date": "2026-01-11T15:50:45.021Z" },
+    "updatedAt": { "$date": "2026-01-11T15:50:45.021Z" },
+    "__v": 0
+  },
+  {
+    "_id": { "$oid": "6963c6d57a038bcd920076a3" },
+    "name": "Phụ kiện chó mèo",
+    "slug": "phu-kien-cho-meo",
+    "description": "Vòng cổ, dây dắt, quần áo, đồ chơi",
+    "icon": "🎀",
+    "isActive": true,
+    "parentId": null,
+    "createdAt": { "$date": "2026-01-11T15:50:45.021Z" },
+    "updatedAt": { "$date": "2026-01-11T15:50:45.021Z" },
+    "__v": 0
+  },
+  {
+    "_id": { "$oid": "6963c6d57a038bcd920076a4" },
+    "name": "Vệ sinh & chăm sóc",
+    "slug": "ve-sinh-cham-soc",
+    "description": "Cát vệ sinh, dầu tắm, lược chải, bàn chải răng",
+    "icon": "🧼",
+    "isActive": true,
+    "parentId": null,
+    "createdAt": { "$date": "2026-01-11T15:50:45.021Z" },
+    "updatedAt": { "$date": "2026-01-11T15:50:45.021Z" },
+    "__v": 0
+  },
+  {
+    "_id": { "$oid": "6963c6d57a038bcd920076a5" },
+    "name": "Nhà & nơi ở",
+    "slug": "nha-va-noi-o",
+    "description": "Chuồng, nhà, giường, thảm cho thú cưng",
+    "icon": "🏠",
+    "isActive": true,
+    "parentId": null,
+    "createdAt": { "$date": "2026-01-11T15:50:45.021Z" },
+    "updatedAt": { "$date": "2026-01-11T15:50:45.021Z" },
+    "__v": 0
+  },
+  {
+    "_id": { "$oid": "6963c6d57a038bcd920076a6" },
+    "name": "Y tế & sức khỏe",
+    "slug": "y-te-suc-khoe",
+    "description": "Thuốc, vitamin, phòng bệnh cho thú cưng",
+    "icon": "💊",
+    "isActive": true,
+    "parentId": null,
+    "createdAt": { "$date": "2026-01-11T15:50:45.021Z" },
+    "updatedAt": { "$date": "2026-01-11T15:50:45.021Z" },
+    "__v": 0
+  },
+  {
+    "_id": { "$oid": "6963c6d57a038bcd920076a7" },
+    "name": "Thức ăn khô cho chó",
+    "slug": "thuc-an-kho-cho-cho",
+    "description": "Thức ăn hạt dinh dưỡng cho chó",
+    "icon": "🦴",
+    "isActive": true,
+    "parentId": { "$oid": "6963c6d57a038bcd920076a1" },
+    "createdAt": { "$date": "2026-01-11T15:50:45.021Z" },
+    "updatedAt": { "$date": "2026-01-11T15:50:45.021Z" },
+    "__v": 0
+  },
+  {
+    "_id": { "$oid": "6963c6d57a038bcd920076a8" },
+    "name": "Pate cho chó",
+    "slug": "pate-cho-cho",
+    "description": "Thức ăn ướt dạng pate cho chó",
+    "icon": "🥫",
+    "isActive": true,
+    "parentId": { "$oid": "6963c6d57a038bcd920076a1" },
+    "createdAt": { "$date": "2026-01-11T15:50:45.021Z" },
+    "updatedAt": { "$date": "2026-01-11T15:50:45.021Z" },
+    "__v": 0
+  },
+  {
+    "_id": { "$oid": "6963c6d57a038bcd920076a9" },
+    "name": "Pate cho mèo",
+    "slug": "pate-cho-meo",
+    "description": "Pate mềm, thơm ngon cho mèo",
+    "icon": "🐟",
+    "isActive": true,
+    "parentId": { "$oid": "6963c6d57a038bcd920076a2" },
+    "createdAt": { "$date": "2026-01-11T15:50:45.021Z" },
+    "updatedAt": { "$date": "2026-01-11T15:50:45.021Z" },
+    "__v": 0
+  },
+  {
+    "_id": { "$oid": "6963c6d57a038bcd920076aa" },
+    "name": "Hạt cho mèo",
+    "slug": "hat-cho-meo",
+    "description": "Thức ăn hạt dinh dưỡng cho mèo",
+    "icon": "🌾",
+    "isActive": true,
+    "parentId": { "$oid": "6963c6d57a038bcd920076a2" },
+    "createdAt": { "$date": "2026-01-11T15:50:45.021Z" },
+    "updatedAt": { "$date": "2026-01-11T15:50:45.021Z" },
+    "__v": 0
+  }
+]
