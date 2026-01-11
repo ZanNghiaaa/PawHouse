@@ -1,48 +1,67 @@
-const API_BASE = '/api'
+const API_BASE = "/api";
 
 async function request(endpoint, options = {}) {
-  const url = `${API_BASE}${endpoint}`
-  const token = localStorage.getItem('pawhouse_token')
+  const url = `${API_BASE}${endpoint}`;
+  const token = localStorage.getItem("pawhouse_token");
 
   const headers = {
-    'Content-Type': 'application/json',
-    ...options.headers
-  }
+    "Content-Type": "application/json",
+    ...options.headers,
+  };
 
   if (token) {
-    headers.Authorization = `Bearer ${token}`
+    headers.Authorization = `Bearer ${token}`;
   }
 
   const res = await fetch(url, {
     ...options,
-    headers
-  })
+    headers,
+  });
 
-  const data = await res.json()
+  const data = await res.json();
 
   if (!res.ok) {
-    const error = new Error(data.error || 'Request failed')
-    error.status = res.status
-    error.data = data
-    throw error
+    const error = new Error(data.error || "Request failed");
+    error.status = res.status;
+    error.data = data;
+    throw error;
   }
 
-  return data
+  return data;
 }
 
 export const api = {
   get: (endpoint) => request(endpoint),
-  post: (endpoint, body) => request(endpoint, { method: 'POST', body: JSON.stringify(body) }),
-  put: (endpoint, body) => request(endpoint, { method: 'PUT', body: JSON.stringify(body) }),
-  delete: (endpoint) => request(endpoint, { method: 'DELETE' })
-}
+  post: (endpoint, body) =>
+    request(endpoint, { method: "POST", body: JSON.stringify(body) }),
+  put: (endpoint, body) =>
+    request(endpoint, { method: "PUT", body: JSON.stringify(body) }),
+  delete: (endpoint) => request(endpoint, { method: "DELETE" }),
+};
 
 export const authApi = {
-  register: (data) => api.post('/auth/register', data),
-  verifyOtp: (data) => api.post('/auth/verify-otp', data),
-  resendOtp: (data) => api.post('/auth/resend-otp', data),
-  login: (data) => api.post('/auth/login', data),
-  me: () => api.get('/auth/me')
-}
+  register: (data) => api.post("/auth/register", data),
+  verifyOtp: (data) => api.post("/auth/verify-otp", data),
+  resendOtp: (data) => api.post("/auth/resend-otp", data),
+  login: (data) => api.post("/auth/login", data),
+  me: () => api.get("/auth/me"),
+};
 
-export default api
+export const productApi = {
+  getAll: () => api.get("/products"),
+  getById: (id) => api.get(`/products/${id}`),
+  create: (data) => api.post("/products", data),
+  update: (id, data) => api.put(`/products/${id}`, data),
+  delete: (id) => api.delete(`/products/${id}`),
+  getCategories: () => api.get("/categories"),
+};
+
+export const categoryApi = {
+  getAll: () => api.get("/categories"),
+  getById: (id) => api.get(`/categories/${id}`),
+  create: (data) => api.post("/categories", data),
+  update: (id, data) => api.put(`/categories/${id}`, data),
+  delete: (id) => api.delete(`/categories/${id}`),
+};
+
+export default api;

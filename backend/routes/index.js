@@ -1,3 +1,5 @@
 module.exports = {
-  authRoutes: require('./auth')
-}
+  authRoutes: require("./auth"),
+  productRoutes: require("./product"),
+  categoryRoutes: require("./category"),
+};

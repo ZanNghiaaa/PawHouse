@@ -1,91 +1,97 @@
-import { useState, useEffect } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { STORAGE_KEYS, ROUTES } from '../../utils/constants'
+import { useState, useEffect } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { STORAGE_KEYS, ROUTES } from "../../utils/constants";
 
 export default function AdminLayout({ children }) {
-  const location = useLocation()
-  const navigate = useNavigate()
-  const [sidebarOpen, setSidebarOpen] = useState(true)
-  const [user, setUser] = useState(null)
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [user, setUser] = useState(null);
 
   useEffect(() => {
-    const storedUser = localStorage.getItem(STORAGE_KEYS.USER)
+    const storedUser = localStorage.getItem(STORAGE_KEYS.USER);
     if (storedUser) {
       try {
-        const userData = JSON.parse(storedUser)
-        setUser(userData)
+        const userData = JSON.parse(storedUser);
+        setUser(userData);
         // Check if user is admin
-        if (!userData.roles?.includes('admin')) {
-          navigate(ROUTES.HOME)
+        if (!userData.roles?.includes("admin")) {
+          navigate(ROUTES.HOME);
         }
       } catch {
-        navigate(ROUTES.LOGIN)
+        navigate(ROUTES.LOGIN);
       }
     } else {
-      navigate(ROUTES.LOGIN)
+      navigate(ROUTES.LOGIN);
     }
-  }, [navigate])
+  }, [navigate]);
 
   const handleLogout = async () => {
-    const token = localStorage.getItem(STORAGE_KEYS.TOKEN)
+    const token = localStorage.getItem(STORAGE_KEYS.TOKEN);
     if (token) {
       try {
-        const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api'
+        const API_URL =
+          import.meta.env.VITE_API_URL || "http://localhost:5000/api";
         await fetch(`${API_URL}/auth/logout`, {
-          method: 'POST',
-          headers: { Authorization: `Bearer ${token}` }
-        })
+          method: "POST",
+          headers: { Authorization: `Bearer ${token}` },
+        });
       } catch {
         // Ignore error
       }
     }
-    localStorage.removeItem(STORAGE_KEYS.TOKEN)
-    localStorage.removeItem(STORAGE_KEYS.USER)
-    navigate(ROUTES.LOGIN)
-  }
+    localStorage.removeItem(STORAGE_KEYS.TOKEN);
+    localStorage.removeItem(STORAGE_KEYS.USER);
+    navigate(ROUTES.LOGIN);
+  };
 
   const menuItems = [
-    { icon: '📊', label: 'Tổng quan', path: '/quan-tri', exact: true },
-    { icon: '📦', label: 'Sản phẩm', path: '/quan-tri/san-pham' },
-    { icon: '🛍️', label: 'Đơn hàng', path: '/quan-tri/don-hang' },
-    { icon: '👥', label: 'Khách hàng', path: '/quan-tri/khach-hang' },
-    { icon: '📂', label: 'Danh mục', path: '/quan-tri/danh-muc' },
-    { icon: '🎫', label: 'Khuyến mãi', path: '/quan-tri/khuyen-mai' },
-    { icon: '💬', label: 'Liên hệ', path: '/quan-tri/lien-he' },
-    { icon: '⚙️', label: 'Cài đặt', path: '/quan-tri/cai-dat' },
-  ]
+    { icon: "📊", label: "Tổng quan", path: "/quan-tri", exact: true },
+    { icon: "📦", label: "Sản phẩm", path: "/quan-tri/san-pham" },
+    { icon: "🛍️", label: "Đơn hàng", path: "/quan-tri/don-hang" },
+    { icon: "👥", label: "Khách hàng", path: "/quan-tri/khach-hang" },
+    { icon: "📂", label: "Danh mục", path: "/quan-tri/danh-muc" },
+    { icon: "🎫", label: "Khuyến mãi", path: "/quan-tri/khuyen-mai" },
+    { icon: "💬", label: "Liên hệ", path: "/quan-tri/lien-he" },
+    { icon: "⚙️", label: "Cài đặt", path: "/quan-tri/cai-dat" },
+  ];
 
   const isActive = (item) => {
     if (item.exact) {
-      return location.pathname === item.path
+      return location.pathname === item.path;
     }
-    return location.pathname.startsWith(item.path)
-  }
+    return location.pathname.startsWith(item.path);
+  };
 
-  if (!user) return null
+  if (!user) return null;
 
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Sidebar */}
       <aside
         className={`fixed top-0 left-0 h-full bg-white shadow-lg transition-all duration-300 z-40 ${
-          sidebarOpen ? 'w-64' : 'w-20'
+          sidebarOpen ? "w-64" : "w-20"
         }`}
       >
         <div className="flex items-center justify-between p-4 border-b">
           {sidebarOpen && (
-            <Link to={ROUTES.HOME} className="flex items-center gap-2">
+            <div className="flex items-center gap-2">
               <span className="text-2xl">🐾</span>
               <span className="text-xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-orange-500 to-amber-500">
                 PawHouse
               </span>
-            </Link>
+            </div>
+          )}
+          {!sidebarOpen && (
+            <div className="flex items-center justify-center w-full">
+              <span className="text-2xl">🐾</span>
+            </div>
           )}
           <button
             onClick={() => setSidebarOpen(!sidebarOpen)}
             className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
           >
-            {sidebarOpen ? '◀' : '▶'}
+            {sidebarOpen ? "◀" : "▶"}
           </button>
         </div>
 
@@ -96,8 +102,8 @@ export default function AdminLayout({ children }) {
               to={item.path}
               className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${
                 isActive(item)
-                  ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-md'
-                  : 'text-gray-700 hover:bg-orange-50'
+                  ? "bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-md"
+                  : "text-gray-700 hover:bg-orange-50"
               }`}
             >
               <span className="text-xl">{item.icon}</span>
@@ -120,7 +126,7 @@ export default function AdminLayout({ children }) {
       {/* Main Content */}
       <div
         className={`transition-all duration-300 ${
-          sidebarOpen ? 'ml-64' : 'ml-20'
+          sidebarOpen ? "ml-64" : "ml-20"
         }`}
       >
         {/* Top Header */}
@@ -149,17 +155,16 @@ export default function AdminLayout({ children }) {
                 </button>
               </div>
               <div className="w-10 h-10 rounded-full bg-gradient-to-r from-orange-500 to-amber-500 flex items-center justify-center text-white font-semibold">
-                {user?.profile?.fullName?.charAt(0)?.toUpperCase() || user?.email?.charAt(0)?.toUpperCase()}
+                {user?.profile?.fullName?.charAt(0)?.toUpperCase() ||
+                  user?.email?.charAt(0)?.toUpperCase()}
               </div>
             </div>
           </div>
         </header>
 
         {/* Page Content */}
-        <main className="p-6">
-          {children}
-        </main>
+        <main className="p-6">{children}</main>
       </div>
     </div>
-  )
+  );
 }
