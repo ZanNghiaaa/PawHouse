@@ -1,7 +1,7 @@
 const { Post, User } = require("../models");
 
 const postController = {
-  // Get all posts
+  // Get all posts (admin only)
   async getAll(req, res) {
     try {
       const {
@@ -49,6 +49,48 @@ const postController = {
       });
     } catch (error) {
       console.error("Error getting posts:", error);
+      res.status(500).json({ message: "Lỗi khi lấy danh sách bài viết" });
+    }
+  },
+
+  // Get published posts (public)
+  async getPublicPosts(req, res) {
+    try {
+      const {
+        page = 1,
+        limit = 20,
+        search,
+      } = req.query;
+
+      const query = { status: "published" };
+
+      if (search) {
+        query.$text = { $search: search };
+      }
+
+      const skip = (parseInt(page) - 1) * parseInt(limit);
+
+      const [posts, total] = await Promise.all([
+        Post.find(query)
+          .populate("authorId", "email profile")
+          .populate("tagIds", "name slug")
+          .sort({ publishedAt: -1, createdAt: -1 })
+          .skip(skip)
+          .limit(parseInt(limit)),
+        Post.countDocuments(query),
+      ]);
+
+      res.json({
+        posts,
+        pagination: {
+          page: parseInt(page),
+          limit: parseInt(limit),
+          total,
+          pages: Math.ceil(total / parseInt(limit)),
+        },
+      });
+    } catch (error) {
+      console.error("Error getting public posts:", error);
       res.status(500).json({ message: "Lỗi khi lấy danh sách bài viết" });
     }
   },
@@ -121,12 +163,13 @@ const postController = {
         excerpt,
         content,
         coverImageUrl,
-        status: status || "draft",
+        // Only admin can publish directly, users create drafts
+        status: req.user.roles?.includes("admin") && status === "published" ? "published" : "draft",
         authorId: req.user._id,
         tagIds: tagIds || [],
       };
 
-      if (status === "published") {
+      if (postData.status === "published") {
         postData.publishedAt = new Date();
       }
 
@@ -231,6 +274,127 @@ const postController = {
     } catch (error) {
       console.error("Error toggling post status:", error);
       res.status(500).json({ message: "Lỗi khi thay đổi trạng thái" });
+    }
+  },
+
+  // Get current user's posts
+  async getMyPosts(req, res) {
+    try {
+      const { page = 1, limit = 20, status } = req.query;
+      const query = { authorId: req.user._id };
+
+      if (status) {
+        query.status = status;
+      }
+
+      const skip = (parseInt(page) - 1) * parseInt(limit);
+
+      const [posts, total] = await Promise.all([
+        Post.find(query)
+          .populate("authorId", "email profile")
+          .populate("tagIds", "name slug")
+          .sort({ createdAt: -1 })
+          .skip(skip)
+          .limit(parseInt(limit)),
+        Post.countDocuments(query),
+      ]);
+
+      res.json({
+        posts,
+        pagination: {
+          page: parseInt(page),
+          limit: parseInt(limit),
+          total,
+          pages: Math.ceil(total / parseInt(limit)),
+        },
+      });
+    } catch (error) {
+      console.error("Error getting user posts:", error);
+      res.status(500).json({ message: "Lỗi khi tải bài viết" });
+    }
+  },
+
+  // Update user's own post
+  async updateMyPost(req, res) {
+    try {
+      const { title, excerpt, content, coverImageUrl } = req.body;
+
+      const post = await Post.findById(req.params.id);
+      if (!post) {
+        return res.status(404).json({ message: "Không tìm thấy bài viết" });
+      }
+
+      // Check if user owns this post
+      if (post.authorId.toString() !== req.user._id.toString()) {
+        return res.status(403).json({ message: "Bạn không có quyền chỉnh sửa bài viết này" });
+      }
+
+      // Update fields
+      if (title !== undefined) post.title = title;
+      if (excerpt !== undefined) post.excerpt = excerpt;
+      if (content !== undefined) post.content = content;
+      if (coverImageUrl !== undefined) post.coverImageUrl = coverImageUrl;
+
+      // Auto-generate slug from title if title changed
+      if (title !== undefined) {
+        const baseSlug = title
+          .toLowerCase()
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .replace(/đ/g, "d")
+          .replace(/[^a-z0-9\s-]/g, "")
+          .trim()
+          .replace(/\s+/g, "-");
+
+        // Check if slug exists (excluding current post)
+        let slug = baseSlug;
+        let counter = 1;
+        while (true) {
+          const existingPost = await Post.findOne({ 
+            slug, 
+            _id: { $ne: post._id } 
+          });
+          if (!existingPost) break;
+          slug = `${baseSlug}-${counter}`;
+          counter++;
+        }
+        post.slug = slug;
+      }
+
+      // When user updates, set back to draft for re-approval
+      post.status = "draft";
+
+      await post.save();
+      const updatedPost = await Post.findById(post._id)
+        .populate("authorId", "email profile")
+        .populate("tagIds", "name slug");
+
+      res.json({ post: updatedPost });
+    } catch (error) {
+      console.error("Error updating user post:", error);
+      res.status(500).json({ message: "Lỗi khi cập nhật bài viết" });
+    }
+  },
+
+  // Delete user's own post
+  async deleteMyPost(req, res) {
+    try {
+      const post = await Post.findById(req.params.id);
+
+      if (!post) {
+        return res.status(404).json({ message: "Không tìm thấy bài viết" });
+      }
+
+      // Check if user owns this post
+      if (post.authorId.toString() !== req.user._id.toString()) {
+        return res.status(403).json({ message: "Bạn không có quyền xóa bài viết này" });
+      }
+
+      await Post.findByIdAndDelete(req.params.id);
+      res.json({ message: "Xóa bài viết thành công" });
+    } catch (error) {
+      console.error("Error deleting user post:", error);
+      res.status(500).json({ message: "Lỗi khi xóa bài viết" });
     }
   },
 };

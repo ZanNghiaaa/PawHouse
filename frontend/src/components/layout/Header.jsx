@@ -62,11 +62,24 @@ export default function Header() {
           </Link>
 
           <nav className="hidden lg:flex items-center gap-8">
-            {['Trang chủ', 'Sản phẩm', 'Khuyến mãi', 'Về chúng tôi', 'Liên hệ'].map((item) => (
-              <a key={item} href="#" className="font-medium text-gray-700 hover:text-orange-500">
-                {item}
-              </a>
-            ))}
+            <Link to="/" className="font-medium text-gray-700 hover:text-orange-500 transition-colors">
+              Trang chủ
+            </Link>
+            <a href="#products" className="font-medium text-gray-700 hover:text-orange-500 transition-colors">
+              Sản phẩm
+            </a>
+            <Link to="/cong-dong" className="font-medium text-gray-700 hover:text-orange-500 transition-colors">
+              Cộng đồng
+            </Link>
+            <a href="#promotions" className="font-medium text-gray-700 hover:text-orange-500 transition-colors">
+              Khuyến mãi
+            </a>
+            <a href="#about" className="font-medium text-gray-700 hover:text-orange-500 transition-colors">
+              Về chúng tôi
+            </a>
+            <a href="#contact" className="font-medium text-gray-700 hover:text-orange-500 transition-colors">
+              Liên hệ
+            </a>
           </nav>
 
           <div className="flex items-center gap-4">
@@ -99,6 +112,14 @@ export default function Header() {
                         className="block px-4 py-2 hover:bg-orange-50"
                       >
                         👤 Tài khoản
+                      </Link>
+
+                      <Link
+                        to="/cong-dong/bai-viet-cua-toi"
+                        onClick={() => setDropdownOpen(false)}
+                        className="block px-4 py-2 hover:bg-orange-50"
+                      >
+                        📝 Bài viết của tôi
                       </Link>
 
                       {user.isAdmin && (
