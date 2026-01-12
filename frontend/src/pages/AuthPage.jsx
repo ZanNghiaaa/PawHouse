@@ -14,7 +14,7 @@ export default function AuthPage() {
 
   const modeFromRoute = useMemo(() => getModeFromPath(location.pathname), [location.pathname])
   const [mode, setMode] = useState(modeFromRoute)
-  const [step, setStep] = useState('form') // 'form' | 'otp'
+  const [step, setStep] = useState('form') // 'form' | 'otp' | 'forgot' | 'reset-otp' | 'reset'
 
   const isRegister = mode === 'register'
 
@@ -29,6 +29,10 @@ export default function AuthPage() {
 
   const [otp, setOtp] = useState('')
   const [otpEmail, setOtpEmail] = useState('')
+  const [resetToken, setResetToken] = useState('')
+  const [forgotEmail, setForgotEmail] = useState('')
+  const [newPassword, setNewPassword] = useState('')
+  const [confirmNewPassword, setConfirmNewPassword] = useState('')
 
   const [errors, setErrors] = useState({})
   const [toast, setToast] = useState(null)
@@ -48,6 +52,10 @@ export default function AuthPage() {
     setSubmitting(false)
     setStep('form')
     setOtp('')
+    setResetToken('')
+    setForgotEmail('')
+    setNewPassword('')
+    setConfirmNewPassword('')
   }, [mode])
 
   const goMode = (nextMode) => {
@@ -175,6 +183,138 @@ export default function AuthPage() {
     setSubmitting(false)
   }
 
+  const onForgotPassword = async () => {
+    const email = forgotEmail.trim()
+    if (!email) {
+      showToast('Vui lòng nhập email', 'error')
+      return
+    }
+    if (!EMAIL_RE.test(email)) {
+      showToast('Email không hợp lệ', 'error')
+      return
+    }
+
+    setSubmitting(true)
+    try {
+      const res = await fetch(`${API_BASE}/forgot-password`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email })
+      })
+      const data = await res.json()
+
+      if (!res.ok) {
+        showToast(data.error || 'Không thể gửi yêu cầu', 'error')
+        setSubmitting(false)
+        return
+      }
+
+      setOtpEmail(email)
+      setStep('reset-otp')
+      showToast(data.message + (data.devOtp ? ` [DEV OTP: ${data.devOtp}]` : ''), 'info')
+    } catch {
+      showToast('Không thể kết nối server', 'error')
+    }
+    setSubmitting(false)
+  }
+
+  const onVerifyResetOtp = async () => {
+    if (!otp || otp.length !== 6) {
+      showToast('Vui lòng nhập đủ 6 số OTP', 'error')
+      return
+    }
+
+    setSubmitting(true)
+    try {
+      const res = await fetch(`${API_BASE}/verify-reset-otp`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: otpEmail, otp })
+      })
+      const data = await res.json()
+
+      if (!res.ok) {
+        showToast(data.error || 'Xác thực thất bại', 'error')
+        setSubmitting(false)
+        return
+      }
+
+      setResetToken(data.resetToken)
+      setOtp('')
+      setStep('reset')
+      showToast('Xác thực thành công. Vui lòng nhập mật khẩu mới.', 'success')
+    } catch {
+      showToast('Không thể kết nối server', 'error')
+    }
+    setSubmitting(false)
+  }
+
+  const onResetPassword = async () => {
+    if (!newPassword) {
+      showToast('Vui lòng nhập mật khẩu mới', 'error')
+      return
+    }
+    if (newPassword.length < 6) {
+      showToast('Mật khẩu tối thiểu 6 ký tự', 'error')
+      return
+    }
+    if (newPassword !== confirmNewPassword) {
+      showToast('Mật khẩu nhập lại không khớp', 'error')
+      return
+    }
+
+    setSubmitting(true)
+    try {
+      const res = await fetch(`${API_BASE}/reset-password`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ resetToken, newPassword })
+      })
+      const data = await res.json()
+
+      if (!res.ok) {
+        showToast(data.error || 'Đổi mật khẩu thất bại', 'error')
+        setSubmitting(false)
+        return
+      }
+
+      showToast('Đổi mật khẩu thành công! Đang chuyển đến đăng nhập...', 'success')
+      setTimeout(() => {
+        setStep('form')
+        setResetToken('')
+        setNewPassword('')
+        setConfirmNewPassword('')
+        goMode('login')
+      }, 1500)
+    } catch {
+      showToast('Không thể kết nối server', 'error')
+    }
+    setSubmitting(false)
+  }
+
+  const onResendResetOtp = async () => {
+    if (!otpEmail) return
+
+    setSubmitting(true)
+    try {
+      const res = await fetch(`${API_BASE}/forgot-password`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: otpEmail })
+      })
+      const data = await res.json()
+
+      if (!res.ok) {
+        showToast(data.error || 'Gửi lại OTP thất bại', 'error')
+      } else {
+        showToast(data.message + (data.devOtp ? ` [DEV OTP: ${data.devOtp}]` : ''), 'info')
+      }
+    } catch {
+      showToast('Không thể kết nối server', 'error')
+    }
+    setSubmitting(false)
+  }
+
   const onLogin = async () => {
     const nextErrors = {}
     const email = form.email.trim()
@@ -236,6 +376,21 @@ export default function AuthPage() {
 
     if (step === 'otp') {
       onVerifyOtp()
+      return
+    }
+
+    if (step === 'forgot') {
+      onForgotPassword()
+      return
+    }
+
+    if (step === 'reset-otp') {
+      onVerifyResetOtp()
+      return
+    }
+
+    if (step === 'reset') {
+      onResetPassword()
       return
     }
 
@@ -335,10 +490,18 @@ export default function AuthPage() {
               <div className="flex items-start justify-between gap-4">
                 <div>
                   <h2 className="text-2xl font-extrabold tracking-tight">
-                    {step === 'otp' ? 'Xác thực OTP' : isRegister ? 'Tạo tài khoản' : 'Chào mừng quay lại'}
+                    {step === 'otp' ? 'Xác thực OTP' : 
+                     step === 'forgot' ? 'Quên mật khẩu' :
+                     step === 'reset-otp' ? 'Xác thực OTP' :
+                     step === 'reset' ? 'Đặt lại mật khẩu' :
+                     isRegister ? 'Tạo tài khoản' : 'Chào mừng quay lại'}
                   </h2>
                   <p className="mt-1 text-sm text-gray-500">
-                    {step === 'otp' ? `Nhập mã 6 số đã gửi đến ${otpEmail}` : 'Kết nối với PawHouse'}
+                    {step === 'otp' ? `Nhập mã 6 số đã gửi đến ${otpEmail}` : 
+                     step === 'forgot' ? 'Nhập email để nhận mã xác thực' :
+                     step === 'reset-otp' ? `Nhập mã 6 số đã gửi đến ${otpEmail}` :
+                     step === 'reset' ? 'Nhập mật khẩu mới cho tài khoản' :
+                     'Kết nối với PawHouse'}
                   </p>
                 </div>
                 <Link
@@ -350,7 +513,7 @@ export default function AuthPage() {
                 </Link>
               </div>
 
-              {step === 'form' && (
+              {step === 'form' && !['forgot', 'reset-otp', 'reset'].includes(step) && (
                 <div className="mt-4 relative flex items-center rounded-2xl bg-gray-100/80 p-1">
                   <span
                     className={`absolute top-1 bottom-1 left-1 w-[calc(50%-0.25rem)] rounded-xl bg-white shadow-sm border border-gray-200/70 transition-transform duration-300 ${
@@ -387,7 +550,165 @@ export default function AuthPage() {
               )}
 
               <form onSubmit={onSubmit} className="mt-5 space-y-3">
-                {step === 'otp' ? (
+                {step === 'forgot' ? (
+                  <>
+                    <label className="block">
+                      <span className="text-sm font-semibold text-gray-800">Email</span>
+                      <div className="relative mt-2">
+                        <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">✉️</span>
+                        <input
+                          value={forgotEmail}
+                          onChange={(e) => setForgotEmail(e.target.value)}
+                          type="email"
+                          placeholder="you@example.com"
+                          autoFocus
+                          className={`${inputBase} pl-11`}
+                        />
+                      </div>
+                    </label>
+
+                    <button
+                      type="submit"
+                      disabled={submitting || !forgotEmail.trim()}
+                      className="w-full py-3.5 rounded-2xl font-semibold text-white bg-gradient-to-r from-orange-500 to-amber-500 shadow-lg shadow-orange-500/25 hover:shadow-xl hover:shadow-orange-500/35 hover:-translate-y-0.5 transition-all disabled:opacity-60 disabled:hover:translate-y-0 disabled:cursor-not-allowed"
+                    >
+                      {submitting ? 'Đang xử lý...' : 'Gửi mã OTP'}
+                    </button>
+
+                    <div className="pt-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setStep('form')
+                          setForgotEmail('')
+                          setToast(null)
+                        }}
+                        className="text-sm text-gray-600 hover:text-gray-900"
+                      >
+                        ← Quay lại đăng nhập
+                      </button>
+                    </div>
+                  </>
+                ) : step === 'reset-otp' ? (
+                  <>
+                    <label className="block">
+                      <span className="text-sm font-semibold text-gray-800">Mã OTP (6 số)</span>
+                      <div className="relative mt-2">
+                        <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">🔑</span>
+                        <input
+                          value={otp}
+                          onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                          type="text"
+                          inputMode="numeric"
+                          placeholder="123456"
+                          maxLength={6}
+                          autoFocus
+                          className={`${inputBase} pl-11 text-center text-2xl tracking-widest font-mono`}
+                        />
+                      </div>
+                    </label>
+
+                    <button
+                      type="submit"
+                      disabled={submitting || otp.length !== 6}
+                      className="w-full py-3.5 rounded-2xl font-semibold text-white bg-gradient-to-r from-orange-500 to-amber-500 shadow-lg shadow-orange-500/25 hover:shadow-xl hover:shadow-orange-500/35 hover:-translate-y-0.5 transition-all disabled:opacity-60 disabled:hover:translate-y-0 disabled:cursor-not-allowed"
+                    >
+                      {submitting ? 'Đang xử lý...' : 'Xác nhận'}
+                    </button>
+
+                    <div className="flex items-center justify-between pt-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setStep('forgot')
+                          setOtp('')
+                          setToast(null)
+                        }}
+                        className="text-sm text-gray-600 hover:text-gray-900"
+                      >
+                        ← Quay lại
+                      </button>
+                      <button
+                        type="button"
+                        onClick={onResendResetOtp}
+                        disabled={submitting}
+                        className="text-sm font-semibold text-orange-700 hover:text-orange-800 disabled:opacity-50"
+                      >
+                        Gửi lại OTP
+                      </button>
+                    </div>
+                  </>
+                ) : step === 'reset' ? (
+                  <>
+                    <label className="block">
+                      <span className="text-sm font-semibold text-gray-800">Mật khẩu mới</span>
+                      <div className="relative mt-2">
+                        <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">🔒</span>
+                        <input
+                          value={newPassword}
+                          onChange={(e) => setNewPassword(e.target.value)}
+                          type={showPassword ? 'text' : 'password'}
+                          placeholder="••••••••"
+                          autoFocus
+                          className={`${inputBase} pl-11 pr-16`}
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setShowPassword((v) => !v)}
+                          className="absolute right-3 top-1/2 -translate-y-1/2 px-2 py-1 text-xs font-semibold text-gray-500 hover:text-gray-800 transition-colors"
+                        >
+                          {showPassword ? 'Ẩn' : 'Hiện'}
+                        </button>
+                      </div>
+                    </label>
+
+                    <label className="block">
+                      <span className="text-sm font-semibold text-gray-800">Nhập lại mật khẩu mới</span>
+                      <div className="relative mt-2">
+                        <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">🔒</span>
+                        <input
+                          value={confirmNewPassword}
+                          onChange={(e) => setConfirmNewPassword(e.target.value)}
+                          type={showConfirm ? 'text' : 'password'}
+                          placeholder="••••••••"
+                          className={`${inputBase} pl-11 pr-16`}
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setShowConfirm((v) => !v)}
+                          className="absolute right-3 top-1/2 -translate-y-1/2 px-2 py-1 text-xs font-semibold text-gray-500 hover:text-gray-800 transition-colors"
+                        >
+                          {showConfirm ? 'Ẩn' : 'Hiện'}
+                        </button>
+                      </div>
+                    </label>
+
+                    <button
+                      type="submit"
+                      disabled={submitting || !newPassword || !confirmNewPassword}
+                      className="w-full py-3.5 rounded-2xl font-semibold text-white bg-gradient-to-r from-orange-500 to-amber-500 shadow-lg shadow-orange-500/25 hover:shadow-xl hover:shadow-orange-500/35 hover:-translate-y-0.5 transition-all disabled:opacity-60 disabled:hover:translate-y-0 disabled:cursor-not-allowed"
+                    >
+                      {submitting ? 'Đang xử lý...' : 'Đổi mật khẩu'}
+                    </button>
+
+                    <div className="pt-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setStep('form')
+                          setResetToken('')
+                          setNewPassword('')
+                          setConfirmNewPassword('')
+                          setToast(null)
+                          goMode('login')
+                        }}
+                        className="text-sm text-gray-600 hover:text-gray-900"
+                      >
+                        ← Quay lại đăng nhập
+                      </button>
+                    </div>
+                  </>
+                ) : step === 'otp' ? (
                   <>
                     <label className="block">
                       <span className="text-sm font-semibold text-gray-800">Mã OTP (6 số)</span>
@@ -606,7 +927,10 @@ export default function AuthPage() {
 
                       <button
                         type="button"
-                        onClick={() => showToast('Chức năng quên mật khẩu sẽ làm sau', 'info')}
+                        onClick={() => {
+                          setStep('forgot')
+                          setToast(null)
+                        }}
                         className="text-sm font-semibold text-orange-700 hover:text-orange-800 transition-colors"
                       >
                         Quên mật khẩu?
