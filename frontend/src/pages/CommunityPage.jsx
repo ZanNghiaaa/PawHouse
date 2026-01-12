@@ -145,14 +145,14 @@ export default function CommunityPage() {
               >
                 <Link to={`/cong-dong/${post.slug}`}>
                   {post.coverImageUrl ? (
-                    <div className="relative h-48 overflow-hidden">
+                    <div className="relative h-48 overflow-hidden bg-gray-100">
                       <img
                         src={post.coverImageUrl}
                         alt={post.title}
                         className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
                         onError={(e) => {
-                          e.target.src =
-                            "https://via.placeholder.com/400x300?text=PawHouse";
+                          e.target.style.display = 'none';
+                          e.target.parentElement.innerHTML = '<div class="h-48 w-full bg-gradient-to-br from-orange-200 to-amber-200 flex items-center justify-center"><span class="text-7xl">🐾</span></div>';
                         }}
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent"></div>

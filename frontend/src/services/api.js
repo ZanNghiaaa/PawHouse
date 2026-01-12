@@ -13,25 +13,36 @@ async function request(endpoint, options = {}) {
     headers.Authorization = `Bearer ${token}`;
   }
 
-  const res = await fetch(url, {
+  // Handle query params
+  let fullUrl = url;
+  if (options.params) {
+    const searchParams = new URLSearchParams(options.params);
+    fullUrl = `${url}?${searchParams.toString()}`;
+  }
+
+  const res = await fetch(fullUrl, {
     ...options,
     headers,
   });
 
-  const data = await res.json();
-
   if (!res.ok) {
-    const error = new Error(data.error || "Request failed");
+    let errorMessage = "Request failed";
+    try {
+      const data = await res.json();
+      errorMessage = data.error || data.message || errorMessage;
+    } catch {
+      errorMessage = `HTTP ${res.status}: ${res.statusText}`;
+    }
+    const error = new Error(errorMessage);
     error.status = res.status;
-    error.data = data;
     throw error;
   }
 
-  return data;
+  return await res.json();
 }
 
 export const api = {
-  get: (endpoint) => request(endpoint),
+  get: (endpoint, options) => request(endpoint, options),
   post: (endpoint, body) =>
     request(endpoint, { method: "POST", body: JSON.stringify(body) }),
   put: (endpoint, body) =>

@@ -120,10 +120,10 @@ export default function UserPostForm({ post = null, onSuccess, onCancel }) {
             <img
               src={formData.coverImageUrl}
               alt="Preview"
-              className="h-48 w-full object-cover rounded-lg"
+              className="h-48 w-full object-cover rounded-lg border border-gray-200"
               onError={(e) => {
-                e.target.src =
-                  "https://via.placeholder.com/800x400?text=Invalid+Image+URL";
+                e.target.style.display = 'none';
+                e.target.parentElement.innerHTML = '<div class="h-48 w-full bg-red-50 border-2 border-red-200 rounded-lg flex items-center justify-center text-red-600"><div class="text-center"><span class="text-3xl">🚫</span><p class="mt-2 font-medium">URL ảnh không hợp lệ</p></div></div>';
               }}
             />
           </div>

@@ -286,8 +286,8 @@ export default function PostDetailPage() {
                               alt={relatedPost.title}
                               className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
                               onError={(e) => {
-                                e.target.src =
-                                  "https://via.placeholder.com/300x200?text=PawHouse";
+                                e.target.style.display = 'none';
+                                e.target.parentElement.innerHTML = '<div class="h-44 w-full bg-gradient-to-br from-orange-200 to-amber-200 flex items-center justify-center"><span class="text-6xl">🐾</span></div>';
                               }}
                             />
                           </div>
