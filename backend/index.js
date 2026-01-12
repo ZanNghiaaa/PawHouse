@@ -3,7 +3,14 @@ const mongoose = require("mongoose");
 const cors = require("cors");
 const config = require("./config");
 const models = require("./models");
-const { authRoutes, productRoutes, categoryRoutes } = require("./routes");
+
+const authRoutes = require("./routes/auth.routes");
+const productRouter = require("./routes/product.routes");
+const categoryRoutes = require("./routes/category.routes");
+const wishlistRouter = require("./routes/wishlist.routes");
+const cartRouter = require("./routes/cart.routes");
+const reviewRouter = require("./routes/review.routes");
+const orderRouter = require("./routes/order.routes");
 
 const app = express();
 
@@ -17,7 +24,6 @@ mongoose
   .then(async () => {
     console.log("MongoDB connected successfully");
 
-    // Sync indexes for all models
     const modelNames = Object.keys(models);
     for (const modelName of modelNames) {
       await models[modelName].syncIndexes();
@@ -26,32 +32,21 @@ mongoose
   })
   .catch((err) => console.error("MongoDB connection error:", err));
 
-// Health check route
+// Health check
 app.get("/api/health", (req, res) => {
   res.json({ status: "ok", message: "PawHouse API is running" });
 });
 
-// Get all collections info
-app.get("/api/collections", async (req, res) => {
-  try {
-    const collections = await mongoose.connection.db
-      .listCollections()
-      .toArray();
-    res.json({
-      count: collections.length,
-      collections: collections.map((c) => c.name),
-    });
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-});
-
 // Routes
 app.use("/api/auth", authRoutes);
-app.use("/api/products", productRoutes);
+app.use("/api/products", productRouter);
 app.use("/api/categories", categoryRoutes);
+app.use("/api/wishlist", wishlistRouter);
+app.use("/api/cart", cartRouter);
+app.use("/api/reviews", reviewRouter);
+app.use("/api/orders", orderRouter);
 
-// Error handling middleware
+// Error handling
 app.use((err, req, res, _next) => {
   console.error("[ERROR]", err);
   res.status(500).json({ error: err.message || "Internal Server Error" });

@@ -70,4 +70,11 @@ function requireRoles(...roles) {
   };
 }
 
-module.exports = { authenticate, requireRoles };
+function protectRoute(roles = []) {
+  return [
+    authenticate,
+    requireRoles(...roles),
+  ];
+}
+
+module.exports = { authenticate, requireRoles, protectRoute };
