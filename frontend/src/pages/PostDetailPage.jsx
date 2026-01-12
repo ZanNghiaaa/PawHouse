@@ -97,176 +97,230 @@ export default function PostDetailPage() {
   }
 
   return (
-    <div className="font-['Inter',sans-serif] bg-gray-50 min-h-screen">
+    <div className="font-['Inter',sans-serif] bg-gradient-to-b from-gray-50 via-white to-gray-50 min-h-screen">
       <Header />
 
-      {/* Breadcrumb */}
-      <div className="bg-white border-b mt-16">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-          <div className="flex items-center gap-2 text-sm text-gray-500">
-            <Link to="/" className="hover:text-orange-500">
-              Trang chủ
+      {/* Breadcrumb Bar - Fixed Above Article */}
+      <div className="bg-white border-b border-gray-200 mt-16 sticky top-16 z-30 shadow-sm">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+          <nav className="flex items-center gap-2 text-sm text-gray-600">
+            <Link to="/" className="hover:text-orange-500 transition-colors flex items-center gap-1">
+              <span>🏠</span>
+              <span>Trang chủ</span>
             </Link>
-            <span>›</span>
-            <Link to="/cong-dong" className="hover:text-orange-500">
+            <span className="text-gray-400">›</span>
+            <Link to="/cong-dong" className="hover:text-orange-500 transition-colors">
               Cộng đồng
             </Link>
-            <span>›</span>
-            <span className="text-gray-900 font-medium truncate">
+            <span className="text-gray-400">›</span>
+            <span className="text-gray-900 font-medium truncate max-w-xs md:max-w-md">
               {post.title}
             </span>
-          </div>
+          </nav>
         </div>
       </div>
 
-      {/* Article */}
-      <article className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        {/* Header */}
-        <div className="mb-8">
-          <h1 className="text-4xl lg:text-5xl font-bold text-gray-900 mb-6">
-            {post.title}
-          </h1>
-
-          <div className="flex flex-wrap items-center gap-4 text-gray-600">
-            <div className="flex items-center gap-2">
-              <div className="w-10 h-10 rounded-full bg-gradient-to-r from-orange-500 to-amber-500 flex items-center justify-center text-white font-semibold">
-                {post.authorId?.profile?.fullName?.charAt(0)?.toUpperCase() ||
-                  "A"}
-              </div>
-              <div>
-                <p className="font-medium text-gray-900">
-                  {post.authorId?.profile?.fullName || "Admin"}
-                </p>
-                <p className="text-sm text-gray-500">
-                  {formatDate(post.publishedAt || post.createdAt)}
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Cover Image */}
-        {post.coverImageUrl && (
-          <div className="mb-8 rounded-2xl overflow-hidden shadow-lg">
-            <img
-              src={post.coverImageUrl}
-              alt={post.title}
-              className="w-full h-auto"
-              onError={(e) => {
-                e.target.style.display = "none";
-              }}
-            />
-          </div>
-        )}
-
-        {/* Excerpt */}
-        {post.excerpt && (
-          <div className="mb-8 p-6 bg-orange-50 border-l-4 border-orange-500 rounded-lg">
-            <p className="text-lg text-gray-700 italic">{post.excerpt}</p>
-          </div>
-        )}
-
-        {/* Content */}
-        <div className="prose prose-lg max-w-none mb-12">
-          <div
-            className="text-gray-800 leading-relaxed whitespace-pre-wrap"
-            style={{ lineHeight: "1.8" }}
-          >
-            {post.content}
-          </div>
-        </div>
-
-        {/* Tags */}
-        {post.tagIds && post.tagIds.length > 0 && (
-          <div className="mb-12">
-            <div className="flex flex-wrap gap-2">
-              {post.tagIds.map((tag) => (
-                <span
-                  key={tag._id}
-                  className="px-4 py-2 bg-gray-100 text-gray-700 rounded-full text-sm font-medium hover:bg-orange-100 hover:text-orange-700 transition-colors cursor-pointer"
-                >
-                  #{tag.name}
-                </span>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Share & Actions */}
-        <div className="border-t border-b border-gray-200 py-6 mb-12">
-          <div className="flex items-center justify-between">
-            <Link
-              to="/cong-dong"
-              className="flex items-center gap-2 text-gray-600 hover:text-orange-500 transition-colors"
-            >
-              <span>←</span>
-              <span>Quay lại cộng đồng</span>
-            </Link>
-            <div className="flex items-center gap-4">
-              <button className="flex items-center gap-2 px-4 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors">
-                <span>👍</span>
-                <span>Thích</span>
-              </button>
-              <button className="flex items-center gap-2 px-4 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors">
-                <span>💬</span>
-                <span>Bình luận</span>
-              </button>
-              <button className="flex items-center gap-2 px-4 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors">
-                <span>🔗</span>
-                <span>Chia sẻ</span>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* Related Posts */}
-        {relatedPosts.length > 0 && (
-          <div className="mb-12">
-            <h2 className="text-2xl font-bold text-gray-900 mb-6">
-              Bài viết liên quan
-            </h2>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {relatedPosts.map((relatedPost) => (
-                <Link
-                  key={relatedPost._id}
-                  to={`/cong-dong/${relatedPost.slug}`}
-                  className="group"
-                >
-                  <article className="bg-white rounded-xl shadow-md hover:shadow-lg transition-all overflow-hidden">
-                    {relatedPost.coverImageUrl ? (
-                      <div className="h-40 overflow-hidden">
-                        <img
-                          src={relatedPost.coverImageUrl}
-                          alt={relatedPost.title}
-                          className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
-                          onError={(e) => {
-                            e.target.src =
-                              "https://via.placeholder.com/300x200?text=PawHouse";
-                          }}
-                        />
-                      </div>
-                    ) : (
-                      <div className="h-40 bg-gradient-to-br from-orange-400 to-amber-400 flex items-center justify-center">
-                        <span className="text-4xl">🐾</span>
-                      </div>
-                    )}
-                    <div className="p-4">
-                      <h3 className="font-semibold text-gray-900 line-clamp-2 group-hover:text-orange-500 transition-colors">
-                        {relatedPost.title}
-                      </h3>
-                      <p className="text-sm text-gray-500 mt-2">
-                        {formatDate(
-                          relatedPost.publishedAt || relatedPost.createdAt
-                        )}
+      {/* Main Article Container */}
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <article className="bg-white rounded-3xl shadow-2xl overflow-hidden">
+          {/* Article Header with Cover Image */}
+          {post.coverImageUrl && (
+            <div className="relative h-[450px] lg:h-[550px] overflow-hidden">
+              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent z-10"></div>
+              <img
+                src={post.coverImageUrl}
+                alt={post.title}
+                className="w-full h-full object-cover"
+                onError={(e) => {
+                  e.target.style.display = "none";
+                }}
+              />
+              <div className="absolute bottom-0 left-0 right-0 z-20 p-6 sm:p-8 lg:p-12">
+                <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white drop-shadow-2xl leading-tight mb-6">
+                  {post.title}
+                </h1>
+                
+                {/* Author Info in Image Overlay */}
+                <div className="flex items-center gap-4">
+                  <div className="flex items-center gap-3 bg-black/30 backdrop-blur-md rounded-full px-5 py-3 border border-white/20">
+                    <div className="w-12 h-12 rounded-full bg-gradient-to-br from-orange-400 to-amber-500 flex items-center justify-center text-white font-bold text-lg shadow-xl border-2 border-white/50">
+                      {post.authorId?.profile?.fullName?.charAt(0)?.toUpperCase() || "A"}
+                    </div>
+                    <div>
+                      <p className="font-bold text-white text-sm">
+                        {post.authorId?.profile?.fullName || "Admin"}
+                      </p>
+                      <p className="text-xs text-white/90 flex items-center gap-1.5">
+                        <span>📅</span>
+                        <span>{formatDate(post.publishedAt || post.createdAt)}</span>
                       </p>
                     </div>
-                  </article>
-                </Link>
-              ))}
+                  </div>
+                </div>
+              </div>
             </div>
+          )}
+
+          {/* Article Content */}
+          <div className="p-8 lg:p-12">
+            {/* Title if no cover image */}
+            {!post.coverImageUrl && (
+              <>
+                <h1 className="text-4xl lg:text-5xl font-extrabold text-gray-900 mb-6 leading-tight">
+                  {post.title}
+                </h1>
+                
+                {/* Author Info for posts without cover */}
+                <div className="flex items-center gap-3 mb-8 pb-8 border-b border-gray-100">
+                  <div className="w-14 h-14 rounded-full bg-gradient-to-br from-orange-400 to-amber-500 flex items-center justify-center text-white font-bold text-xl shadow-lg">
+                    {post.authorId?.profile?.fullName?.charAt(0)?.toUpperCase() || "A"}
+                  </div>
+                  <div>
+                    <p className="font-bold text-gray-900 text-base">
+                      {post.authorId?.profile?.fullName || "Admin"}
+                    </p>
+                    <p className="text-sm text-gray-600 flex items-center gap-2">
+                      <span>📅</span>
+                      <span>{formatDate(post.publishedAt || post.createdAt)}</span>
+                    </p>
+                  </div>
+                </div>
+              </>
+            )}
+
+            {/* Excerpt with modern styling */}
+            {post.excerpt && (
+              <div className="relative mb-10">
+                <div className="absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b from-orange-500 to-amber-500 rounded-full"></div>
+                <div className="pl-6 pr-6 py-4 bg-gradient-to-r from-orange-50 to-amber-50 rounded-2xl border border-orange-100">
+                  <div className="flex items-start gap-3">
+                    <span className="text-3xl mt-1">💡</span>
+                    <p className="text-lg text-gray-700 leading-relaxed font-medium">
+                      {post.excerpt}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Content with better typography */}
+            <div className="prose prose-lg max-w-none mb-12">
+              <div
+                className="text-gray-800 leading-[1.9] whitespace-pre-wrap text-[17px]"
+                style={{
+                  fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
+                }}
+              >
+                {post.content}
+              </div>
+            </div>
+
+            {/* Tags with modern design */}
+            {post.tagIds && post.tagIds.length > 0 && (
+              <div className="mb-10 pb-10 border-b border-gray-100">
+                <div className="flex items-center gap-3 mb-4">
+                  <span className="text-xl">🏷️</span>
+                  <h3 className="text-sm font-bold text-gray-900 uppercase tracking-wider">
+                    Từ khóa
+                  </h3>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {post.tagIds.map((tag) => (
+                    <span
+                      key={tag._id}
+                      className="group px-5 py-2.5 bg-gradient-to-r from-gray-50 to-gray-100 hover:from-orange-50 hover:to-amber-50 border border-gray-200 hover:border-orange-300 text-gray-700 hover:text-orange-700 rounded-full text-sm font-semibold transition-all duration-200 cursor-pointer shadow-sm hover:shadow-md"
+                    >
+                      #{tag.name}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Action Bar with modern buttons */}
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-4 py-6 mb-10 border-y border-gray-100">
+              <Link
+                to="/cong-dong"
+                className="group flex items-center gap-2 px-6 py-3 bg-gray-50 hover:bg-gray-100 text-gray-700 rounded-full font-semibold transition-all duration-200 shadow-sm hover:shadow-md"
+              >
+                <span className="group-hover:-translate-x-1 transition-transform">←</span>
+                <span>Quay lại cộng đồng</span>
+              </Link>
+              <div className="flex items-center gap-3">
+                <button className="group flex items-center gap-2 px-5 py-3 bg-gradient-to-r from-blue-50 to-blue-100 hover:from-blue-100 hover:to-blue-200 text-blue-700 rounded-full font-semibold transition-all duration-200 shadow-sm hover:shadow-md">
+                  <span className="group-hover:scale-125 transition-transform">👍</span>
+                  <span>Thích</span>
+                </button>
+                <button className="group flex items-center gap-2 px-5 py-3 bg-gradient-to-r from-green-50 to-green-100 hover:from-green-100 hover:to-green-200 text-green-700 rounded-full font-semibold transition-all duration-200 shadow-sm hover:shadow-md">
+                  <span className="group-hover:scale-125 transition-transform">💬</span>
+                  <span>Bình luận</span>
+                </button>
+                <button className="group flex items-center gap-2 px-5 py-3 bg-gradient-to-r from-purple-50 to-purple-100 hover:from-purple-100 hover:to-purple-200 text-purple-700 rounded-full font-semibold transition-all duration-200 shadow-sm hover:shadow-md">
+                  <span className="group-hover:scale-125 transition-transform">🔗</span>
+                  <span>Chia sẻ</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Related Posts with modern card design */}
+            {relatedPosts.length > 0 && (
+              <div>
+                <div className="flex items-center gap-3 mb-6">
+                  <span className="text-2xl">📚</span>
+                  <h2 className="text-2xl font-bold text-gray-900">
+                    Bài viết liên quan
+                  </h2>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                  {relatedPosts.map((relatedPost) => (
+                    <Link
+                      key={relatedPost._id}
+                      to={`/cong-dong/${relatedPost.slug}`}
+                      className="group block"
+                    >
+                      <article className="bg-gradient-to-br from-gray-50 to-white rounded-2xl border border-gray-200 hover:border-orange-300 shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden">
+                        {relatedPost.coverImageUrl ? (
+                          <div className="h-44 overflow-hidden bg-gray-100">
+                            <img
+                              src={relatedPost.coverImageUrl}
+                              alt={relatedPost.title}
+                              className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                              onError={(e) => {
+                                e.target.src =
+                                  "https://via.placeholder.com/300x200?text=PawHouse";
+                              }}
+                            />
+                          </div>
+                        ) : (
+                          <div className="h-44 bg-gradient-to-br from-orange-400 via-amber-400 to-orange-500 flex items-center justify-center">
+                            <span className="text-5xl group-hover:scale-125 transition-transform duration-300">🐾</span>
+                          </div>
+                        )}
+                        <div className="p-5">
+                          <h3 className="font-bold text-gray-900 line-clamp-2 group-hover:text-orange-500 transition-colors mb-3 text-lg leading-tight">
+                            {relatedPost.title}
+                          </h3>
+                          <div className="flex items-center gap-2 text-sm text-gray-500">
+                            <span>📅</span>
+                            <span>
+                              {formatDate(
+                                relatedPost.publishedAt || relatedPost.createdAt
+                              )}
+                            </span>
+                          </div>
+                        </div>
+                      </article>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
-        )}
-      </article>
+        </article>
+      </div>
+
+      {/* Bottom spacing */}
+      <div className="h-16"></div>
 
       <Footer />
     </div>
