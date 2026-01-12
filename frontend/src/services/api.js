@@ -64,4 +64,20 @@ export const categoryApi = {
   delete: (id) => api.delete(`/categories/${id}`),
 };
 
+export const postApi = {
+  getAll: () => api.get("/posts"),
+  getPublic: () => api.get("/posts/public"),
+  getById: (id) => api.get(`/posts/${id}`),
+  getBySlug: (slug) => api.get(`/posts/slug/${slug}`),
+  create: (data) => api.post("/posts", data),
+  update: (id, data) => api.put(`/posts/${id}`, data),
+  delete: (id) => api.delete(`/posts/${id}`),
+  toggleStatus: (id) => api.put(`/posts/${id}/toggle-status`, {}),
+  
+  // User's own posts
+  getMyPosts: (params) => api.get("/posts/my-posts", { params }),
+  updateMyPost: (id, data) => api.put(`/posts/my-posts/${id}`, data),
+  deleteMyPost: (id) => api.delete(`/posts/my-posts/${id}`),
+};
+
 export default api;
