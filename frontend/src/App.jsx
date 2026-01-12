@@ -9,6 +9,7 @@ import {
   AdminDashboardPage,
   AdminProductsPage,
   AdminCategoriesPage,
+  AdminPostsPage,
 } from "./pages";
 
 function ScrollToTop() {
@@ -34,6 +35,7 @@ export default function App() {
         <Route path="/quan-tri" element={<AdminDashboardPage />} />
         <Route path="/quan-tri/san-pham" element={<AdminProductsPage />} />
         <Route path="/quan-tri/danh-muc" element={<AdminCategoriesPage />} />
+        <Route path="/quan-tri/cong-dong" element={<AdminPostsPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </>

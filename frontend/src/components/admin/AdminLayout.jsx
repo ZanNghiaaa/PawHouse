@@ -52,6 +52,7 @@ export default function AdminLayout({ children }) {
     { icon: "👥", label: "Khách hàng", path: "/quan-tri/khach-hang" },
     { icon: "📂", label: "Danh mục", path: "/quan-tri/danh-muc" },
     { icon: "🎫", label: "Khuyến mãi", path: "/quan-tri/khuyen-mai" },
+    { icon: "🌐", label: "Cộng đồng", path: "/quan-tri/cong-dong" },
     { icon: "💬", label: "Liên hệ", path: "/quan-tri/lien-he" },
     { icon: "⚙️", label: "Cài đặt", path: "/quan-tri/cai-dat" },
   ];
