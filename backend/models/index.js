@@ -1,5 +1,6 @@
 const User = require('./User');
 const EmailVerificationOtp = require('./EmailVerificationOtp');
+const PasswordResetOtp = require('./PasswordResetOtp');
 const OAuthAccount = require('./OAuthAccount');
 const Session = require('./Session');
 const PasswordResetToken = require('./PasswordResetToken');
@@ -33,6 +34,7 @@ const OrderPromotion = require('./OrderPromotion');
 module.exports = {
   User,
   EmailVerificationOtp,
+  PasswordResetOtp,
   OAuthAccount,
   Session,
   PasswordResetToken,
