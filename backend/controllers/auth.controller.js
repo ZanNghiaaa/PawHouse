@@ -1,7 +1,7 @@
 const bcrypt = require('bcrypt')
 const jwt = require('jsonwebtoken')
-const { User, EmailVerificationOtp } = require('../models')
-const { sendOtpEmail } = require('../services/email')
+const { User, EmailVerificationOtp, PasswordResetOtp } = require('../models')
+const { sendOtpEmail, sendPasswordResetEmail } = require('../services/email')
 const config = require('../config')
 
 function generateOtp() {
@@ -331,6 +331,140 @@ async function logout(req, res, next) {
   }
 }
 
+async function forgotPassword(req, res, next) {
+  try {
+    const { email } = req.body
+
+    if (!email) {
+      return res.status(400).json({ error: 'Email là bắt buộc' })
+    }
+
+    const user = await User.findOne({ email: email.toLowerCase() })
+    if (!user) {
+      return res.status(404).json({ error: 'Email không tồn tại trong hệ thống' })
+    }
+
+    if (!user.isVerified) {
+      return res.status(400).json({ error: 'Tài khoản chưa được xác thực. Vui lòng đăng ký lại.' })
+    }
+
+    await PasswordResetOtp.deleteMany({ email: email.toLowerCase() })
+
+    const otp = generateOtp()
+    const otpHash = await bcrypt.hash(otp, config.bcrypt.saltRounds)
+    const expiresAt = new Date(Date.now() + config.otp.expiresMinutes * 60 * 1000)
+
+    await PasswordResetOtp.create({
+      email: email.toLowerCase(),
+      otpHash,
+      expiresAt
+    })
+
+    const emailResult = await sendPasswordResetEmail(email, otp)
+
+    const response = {
+      message: 'Mã OTP đã được gửi đến email của bạn.',
+      email: email.toLowerCase()
+    }
+
+    if (emailResult.devMode) {
+      response.devOtp = otp
+    }
+
+    res.json(response)
+  } catch (err) {
+    next(err)
+  }
+}
+
+async function verifyResetOtp(req, res, next) {
+  try {
+    const { email, otp } = req.body
+
+    if (!email || !otp) {
+      return res.status(400).json({ error: 'Email và mã OTP là bắt buộc' })
+    }
+
+    const otpRecord = await PasswordResetOtp.findOne({
+      email: email.toLowerCase(),
+      usedAt: null
+    }).sort({ createdAt: -1 })
+
+    if (!otpRecord) {
+      return res.status(400).json({ error: 'Mã OTP không tồn tại hoặc đã sử dụng' })
+    }
+
+    if (otpRecord.expiresAt < new Date()) {
+      return res.status(400).json({ error: 'Mã OTP đã hết hạn. Vui lòng yêu cầu mã mới.' })
+    }
+
+    if (otpRecord.attempts >= config.otp.maxAttempts) {
+      return res.status(429).json({ error: 'Quá nhiều lần thử. Vui lòng yêu cầu mã mới.' })
+    }
+
+    const isMatch = await bcrypt.compare(otp, otpRecord.otpHash)
+    if (!isMatch) {
+      otpRecord.attempts += 1
+      await otpRecord.save()
+      return res.status(400).json({ error: 'Mã OTP không chính xác' })
+    }
+
+    otpRecord.usedAt = new Date()
+    await otpRecord.save()
+
+    const resetToken = jwt.sign(
+      { email: email.toLowerCase(), purpose: 'password-reset' },
+      config.jwt.secret,
+      { expiresIn: '10m' }
+    )
+
+    res.json({
+      message: 'Xác thực OTP thành công.',
+      resetToken
+    })
+  } catch (err) {
+    next(err)
+  }
+}
+
+async function resetPassword(req, res, next) {
+  try {
+    const { resetToken, newPassword } = req.body
+
+    if (!resetToken || !newPassword) {
+      return res.status(400).json({ error: 'Token và mật khẩu mới là bắt buộc' })
+    }
+
+    if (newPassword.length < 6) {
+      return res.status(400).json({ error: 'Mật khẩu tối thiểu 6 ký tự' })
+    }
+
+    let decoded
+    try {
+      decoded = jwt.verify(resetToken, config.jwt.secret)
+    } catch {
+      return res.status(400).json({ error: 'Token không hợp lệ hoặc đã hết hạn' })
+    }
+
+    if (decoded.purpose !== 'password-reset') {
+      return res.status(400).json({ error: 'Token không hợp lệ' })
+    }
+
+    const user = await User.findOne({ email: decoded.email })
+    if (!user) {
+      return res.status(404).json({ error: 'Người dùng không tồn tại' })
+    }
+
+    user.passwordHash = await bcrypt.hash(newPassword, config.bcrypt.saltRounds)
+    user.tokenVersion += 1
+    await user.save()
+
+    res.json({ message: 'Đổi mật khẩu thành công. Vui lòng đăng nhập lại.' })
+  } catch (err) {
+    next(err)
+  }
+}
+
 module.exports = {
   register,
   verifyOtp,
@@ -338,5 +472,8 @@ module.exports = {
   login,
   getMe,
   updateProfile,
-  logout
+  logout,
+  forgotPassword,
+  verifyResetOtp,
+  resetPassword
 }
