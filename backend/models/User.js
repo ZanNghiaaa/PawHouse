@@ -7,6 +7,7 @@ const userSchema = new mongoose.Schema({
   status: { type: String, enum: ['active', 'banned', 'deleted'], default: 'active' },
   isVerified: { type: Boolean, default: false },
   tokenVersion: { type: Number, default: 0 },
+  authProvider: { type: String, enum: ['local', 'google'], default: 'local' },
 
   profile: {
     fullName: { type: String, trim: true },
