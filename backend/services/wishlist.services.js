@@ -211,3 +211,31 @@ exports.deleteGroup = async (userId, groupId) => {
   if (!group) throw new Error('Group not found or already deleted');
   return group;
 }
+
+// Admin area - Get all wishlists
+exports.getAllWishlists = async (userId = null, page = 1, limit = 20) => {
+  const skip = (page - 1) * limit;
+  const filter = {};
+  if (userId) {
+    filter.user_id = userId;
+  }
+  
+  const wishlist = await Wishlist.find(filter)
+    .populate({
+      path: "product_variation_id",
+      populate: { path: "product_id" },
+    })
+    .populate("user_id", "email profile.fullName")
+    .skip(skip)
+    .limit(limit)
+    .sort({ created_at: -1 });
+  const total = await Wishlist.countDocuments(filter);
+  return { wishlist, total };
+};
+
+// Admin area - Remove wishlist item (can remove any user's item)
+exports.adminRemoveWishlistItem = async (itemId) => {
+  const itemDeleted = await Wishlist.findByIdAndDelete(itemId);
+  if (!itemDeleted) throw new Error("Item not found or already removed!");
+  return itemDeleted;
+};

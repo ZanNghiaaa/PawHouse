@@ -5,8 +5,9 @@ const reviewService = require('../services/review.services');
  */
 exports.createReview = async (req, res, next) => {
     try {
-        const userId = req.user.id || req.user._id;
-        const userRole = req.user.role.toLowerCase();
+        const userId = req.user._id;
+        // Get first role from roles array, default to 'customer'
+        const userRole = (req.user.roles && req.user.roles[0]) || 'customer';
         
         const review = await reviewService.createReview(req.body, userId, userRole);
         
@@ -26,7 +27,7 @@ exports.createReview = async (req, res, next) => {
 exports.listReviews = async (req, res, next) => {
     try {
         // Determine user role (guest if not authenticated)
-        const userRole = req.user ? req.user.role.toLowerCase() : 'guest';
+        const userRole = req.user ? ((req.user.roles && req.user.roles[0]) || 'customer') : 'guest';
         
         const result = await reviewService.getAllReviews(req.query, userRole);
         
@@ -45,7 +46,7 @@ exports.listReviews = async (req, res, next) => {
  */
 exports.getReview = async (req, res, next) => {
     try {
-        const userRole = req.user ? req.user.role.toLowerCase() : 'guest';
+        const userRole = req.user ? ((req.user.roles && req.user.roles[0]) || 'customer') : 'guest';
         
         const review = await reviewService.getReviewById(req.params.id, userRole);
         
@@ -64,8 +65,8 @@ exports.getReview = async (req, res, next) => {
  */
 exports.updateReview = async (req, res, next) => {
     try {
-        const userId = req.user.id || req.user._id;
-        const userRole = req.user.role.toLowerCase();
+        const userId = req.user._id;
+        const userRole = (req.user.roles && req.user.roles[0]) || 'customer';
         
         const review = await reviewService.updateReview(
             req.params.id, 
@@ -91,8 +92,8 @@ exports.updateReview = async (req, res, next) => {
  */
 exports.deleteOrHideReview = async (req, res, next) => {
     try {
-        const userId = req.user.id || req.user._id;
-        const userRole = req.user.role.toLowerCase();
+        const userId = req.user._id;
+        const userRole = (req.user.roles && req.user.roles[0]) || 'customer';
         
         const review = await reviewService.deleteOrHideReview(
             req.params.id, 
@@ -117,7 +118,7 @@ exports.deleteOrHideReview = async (req, res, next) => {
  */
 exports.searchReviews = async (req, res, next) => {
     try {
-        const userRole = req.user ? req.user.role.toLowerCase() : 'guest';
+        const userRole = req.user ? ((req.user.roles && req.user.roles[0]) || 'customer') : 'guest';
         const searchQuery = req.query.q;
         
         const result = await reviewService.searchReviews(
@@ -142,8 +143,8 @@ exports.searchReviews = async (req, res, next) => {
  */
 exports.createReply = async (req, res, next) => {
     try {
-        const userId = req.user.id || req.user._id;
-        const userRole = req.user.role.toLowerCase();
+        const userId = req.user._id;
+        const userRole = (req.user.roles && req.user.roles[0]) || 'customer';
         
         const reply = await reviewService.createReply(
             req.params.id, 

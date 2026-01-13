@@ -97,19 +97,35 @@ exports.createOrder = async (
     }
   }
   const final_price = subtotal - discount + (calculatedShippingFee || 0);
+  // Generate order code
+  const orderCode = `ORD${Date.now()}${Math.random().toString(36).substr(2, 5).toUpperCase()}`;
+  
   //  Create order
   const order = await Order.create({
-    user_id: userId,
-    promotion_id: promotionDoc?._id || null,
-    items: orderItems,
-    subtotal,
-    discount_amount: discount,
-    shipping_fee: calculatedShippingFee || 30000,
-    shipping_address: addressInfo,
-    final_price,
-    payment_method: addressInfo.payment_method || "cash",
-    payment_status: "unpaid",
+    userId: userId,
+    orderCode: orderCode,
+    items: orderItems.map(item => ({
+      variationId: item.variation_id._id,
+      productName: item.product_name,
+      variationName: item.variation_id.name,
+      unitPrice: item.price,
+      quantity: item.quantity,
+      lineTotal: item.subtotal
+    })),
+    addressSnapshot: {
+      fullName: addressInfo.name || addressInfo.fullName || '',
+      phone: addressInfo.phone || '',
+      city: addressInfo.city || addressInfo.province || '',
+      district: addressInfo.district || '',
+      ward: addressInfo.ward || '',
+      addressLine: addressInfo.address || addressInfo.addressLine || ''
+    },
+    subtotal: subtotal,
+    discountAmount: discount,
+    shippingFee: calculatedShippingFee || 30000,
+    total: final_price,
     status: "pending",
+    note: addressInfo.note || ''
   });
 
   //  Trừ tồn kho
@@ -145,21 +161,17 @@ exports.getAllOrders = async (page = 1, limit = 10) => {
   const [orders, total] = await Promise.all([
     Order.find()
       .populate({
-        path: "user_id",
-        select: "name email avatar",
+        path: "userId",
+        select: "email profile.fullName profile.avatarUrl",
       })
       .populate({
-        path: "items.variation_id",
+        path: "items.variationId",
         populate: {
           path: "product_id",
           select: "name images price",
         },
       })
-      .populate({
-        path: "promotion_id",
-        select: "code type value",
-      })
-      .sort({ created_at: -1 })
+      .sort({ createdAt: -1 })
       .skip(skip)
       .limit(limit),
     Order.countDocuments(),
@@ -175,24 +187,26 @@ exports.getAllOrders = async (page = 1, limit = 10) => {
 
 exports.getOrderById = async (id) => {
   return await Order.findById(id)
-    .populate("user_id", "name email")
-    .populate("items.variation_id")
-    .populate("promotion_id");
+    .populate("userId", "email profile.fullName")
+    .populate("items.variationId")
+    .populate({
+      path: "items.variationId",
+      populate: { path: "product_id" }
+    });
 };
 
 exports.getOrdersByUser = async (userId, page = 1, limit = 10, status) => {
   const skip = (page - 1) * limit;
-  const query = { user_id: userId };
+  const query = { userId: userId };
   if (status && status !== "all") query.status = status;
 
   const [orders, total] = await Promise.all([
     Order.find(query)
       .populate({
-        path: "items.variation_id",
+        path: "items.variationId",
         populate: { path: "product_id", select: "name images price" },
       })
-      .populate({ path: "promotion_id", select: "code type value" })
-      .sort({ created_at: -1 })
+      .sort({ createdAt: -1 })
       .skip(skip)
       .limit(limit),
     Order.countDocuments(query),
@@ -206,20 +220,37 @@ exports.getOrdersByUser = async (userId, page = 1, limit = 10, status) => {
   };
 };
 
-exports.updateOrderStatus = async (id, status) => {
+exports.updateOrderStatus = async (id, status, changedBy = null) => {
   const order = await Order.findById(id);
   if (!order) throw new Error("Order not found");
+  const oldStatus = order.status;
   order.status = status;
+  // Add status history
+  order.statusHistory.push({
+    from: oldStatus,
+    to: status,
+    changedBy: changedBy,
+    note: `Status changed from ${oldStatus} to ${status}`,
+    at: new Date()
+  });
   await order.save();
   return order;
 };
 
 exports.cancelOrder = async (userId, id) => {
-  const order = await Order.findOne({ _id: id, user_id: userId });
+  const order = await Order.findOne({ _id: id, userId: userId });
   if (!order) throw new Error("Order not found or not authorized");
   if (order.status !== "pending")
     throw new Error("Only pending orders can be cancelled");
   order.status = "cancelled";
+  // Add status history
+  order.statusHistory.push({
+    from: order.status,
+    to: "cancelled",
+    changedBy: userId,
+    note: "Order cancelled by user",
+    at: new Date()
+  });
   await order.save();
   return order;
 };
@@ -228,13 +259,13 @@ exports.filterOrders = async ({ status, startDate, endDate, userId }) => {
   const query = {};
   if (status) query.status = status;
   if (startDate || endDate) {
-    query.created_at = {};
-    if (startDate) query.created_at.$gte = new Date(startDate);
-    if (endDate) query.created_at.$lte = new Date(endDate);
+    query.createdAt = {};
+    if (startDate) query.createdAt.$gte = new Date(startDate);
+    if (endDate) query.createdAt.$lte = new Date(endDate);
   }
-  if (userId) query.user_id = userId;
+  if (userId) query.userId = userId;
 
-  return await Order.find(query).sort({ created_at: -1 });
+  return await Order.find(query).sort({ createdAt: -1 });
 };
 
 exports.searchOrders = async (keyword) => {
@@ -267,11 +298,12 @@ exports.searchOrdersAdmin = async ({
   const regex =
     search.trim() !== "" ? { $regex: search.trim(), $options: "i" } : null;
 
-  // → Search by name or phone
+  // → Search by name or phone or orderCode
   if (regex) {
     query.$or = [
-      { "shipping_address.name": regex },
-      { "shipping_address.phone": regex },
+      { "addressSnapshot.fullName": regex },
+      { "addressSnapshot.phone": regex },
+      { "orderCode": regex },
     ];
   }
 
@@ -283,8 +315,11 @@ exports.searchOrdersAdmin = async ({
   const skip = (page - 1) * limit;
 
   const [orders, total] = await Promise.all([
-    Order.find(query).sort({ created_at: -1 }).skip(skip).limit(limit),
-
+    Order.find(query)
+      .populate("userId", "email profile.fullName")
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limit),
     Order.countDocuments(query),
   ]);
 

@@ -11,13 +11,13 @@ const reviewController = require('../controllers/review.controller');
 router.get('/', reviewController.listReviews);
 
 // Protected list for dashboard (ensures role is read from token)
-router.get('/manage', ...protectRoute(["admin","staff","veterinarian"]), reviewController.listReviews);
+router.get('/manage', ...protectRoute(["admin","staff"]), reviewController.listReviews);
 
-// 71. Search review - Admin, Staff, Veterinarian, User, Guest  
+// 71. Search review - All roles
 router.get('/search', reviewController.searchReviews);
 
 // Protected search for dashboard
-router.get('/manage/search', ...protectRoute(["admin","staff","veterinarian"]), reviewController.searchReviews);
+router.get('/manage/search', ...protectRoute(["admin","staff"]), reviewController.searchReviews);
 
 // 68. View review detail - Admin, Staff, Veterinarian, User, Guest
 router.get('/:id', reviewController.getReview);
@@ -29,17 +29,17 @@ router.get('/:id', reviewController.getReview);
 // AUTHENTICATED ROUTES
 // =============================================================================
 
-// 66. Create product reviews - Admin, Staff, Veterinarian, User
-router.post('/', ...protectRoute(["user","staff","veterinarian","admin"]), reviewController.createReview);
+// 66. Create product reviews - Customer, Admin, Staff
+router.post('/', ...protectRoute(["customer","admin","staff"]), reviewController.createReview);
 
-// 69. Edit review - Admin, Staff, Veterinarian, User (theo bảng ảnh)
-router.put('/:id', ...protectRoute(["user","staff","veterinarian","admin"]), reviewController.updateReview);
+// 69. Edit review - Customer, Admin, Staff (theo bảng ảnh)
+router.put('/:id', ...protectRoute(["customer","admin","staff"]), reviewController.updateReview);
 
-// 70. Delete review - Admin, Staff, Veterinarian, User
-router.delete('/:id', ...protectRoute(["user","staff","veterinarian","admin"]), reviewController.deleteOrHideReview);
+// 70. Delete review - Customer, Admin, Staff
+router.delete('/:id', ...protectRoute(["customer","admin","staff"]), reviewController.deleteOrHideReview);
 
-// Reply to Review - User/Staff/Veterinarian/Admin can reply
-router.post('/:id/replies', ...protectRoute(["user","staff","veterinarian","admin"]), reviewController.createReply);
+// Reply to Review - Customer/Admin/Staff can reply
+router.post('/:id/replies', ...protectRoute(["customer","admin","staff"]), reviewController.createReply);
 
 // View replies - All roles (public)
 router.get('/:id/replies', reviewController.listReplies);

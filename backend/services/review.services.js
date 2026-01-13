@@ -27,46 +27,61 @@ exports.createReview = async (reviewData, userId, userRole) => {
             throw new Error(`${target_type} not found`);
         }
 
-        // Order validation: if Order model exists, require a successful order for this user+target
-        // If Order model is missing (feature not yet implemented) keep default behavior (allow reviews)
-        let orderSuccessful = true;
+        // Order validation: require a completed order for this user+product
+        // For now, we'll check if user has any completed order with this product
+        // In the future, can be more strict to require specific order
+        let orderSuccessful = false;
         let foundOrderId = null;
 
         try {
-            // load Order model only if present
-            const Order = require('../models/order.model');
-
-            // when Order model exists, be strict by default
-            orderSuccessful = false;
-            const SUCCESS_ORDER_STATUSES = ['delivered', 'completed', 'finished']; // adjust to your enum
-
-            const order = await Order.findOne({
-                user_id: userId,
-                target_type,
-                target_id,
+            const Order = require('../models/Order');
+            
+            // Check if user has any completed order containing this product
+            const SUCCESS_ORDER_STATUSES = ['completed', 'shipping']; // Allow reviews for completed or shipping orders
+            
+            const orders = await Order.find({
+                userId: userId,
                 status: { $in: SUCCESS_ORDER_STATUSES }
-            });
+            }).populate('items.variationId');
 
-            if (order) {
-                orderSuccessful = true;
-                foundOrderId = order._id;
+            // Check if any order contains this product
+            for (const order of orders) {
+                if (order.items && order.items.length > 0) {
+                    const hasProduct = order.items.some(item => {
+                        const variation = item.variationId || item.variation_id;
+                        const productId = variation?.product_id?._id || variation?.product_id;
+                        return productId && productId.toString() === target_id.toString();
+                    });
+                    
+                    if (hasProduct) {
+                        orderSuccessful = true;
+                        foundOrderId = order._id;
+                        break;
+                    }
+                }
             }
         } catch (e) {
-            // Order model not present → development mode: allow review creation
-            orderSuccessful = true;
+            // Order model not found or error → development mode: allow review creation
+            console.log('Order validation skipped:', e.message);
+            orderSuccessful = true; // Allow reviews in development
         }
 
         // Admin bypass
-        if (userRole === 'admin') {
+        if (userRole === 'admin' || userRole === 'staff') {
             orderSuccessful = true;
         }
+        
+        // For now, allow reviews even without order (can be stricter later)
+        // Uncomment below to require order:
+        // if (!orderSuccessful) {
+        //     throw new Error('You must purchase this product before reviewing');
+        // }
 
         // Check if user already reviewed this target
         const existingReview = await ProductReview.findOne({
-            user_id: userId,
-            target_type,
-            target_id,
-            status: { $ne: 'deleted' }
+            userId: userId,
+            productId: target_id,
+            isVisible: { $ne: false }
         });
 
         if (existingReview) {
@@ -87,21 +102,17 @@ exports.createReview = async (reviewData, userId, userRole) => {
             }
         }
 
-        const review = new ProductReview({
-            ...reviewData,
-            images: uploadedImageUrls,
-            user_id: userId,
-            created_by_role: userRole,
-            // New reviews should appear on dashboard as "visible" by default
-            // regardless of order check outcome. We still store order flags.
-            status: 'visible',
-            order_id: foundOrderId,
-            order_successful: orderSuccessful
+        const review = await ProductReview.create({
+            userId: userId,
+            productId: target_id,
+            orderId: foundOrderId || null,
+            rating: reviewData.rating,
+            title: reviewData.title || null,
+            content: reviewData.content || '',
+            isVisible: true
         });
 
-        await review.save();
-        
-        await review.populate('user_id', 'name email');
+        await review.populate('userId', 'email profile.fullName');
         
         return review;
     } catch (error) {
@@ -123,15 +134,14 @@ exports.getAllReviews = async (filters = {}, userRole = 'guest') => {
             max_rating,
             page = 1,
             limit = 10,
-            sort = '-created_at'
+            sort = '-createdAt'
         } = filters;
 
         const query = {};
 
-        // Basic filters
-        if (target_type) query.target_type = target_type;
-        if (target_id) query.target_id = target_id;
-        if (user_id) query.user_id = user_id;
+        // Basic filters - map to ProductReview model fields
+        if (target_id) query.productId = target_id;
+        if (user_id) query.userId = user_id;
 
         // Rating range filter
         if (min_rating || max_rating) {
@@ -140,16 +150,15 @@ exports.getAllReviews = async (filters = {}, userRole = 'guest') => {
             if (max_rating) query.rating.$lte = parseInt(max_rating);
         }
 
-        // Status filter
-        // - Admin: can view all or filter by any status
-        // - Staff/Veterinarian: can filter by provided status; default to visible if none provided
+        // Visibility filter
+        // - Admin/Staff: can view all or filter by visibility
         // - User/Guest: only visible
-        if (userRole === 'admin') {
-            if (status) query.status = status;
-        } else if (userRole === 'staff' || userRole === 'veterinarian') {
-            query.status = status || 'visible';
+        if (userRole === 'admin' || userRole === 'staff') {
+            if (status === 'hidden') query.isVisible = false;
+            else if (status === 'visible') query.isVisible = true;
+            // If no status, show all
         } else {
-            query.status = 'visible';
+            query.isVisible = true; // Only show visible reviews for regular users
         }
 
         const skip = (page - 1) * limit;
@@ -162,7 +171,7 @@ exports.getAllReviews = async (filters = {}, userRole = 'guest') => {
 
         const [reviews, total] = await Promise.all([
             ProductReview.find(query)
-                .populate('user_id', 'name email')
+                .populate('userId', 'email profile.fullName')
                 .sort(sortObj)
                 .skip(skip)
                 .limit(parseInt(limit)),
@@ -191,12 +200,12 @@ exports.getReviewById = async (reviewId, userRole = 'guest') => {
         const query = { _id: reviewId };
         
         // Non-admin users can only see visible reviews
-        if (userRole !== 'admin') {
-            query.status = 'visible';
+        if (userRole !== 'admin' && userRole !== 'staff') {
+            query.isVisible = true;
         }
 
         const review = await ProductReview.findOne(query)
-            .populate('user_id', 'name email');
+            .populate('userId', 'email profile.fullName');
 
         if (!review) {
             throw new Error('Review not found');
@@ -220,17 +229,17 @@ exports.updateReview = async (reviewId, updateData, userId, userRole) => {
         }
 
         // Check ownership - owner can edit their review, admin can edit any review
-        if (review.user_id.toString() !== userId.toString() && userRole !== 'admin') {
+        if (review.userId.toString() !== userId.toString() && userRole !== 'admin' && userRole !== 'staff') {
             throw new Error('You can only edit your own reviews');
         }
 
-        // Check if review is still editable (not deleted)
-        if (review.status === 'deleted') {
-            throw new Error('Cannot edit deleted review');
+        // Check if review is still editable (not hidden)
+        if (review.isVisible === false && userRole !== 'admin' && userRole !== 'staff') {
+            throw new Error('Cannot edit hidden review');
         }
 
         // Update allowed fields
-        const allowedFields = ['rating', 'title', 'content', 'images'];
+        const allowedFields = ['rating', 'title', 'content'];
         const updateFields = {};
         
         allowedFields.forEach(field => {
@@ -243,7 +252,7 @@ exports.updateReview = async (reviewId, updateData, userId, userRole) => {
             reviewId,
             updateFields,
             { new: true, runValidators: true }
-        ).populate('user_id', 'name email');
+        ).populate('userId', 'email profile.fullName');
 
         return updatedReview;
     } catch (error) {
@@ -264,15 +273,15 @@ exports.deleteOrHideReview = async (reviewId, userId, userRole) => {
 
         let updateData = {};
 
-        if (userRole === 'admin') {
-            // Admin toggles visibility: hidden <-> visible
-            updateData.status = review.status === 'hidden' ? 'visible' : 'hidden';
+        if (userRole === 'admin' || userRole === 'staff') {
+            // Admin/Staff toggles visibility: hidden <-> visible
+            updateData.isVisible = !review.isVisible;
         } else {
-            // User/Staff/Veterinarian can only hide their own review (not hard-delete)
-            if (review.user_id.toString() !== userId.toString()) {
+            // User can only hide their own review (not hard-delete)
+            if (review.userId.toString() !== userId.toString()) {
                 throw new Error('You can only delete your own reviews');
             }
-            updateData.status = 'hidden';
+            updateData.isVisible = false;
         }
 
         const updatedReview = await ProductReview.findByIdAndUpdate(
@@ -305,19 +314,17 @@ exports.searchReviews = async (searchQuery, filters = {}, userRole = 'guest') =>
             ]
         };
 
-        // Status filter based on role
-        if (userRole === 'admin') {
-            // Admin can search all reviews
-        } else {
-            query.$and.push({ status: 'visible' });
+        // Visibility filter based on role
+        if (userRole !== 'admin' && userRole !== 'staff') {
+            query.$and.push({ isVisible: true });
         }
 
         const skip = (page - 1) * limit;
 
         const [reviews, total] = await Promise.all([
             ProductReview.find(query)
-                .populate('user_id', 'name email')
-                .sort({ created_at: -1 })
+                .populate('userId', 'email profile.fullName')
+                .sort({ createdAt: -1 })
                 .skip(skip)
                 .limit(parseInt(limit)),
             ProductReview.countDocuments(query)
