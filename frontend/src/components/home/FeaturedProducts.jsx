@@ -1,4 +1,4 @@
-// Vo Lam Thuy Vi
+// Lê Nhựt Hào
 import { useState, useEffect } from "react";
 import { productApi } from "../../services/api";
 import { useAddToCart } from "../../hooks/useAddToCart";
