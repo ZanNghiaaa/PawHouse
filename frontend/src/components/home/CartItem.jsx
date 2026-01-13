@@ -1,4 +1,5 @@
-// Vo Lam Thuy Vi
+// frontend/src/components/home/CartItem.jsx
+//Lê Nhựt Hào
 import React from "react";
 
 export default function CartItem({item, onIncrease, onDecrease, onRemove }) {
