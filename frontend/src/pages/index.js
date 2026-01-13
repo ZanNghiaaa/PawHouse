@@ -6,6 +6,7 @@ export { default as CommunityPage } from './CommunityPage'
 export { default as PostDetailPage } from './PostDetailPage'
 export { default as CreatePostPage } from './CreatePostPage'
 export { default as MyPostsPage } from './MyPostsPage'
+export { default as CartPage } from './CartPage'
 
 // Admin pages
 export * from './admin'

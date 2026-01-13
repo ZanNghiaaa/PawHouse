@@ -83,6 +83,15 @@ export default function Header() {
           </nav>
 
           <div className="flex items-center gap-4">
+            {user && (
+              <Link
+                to="/gio-hang"
+                className="relative p-2 rounded-full hover:bg-orange-50 transition"
+                title="Giỏ hàng"
+              >
+                <span className="text-2xl">🛒</span>
+              </Link>
+            )}
             <div className="hidden lg:flex items-center gap-2">
               {user ? (
                 <div className="relative">
