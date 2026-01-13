@@ -1,5 +1,6 @@
 const mongoose = require('mongoose');
 
+// Lê Nhựt Hào
 const productVariationSchema = new mongoose.Schema({
   product_id: { type: mongoose.Schema.Types.ObjectId, ref: 'Product', required: true },
   productId: { type: mongoose.Schema.Types.ObjectId, ref: 'Product' }, // For backward compatibility

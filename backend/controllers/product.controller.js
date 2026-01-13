@@ -1,4 +1,4 @@
-const { Product } = require("../models");
+const { Product } = require("../models");// Import Product model
 
 const productController = {
   // Get all products
