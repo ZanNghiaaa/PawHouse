@@ -4,9 +4,9 @@ const cors = require("cors");
 const config = require("./config");
 const models = require("./models");
 
-const authRoutes = require("./routes/auth.routes");
+const authRoutes = require("./routes/auth");
 const productRouter = require("./routes/product.routes");
-const categoryRoutes = require("./routes/category.routes");
+const categoryRoutes = require("./routes/category");
 const wishlistRouter = require("./routes/wishlist.routes");
 const cartRouter = require("./routes/cart.routes");
 const reviewRouter = require("./routes/review.routes");
@@ -26,7 +26,24 @@ mongoose
 
     const modelNames = Object.keys(models);
     for (const modelName of modelNames) {
-      await models[modelName].syncIndexes();
+      try {
+        await models[modelName].syncIndexes();
+      } catch (indexError) {
+        // Handle index conflicts gracefully
+        if (indexError.code === 86 || indexError.codeName === 'IndexKeySpecsConflict') {
+          console.warn(`Index conflict for ${modelName}, attempting to drop and recreate...`);
+          try {
+            // Drop existing conflicting indexes and recreate
+            await models[modelName].collection.dropIndexes();
+            await models[modelName].syncIndexes();
+            console.log(`Fixed index conflict for ${modelName}`);
+          } catch (dropError) {
+            console.error(`Failed to fix index conflict for ${modelName}:`, dropError.message);
+          }
+        } else {
+          console.error(`Index sync error for ${modelName}:`, indexError.message);
+        }
+      }
     }
     console.log(`Synced indexes for ${modelNames.length} models`);
   })

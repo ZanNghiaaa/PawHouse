@@ -46,6 +46,9 @@ exports.addToCart = async (userId, variationId, quantity) => {
             variation_id: variationId,
             quantity
         });
+        // Add cartItem to cart's items array
+        cart.items.push(cartItem._id);
+        await cart.save();
     }
     //Populate cart de tra ve 
     const populateCart = await Cart.findById(cart._id).populate({
@@ -62,6 +65,22 @@ exports.getCartsByUser = async (userId) => {
         path: 'items',
         populate: { path: 'variation_id' }
     })
+    
+    // If cart exists but items array is empty, check if CartItems exist and sync
+    if (cart && (!cart.items || cart.items.length === 0)) {
+        const existingItems = await CartItem.find({ cart_id: cart._id });
+        if (existingItems.length > 0) {
+            // Sync the items array with existing CartItems
+            cart.items = existingItems.map(item => item._id);
+            await cart.save();
+            // Re-populate after syncing
+            await cart.populate({
+                path: 'items',
+                populate: { path: 'variation_id' }
+            });
+        }
+    }
+    
     return cart;
 }
 
@@ -89,6 +108,9 @@ exports.editCartItemQuantity = async (userId, itemId, newQuantity) => {
     //If newQuantity nho hon or bang 0 thi xoa luon
     if (newQuantity <= 0) {
         await CartItem.deleteOne({ _id: itemId });
+        // Remove cartItem from cart's items array
+        cart.items = cart.items.filter(itemId => itemId.toString() !== cartItem._id.toString());
+        await cart.save();
     } else {
         cartItem.quantity = newQuantity; //Lon hon 0 thi lay gia tri moi gan vao va save
         await cartItem.save();
@@ -116,6 +138,9 @@ exports.removeItem = async (userId, variationId) => {
     if (!deleted) {
         throw new Error("Cart item not found!")
     }
+    // Remove cartItem from cart's items array
+    cart.items = cart.items.filter(itemId => itemId.toString() !== deleted._id.toString());
+    await cart.save();
 
     return;
 }
@@ -129,6 +154,7 @@ exports.clearAllCart = async (userId) => {
         throw new Error("Cart not found!!!");
     }
     await CartItem.deleteMany({ cart_id: cart._id })
+    cart.items = [];
     cart.original_price = 0;
     cart.promotion_amount = 0;
     cart.total_price = 0;

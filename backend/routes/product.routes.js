@@ -1,14 +1,6 @@
 const express = require("express");
 const { body, param, query, validationResult } = require("express-validator");
-const {
-  createProductController,
-  getAllProductsController,
-  getProductByIdController,
-  updateProductController,
-  deleteProductController,
-  searchProductsController,
-  getProductStatsController,
-} = require("../controllers/product.controller.js");
+const productController = require("../controllers/product.controller.js");
 const {protectRoute} = require("../middlewares/auth");
 // const { uploadSingle, handleUploadError } = require("../middlewares/upload.middleware");
 
@@ -68,7 +60,7 @@ router.post(
   // handleUploadError,  
   createProductValidation,
   handleValidationErrors,
-  createProductController
+  productController.create
 );
 
 // GET /products - Get all products with pagination, search, and filtering
@@ -76,18 +68,18 @@ router.get(
   "/",
   getAllProductsValidation,
   handleValidationErrors,
-  getAllProductsController
+  productController.getAll
 );
 
 // GET /products/stats - Get product statistics
-router.get("/stats", getProductStatsController);
+router.get("/stats", productController.getStats);
 
 // GET /products/search - Search products
 router.get(
   "/search",
   searchProductsValidation,
   handleValidationErrors,
-  searchProductsController
+  productController.search
 );
 
 // GET /products/:id - Get product by ID
@@ -95,7 +87,7 @@ router.get(
   "/:id",
   getProductByIdValidation,
   handleValidationErrors,
-  getProductByIdController
+  productController.getById
 );
 
 // PUT /products/:id - Update product
@@ -106,7 +98,7 @@ router.put(
   // handleUploadError,  
   updateProductValidation,
   handleValidationErrors,
-  updateProductController
+  productController.update
 );
 
 // DELETE /products/:id - Delete product (soft delete by default, hard delete with ?hardDelete=true)
@@ -115,7 +107,7 @@ router.delete(
   ...protectRoute(['admin']),
   deleteProductValidation,
   handleValidationErrors,
-  deleteProductController
+  productController.delete
 );
 
 module.exports = router;
