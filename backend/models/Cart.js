@@ -1,4 +1,4 @@
-// Vo Lam Thuy Vi
+// Lê Nhựt Hào
 const mongoose = require('mongoose');
 
 const cartSchema = new mongoose.Schema({
