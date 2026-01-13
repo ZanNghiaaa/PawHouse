@@ -36,7 +36,8 @@ export const api = {
     request(endpoint, { method: "POST", body: JSON.stringify(body) }),
   put: (endpoint, body) =>
     request(endpoint, { method: "PUT", body: JSON.stringify(body) }),
-  delete: (endpoint) => request(endpoint, { method: "DELETE" }),
+  delete: (endpoint, options = {}) =>
+    request(endpoint, { method: "DELETE", ...options }),
 };
 
 export const authApi = {
@@ -78,6 +79,14 @@ export const postApi = {
   getMyPosts: (params) => api.get("/posts/my-posts", { params }),
   updateMyPost: (id, data) => api.put(`/posts/my-posts/${id}`, data),
   deleteMyPost: (id) => api.delete(`/posts/my-posts/${id}`),
+};
+
+export const cartApi = {
+  addToCart: (data) => api.post("/cart/add", data),
+  getCart: () => api.get("/cart"),
+  updateQuantity: (itemId, quantity) => api.put(`/cart/${itemId}`, { quantity }),
+  removeItem: (variation_id) => api.delete("/cart", { body: JSON.stringify({ variation_id }) }),
+  clearCart: () => api.delete("/cart/clear"),
 };
 
 export default api;
