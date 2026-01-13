@@ -33,6 +33,8 @@ const productController = {
 
       const skip = (parseInt(page) - 1) * parseInt(limit);
 
+      const ProductVariation = require("../models/ProductVariation");
+      
       const [products, total] = await Promise.all([
         Product.find(query)
           .populate("categoryIds", "name slug")
@@ -42,8 +44,57 @@ const productController = {
         Product.countDocuments(query),
       ]);
 
+      // Get variations for each product, create default if none exists
+      const productsWithVariations = await Promise.all(
+        products.map(async (product) => {
+          let variations = await ProductVariation.find({
+            product_id: product._id,
+            status: 'active',
+            isDeleted: false
+          }).limit(1); // Get first active variation for quick add to cart
+          
+          // If no variations, create a default one
+          if (!variations || variations.length === 0) {
+            try {
+              const sku = `SKU-${product._id.toString().slice(-6).toUpperCase()}-DEFAULT`;
+              
+              // Check if default variation already exists
+              let defaultVariation = await ProductVariation.findOne({ 
+                product_id: product._id,
+                sku: sku
+              });
+              
+              if (!defaultVariation) {
+                defaultVariation = new ProductVariation({
+                  product_id: product._id,
+                  productId: product._id,
+                  sku: sku,
+                  name: product.name || 'Default',
+                  price: 0,
+                  stock: 0,
+                  status: 'active',
+                  isDeleted: false,
+                  createdBy: product.createdBy
+                });
+                await defaultVariation.save();
+              }
+              
+              variations = [defaultVariation];
+            } catch (variationError) {
+              console.error(`Error creating default variation for product ${product._id}:`, variationError);
+              variations = [];
+            }
+          }
+          
+          return {
+            ...product.toObject(),
+            variations: variations || []
+          };
+        })
+      );
+
       res.json({
-        products,
+        products: productsWithVariations,
         pagination: {
           page: parseInt(page),
           limit: parseInt(limit),
@@ -60,6 +111,8 @@ const productController = {
   // Get product by ID
   async getById(req, res) {
     try {
+      const ProductVariation = require("../models/ProductVariation");
+      
       const product = await Product.findById(req.params.id)
         .populate("categoryIds", "name slug")
         .populate("createdBy", "firstName lastName email");
@@ -68,7 +121,55 @@ const productController = {
         return res.status(404).json({ error: "Không tìm thấy sản phẩm" });
       }
 
-      res.json({ product });
+      // Get all variations for this product
+      const variations = await ProductVariation.find({
+        product_id: product._id,
+        status: 'active',
+        isDeleted: false
+      });
+
+      // If no variations, create a default one
+      if (!variations || variations.length === 0) {
+        const ProductVariation = require("../models/ProductVariation");
+        try {
+          // Generate SKU
+          const sku = `SKU-${product._id.toString().slice(-6).toUpperCase()}-DEFAULT`;
+          
+          // Check if default variation already exists
+          let defaultVariation = await ProductVariation.findOne({ 
+            product_id: product._id,
+            sku: sku
+          });
+          
+          if (!defaultVariation) {
+            // Create default variation
+            defaultVariation = new ProductVariation({
+              product_id: product._id,
+              productId: product._id, // For backward compatibility
+              sku: sku,
+              name: product.name || 'Default',
+              price: 0,
+              stock: 0,
+              status: 'active',
+              isDeleted: false,
+              createdBy: product.createdBy
+            });
+            await defaultVariation.save();
+          }
+          
+          variations = [defaultVariation];
+        } catch (variationError) {
+          console.error("Error creating default variation:", variationError);
+          // Continue without variation
+        }
+      }
+
+      res.json({ 
+        product: {
+          ...product.toObject(),
+          variations: variations || []
+        }
+      });
     } catch (error) {
       console.error("Error getting product:", error);
       res.status(500).json({ error: "Lỗi khi lấy thông tin sản phẩm" });
@@ -261,6 +362,42 @@ const productController = {
       res.status(500).json({ error: "Lỗi khi xóa sản phẩm" });
     }
   },
+
+    // Search products
+    async search(req, res) {
+      try {
+        const { q } = req.query;
+        const products = await Product.find({
+          name: { $regex: q, $options: "i" },
+        })
+          .limit(50)
+          .sort({ createdAt: -1 });
+  
+        res.json({ products });
+      } catch (error) {
+        console.error("Error searching products:", error);
+        res.status(500).json({ error: "Lỗi khi tìm kiếm sản phẩm" });
+      }
+    },
+  
+    // Get product statistics
+    async getStats(req, res) {
+      try {
+        const total = await Product.countDocuments();
+        const active = await Product.countDocuments({ isActive: true });
+  
+        res.json({
+          total,
+          active,
+          inactive: total - active,
+        });
+      } catch (error) {
+        console.error("Error getting product stats:", error);
+        res.status(500).json({ error: "Lỗi khi lấy thống kê sản phẩm" });
+      }
+    },
+  
 };
+
 
 module.exports = productController;
