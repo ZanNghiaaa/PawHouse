@@ -20,7 +20,7 @@ exports.getWishlist = async (req, res, next) => {
         const user_id = req.user._id;
         const page = parseInt(req.query.page) || 1;
         const limit = parseInt(req.query.limit) || 8;
-        const { wishlist, total } = await wishlistService.getWishlist(user_id);
+        const { wishlist, total } = await wishlistService.getWishlist(user_id, page, limit);
         res.status(200).json({
             status: "success",
             message: "Get wishlist successfully",
@@ -234,6 +234,72 @@ exports.deleteGroup = async (req, res) => {
         res.status(400).json({
             success: false,
             message: err.message
+        });
+    }
+};
+
+// Admin area - Get all wishlists
+exports.getAllWishlists = async (req, res, next) => {
+    try {
+        const page = parseInt(req.query.page) || 1;
+        const limit = parseInt(req.query.limit) || 20;
+        const userId = req.query.userId; // Optional: filter by user
+        
+        const { wishlist, total } = await wishlistService.getAllWishlists(userId, page, limit);
+        res.status(200).json({
+            status: "success",
+            message: "Get all wishlists successfully",
+            data: wishlist,
+            pagination: {
+                page,
+                limit,
+                total,
+                totalPages: Math.ceil(total / limit),
+            },
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
+// Admin area - Get wishlist by user ID
+exports.getWishlistByUserId = async (req, res, next) => {
+    try {
+        const { userId } = req.params;
+        const page = parseInt(req.query.page) || 1;
+        const limit = parseInt(req.query.limit) || 20;
+        
+        const { wishlist, total } = await wishlistService.getWishlist(userId, page, limit);
+        res.status(200).json({
+            status: "success",
+            message: "Get wishlist by user successfully",
+            data: wishlist,
+            pagination: {
+                page,
+                limit,
+                total,
+                totalPages: Math.ceil(total / limit),
+            },
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
+// Admin area - Remove wishlist item (can remove any user's item)
+exports.adminRemoveWishlistItem = async (req, res) => {
+    try {
+        const { id } = req.params;
+        const result = await wishlistService.adminRemoveWishlistItem(id);
+        res.json({
+            success: true,
+            message: 'Item removed by admin',
+            data: result,
+        });
+    } catch (err) {
+        res.status(400).json({
+            success: false,
+            message: err.message,
         });
     }
 };

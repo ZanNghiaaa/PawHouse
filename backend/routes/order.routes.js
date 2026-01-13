@@ -8,12 +8,12 @@ router.get("/vnpay_return", orderController.returnUrl);
 
 router.post(
   "/create",
-  ...protectRoute(["user", "veterinarian"]),
+  ...protectRoute(["customer", "admin", "staff"]),
   orderController.createOrder
 );
 router.get(
   "/my",
-  ...protectRoute(["user", "veterinarian"]),
+  ...protectRoute(["customer", "admin", "staff"]),
   orderController.getMyOrders
 );
 
@@ -32,7 +32,7 @@ router.patch(
 );
 router.patch(
   "/:id/cancel",
-  ...protectRoute(["user", "admin"]),
+  ...protectRoute(["customer", "admin", "staff"]),
   orderController.cancelOrder
 );
 router.get("/filter", ...protectRoute(["admin"]), orderController.filterOrders);
@@ -43,7 +43,7 @@ router.get(
 );
 router.get(
   "/:id",
-  ...protectRoute(["user", "admin"]),
+  ...protectRoute(["customer", "admin", "staff"]),
   orderController.getOrderDetail
 );
 

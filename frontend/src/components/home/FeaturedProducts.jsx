@@ -1,13 +1,16 @@
 // Lê Nhựt Hào
 import { useState, useEffect } from "react";
-import { productApi } from "../../services/api";
+import { Link } from "react-router-dom";
+import { productApi, wishlistApi } from "../../services/api";
 import { useAddToCart } from "../../hooks/useAddToCart";
 import Toast from "../layout/Toast";
+import { STORAGE_KEYS } from "../../utils/constants";
 
 export default function FeaturedProducts() {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [toast, setToast] = useState(null);
+  const [wishlistLoading, setWishlistLoading] = useState(false);
   const { addToCart, loading: cartLoading } = useAddToCart();
 
   useEffect(() => {
@@ -93,6 +96,81 @@ export default function FeaturedProducts() {
     }
   };
 
+  const handleAddToWishlist = async (product) => {
+    const token = localStorage.getItem(STORAGE_KEYS.TOKEN);
+    if (!token) {
+      setToast({
+        type: "error",
+        title: "Cần đăng nhập",
+        message: "Vui lòng đăng nhập để thêm vào wishlist",
+      });
+      return;
+    }
+
+    // Get first active variation
+    let variation = null;
+    
+    if (product.variations && product.variations.length > 0) {
+      variation = product.variations.find(v => v.status === 'active' && !v.isDeleted) || product.variations[0];
+    }
+    
+    if (!variation) {
+      try {
+        const productDetail = await productApi.getById(product._id);
+        if (productDetail.product?.variations && productDetail.product.variations.length > 0) {
+          variation = productDetail.product.variations.find(v => v.status === 'active' && !v.isDeleted) || productDetail.product.variations[0];
+        }
+      } catch (error) {
+        console.error("Failed to load product details:", error);
+        setToast({
+          type: "error",
+          title: "Lỗi",
+          message: "Không thể tải thông tin sản phẩm. Vui lòng thử lại sau.",
+        });
+        return;
+      }
+    }
+    
+    if (!variation) {
+      setToast({
+        type: "error",
+        title: "Lỗi",
+        message: "Sản phẩm này chưa có biến thể. Vui lòng liên hệ admin.",
+      });
+      return;
+    }
+
+    try {
+      setWishlistLoading(true);
+      const response = await wishlistApi.addToWishlist({
+        product_variation_id: variation._id,
+      });
+      
+      if (response.status === 'success') {
+        setToast({
+          type: "success",
+          title: "Thành công!",
+          message: "Đã thêm vào wishlist",
+        });
+      } else {
+        setToast({
+          type: "error",
+          title: "Lỗi",
+          message: response.message || "Không thể thêm vào wishlist",
+        });
+      }
+    } catch (error) {
+      console.error("Failed to add to wishlist:", error);
+      setToast({
+        type: "error",
+        title: "Lỗi",
+        message: error.data?.message || "Không thể thêm vào wishlist. Có thể sản phẩm đã có trong wishlist.",
+      });
+    } finally {
+      setWishlistLoading(false);
+    }
+  };
+
   return (
     <section className="py-20 bg-orange-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -130,11 +208,13 @@ export default function FeaturedProducts() {
                   style={{ animationDelay: `${index * 100}ms` }}
                 >
                   <div className="relative overflow-hidden">
-                    <img
-                      src={productImage}
-                      alt={product.name}
-                      className="w-full aspect-square object-cover group-hover:scale-110 transition-transform duration-500"
-                    />
+                    <Link to={`/san-pham/${product._id || product.id}`}>
+                      <img
+                        src={productImage}
+                        alt={product.name}
+                        className="w-full aspect-square object-cover group-hover:scale-110 transition-transform duration-500 cursor-pointer"
+                      />
+                    </Link>
                     {hasDiscount && (
                       <span className="absolute top-3 left-3 px-3 py-1 bg-gradient-to-r from-orange-500 to-amber-500 text-white text-xs font-semibold rounded-full">
                         Giảm {Math.round(((comparePrice - productPrice) / comparePrice) * 100)}%
@@ -150,8 +230,10 @@ export default function FeaturedProducts() {
                         🛒
                       </button>
                       <button
-                        className="p-3 bg-white rounded-full hover:bg-orange-500 hover:text-white transition-colors"
-                        title="Yêu thích"
+                        onClick={() => handleAddToWishlist(product)}
+                        disabled={wishlistLoading}
+                        className="p-3 bg-white rounded-full hover:bg-orange-500 hover:text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                        title="Thêm vào wishlist"
                       >
                         ❤️
                       </button>
@@ -159,7 +241,9 @@ export default function FeaturedProducts() {
                   </div>
                   <div className="p-4">
                     <span className="text-xs text-orange-500 font-medium">{categoryName}</span>
-                    <h3 className="font-semibold text-gray-900 mt-1 mb-2 line-clamp-2">{product.name}</h3>
+                    <Link to={`/san-pham/${product._id || product.id}`}>
+                      <h3 className="font-semibold text-gray-900 mt-1 mb-2 line-clamp-2 hover:text-[#846551] transition cursor-pointer">{product.name}</h3>
+                    </Link>
                     <div className="flex items-center gap-2">
                       <span className="text-lg font-bold text-orange-500">
                         {typeof productPrice === 'number' ? productPrice.toLocaleString('vi-VN') : productPrice}đ
