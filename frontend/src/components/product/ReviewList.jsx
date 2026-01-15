@@ -1,5 +1,4 @@
 // Lê Nhựt Hào
-import React from "react";
 
 export default function ReviewList({ reviews, currentUserId, onEdit, onDelete }) {
   if (!reviews || reviews.length === 0) {

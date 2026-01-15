@@ -1,6 +1,5 @@
 // frontend/src/components/home/CartItem.jsx
 //Lê Nhựt Hào
-import React from "react";
 
 export default function CartItem({item, onIncrease, onDecrease, onRemove }) {
     const itemId = item?._id || item?.id;

@@ -1,19 +1,8 @@
 //Lê Nhựt Hào
-import React, { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import Toast from "../layout/Toast";
-
-// Import promotion service with error handling
-let applyPromotion, getUserClaimedPromotions;
-try {
-  const promotionService = require("../services/promotionService");
-  applyPromotion = promotionService.applyPromotion;
-  getUserClaimedPromotions = promotionService.getUserClaimedPromotions;
-} catch (e) {
-  // Promotion service not available, provide fallback functions
-  applyPromotion = async () => Promise.reject(new Error("Promotion service not available"));
-  getUserClaimedPromotions = async () => Promise.resolve({ data: { data: [] } });
-}
+import { applyPromotion, getUserClaimedPromotions } from "../../services/promotionService";
 
 export default function CartSummary({ total, count, cart = [], selectedItems = [] }) {
   const [promotions, setPromotions] = useState([]);
@@ -23,7 +12,7 @@ export default function CartSummary({ total, count, cart = [], selectedItems = [
   const navigate = useNavigate();
 
   //  Calculate selected total
-  const selectedTotal = React.useMemo(() => {
+  const selectedTotal = useMemo(() => {
     if (!cart || cart.length === 0) return 0;
     const itemsToSum =
       selectedItems.length > 0
