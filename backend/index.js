@@ -3,7 +3,7 @@ const mongoose = require("mongoose");
 const cors = require("cors");
 const config = require("./config");
 const models = require("./models");
-const { authRoutes, productRoutes, categoryRoutes } = require("./routes");
+const { authRoutes, productRoutes, categoryRoutes, postRoutes } = require("./routes");
 
 const app = express();
 
@@ -50,6 +50,7 @@ app.get("/api/collections", async (req, res) => {
 app.use("/api/auth", authRoutes);
 app.use("/api/products", productRoutes);
 app.use("/api/categories", categoryRoutes);
+app.use("/api/posts", postRoutes);
 
 // Error handling middleware
 app.use((err, req, res, _next) => {
