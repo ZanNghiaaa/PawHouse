@@ -106,6 +106,24 @@ export default function Header() {
           </nav>
 
           <div className="flex items-center gap-4">
+            {user && (
+              <>
+                <Link
+                  to="/wishlist"
+                  className="relative p-2 rounded-full hover:bg-orange-50 transition"
+                  title="Wishlist"
+                >
+                  <span className="text-2xl">❤️</span>
+                </Link>
+                <Link
+                  to="/gio-hang"
+                  className="relative p-2 rounded-full hover:bg-orange-50 transition"
+                  title="Giỏ hàng"
+                >
+                  <span className="text-2xl">🛒</span>
+                </Link>
+              </>
+            )}
             <div className="hidden lg:flex items-center gap-2">
               {user ? (
                 <div className="relative">
@@ -139,6 +157,14 @@ export default function Header() {
                         className="block px-4 py-2 hover:bg-orange-50"
                       >
                         👤 Tài khoản
+                      </Link>
+
+                      <Link
+                        to="/don-hang"
+                        onClick={() => setDropdownOpen(false)}
+                        className="block px-4 py-2 hover:bg-orange-50"
+                      >
+                        📦 Đơn hàng của tôi
                       </Link>
 
                       <Link

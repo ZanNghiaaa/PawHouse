@@ -1,8 +1,11 @@
 const bcrypt = require('bcrypt')
 const jwt = require('jsonwebtoken')
+const { OAuth2Client } = require('google-auth-library')
 const { User, EmailVerificationOtp, PasswordResetOtp } = require('../models')
 const { sendOtpEmail, sendPasswordResetEmail } = require('../services/email')
 const config = require('../config')
+
+const googleClient = new OAuth2Client(config.google.clientId)
 
 function generateOtp() {
   return String(Math.floor(100000 + Math.random() * 900000))
@@ -465,6 +468,111 @@ async function resetPassword(req, res, next) {
   }
 }
 
+async function googleRegister(req, res, next) {
+  try {
+    const { userInfo } = req.body
+
+    if (!userInfo) {
+      return res.status(400).json({ error: 'Thông tin Google là bắt buộc' })
+    }
+
+    const { email, name, picture, email_verified } = userInfo
+
+    if (!email) {
+      return res.status(400).json({ error: 'Không thể lấy email từ Google' })
+    }
+
+    const existingUser = await User.findOne({ email: email.toLowerCase() })
+
+    if (existingUser) {
+      return res.status(409).json({ error: 'Email đã được đăng ký. Vui lòng đăng nhập.' })
+    }
+
+    const user = await User.create({
+      email: email.toLowerCase(),
+      isVerified: email_verified || true,
+      authProvider: 'google',
+      status: 'active',
+      tokenVersion: 0,
+      roles: ['customer'],
+      profile: {
+        fullName: name || '',
+        avatarUrl: picture || ''
+      }
+    })
+
+    const token = jwt.sign(
+      { userId: user._id, tokenVersion: user.tokenVersion },
+      config.jwt.secret,
+      { expiresIn: config.jwt.expiresIn }
+    )
+
+    res.status(201).json({
+      message: 'Đăng ký Google thành công',
+      token,
+      user: {
+        id: user._id,
+        email: user.email,
+        fullName: user.profile?.fullName || '',
+        avatarUrl: user.profile?.avatarUrl || '',
+        roles: user.roles,
+        isAdmin: false
+      }
+    })
+  } catch (err) {
+    next(err)
+  }
+}
+
+async function googleLogin(req, res, next) {
+  try {
+    const { userInfo } = req.body
+
+    if (!userInfo) {
+      return res.status(400).json({ error: 'Thông tin Google là bắt buộc' })
+    }
+
+    const { email } = userInfo
+
+    if (!email) {
+      return res.status(400).json({ error: 'Không thể lấy email từ Google' })
+    }
+
+    const user = await User.findOne({ email: email.toLowerCase() })
+
+    if (!user) {
+      return res.status(404).json({ error: 'Tài khoản chưa được đăng ký. Vui lòng đăng ký trước.' })
+    }
+
+    if (user.status !== 'active') {
+      return res.status(403).json({ error: 'Tài khoản đã bị khóa hoặc xóa' })
+    }
+
+    const token = jwt.sign(
+      { userId: user._id, tokenVersion: user.tokenVersion },
+      config.jwt.secret,
+      { expiresIn: config.jwt.expiresIn }
+    )
+
+    const isAdmin = user.roles.includes('admin')
+
+    res.json({
+      message: 'Đăng nhập Google thành công',
+      token,
+      user: {
+        id: user._id,
+        email: user.email,
+        fullName: user.profile?.fullName || '',
+        avatarUrl: user.profile?.avatarUrl || '',
+        roles: user.roles,
+        isAdmin
+      }
+    })
+  } catch (err) {
+    next(err)
+  }
+}
+
 module.exports = {
   register,
   verifyOtp,
@@ -475,5 +583,7 @@ module.exports = {
   logout,
   forgotPassword,
   verifyResetOtp,
-  resetPassword
+  resetPassword,
+  googleRegister,
+  googleLogin
 }

@@ -8,6 +8,11 @@ export { default as CommunityPage } from "./CommunityPage";
 export { default as PostDetailPage } from "./PostDetailPage";
 export { default as CreatePostPage } from "./CreatePostPage";
 export { default as MyPostsPage } from "./MyPostsPage";
+export { default as CartPage } from "./CartPage";
+export { default as WishlistPage } from "./WishlistPage";
+export { default as CheckoutPage } from "./CheckoutPage";
+export { default as OrderPage } from "./OrderPage";
+export { default as OrderDetailPage } from "./OrderDetailPage";
 
 // Admin pages
 export * from "./admin";

@@ -1,3 +1,4 @@
+//Lê Nhựt Hào
 const API_BASE = "/api";
 
 async function request(endpoint, options = {}) {
@@ -36,7 +37,10 @@ export const api = {
     request(endpoint, { method: "POST", body: JSON.stringify(body) }),
   put: (endpoint, body) =>
     request(endpoint, { method: "PUT", body: JSON.stringify(body) }),
-  delete: (endpoint) => request(endpoint, { method: "DELETE" }),
+  patch: (endpoint, body) =>
+    request(endpoint, { method: "PATCH", body: body ? JSON.stringify(body) : undefined }),
+  delete: (endpoint, options = {}) =>
+    request(endpoint, { method: "DELETE", ...options }),
 };
 
 export const authApi = {
@@ -79,6 +83,74 @@ export const postApi = {
   getMyPosts: (params) => api.get("/posts/my-posts", { params }),
   updateMyPost: (id, data) => api.put(`/posts/my-posts/${id}`, data),
   deleteMyPost: (id) => api.delete(`/posts/my-posts/${id}`),
+};
+
+export const cartApi = {
+  addToCart: (data) => api.post("/cart/add", data),
+  getCart: () => api.get("/cart"),
+  updateQuantity: (itemId, quantity) => api.put(`/cart/${itemId}`, { quantity }),
+  removeItem: (variation_id) => api.delete("/cart", { body: JSON.stringify({ variation_id }) }),
+  clearCart: () => api.delete("/cart/clear"),
+};
+
+export const wishlistApi = {
+  addToWishlist: (data) => api.post("/wishlist", data),
+  getWishlist: (params) => {
+    const queryParams = new URLSearchParams(params).toString();
+    return api.get(`/wishlist${queryParams ? `?${queryParams}` : ''}`);
+  },
+  removeItem: (id) => api.delete(`/wishlist/delete/${id}`),
+  clearWishlist: (groupId) => {
+    const queryParams = groupId ? `?group_id=${groupId}` : '';
+    return api.delete(`/wishlist/clear${queryParams}`);
+  },
+  moveToCart: (id) => api.patch(`/wishlist/${id}/move-to-cart`),
+  markAsPurchased: (id) => api.patch(`/wishlist/${id}/mask-as-purchased`),
+};
+
+export const orderApi = {
+  createOrder: (data) => api.post("/orders/create", data),
+  getMyOrders: (params) => {
+    const queryParams = new URLSearchParams(params).toString();
+    return api.get(`/orders/my${queryParams ? `?${queryParams}` : ''}`);
+  },
+  getOrderDetail: (id) => api.get(`/orders/${id}`),
+  cancelOrder: (id) => api.patch(`/orders/${id}/cancel`),
+  // Admin only
+  getAllOrders: (params) => {
+    const queryParams = new URLSearchParams(params).toString();
+    return api.get(`/orders/admin/all${queryParams ? `?${queryParams}` : ''}`);
+  },
+  searchOrders: (params) => {
+    const queryParams = new URLSearchParams(params).toString();
+    return api.get(`/orders/admin/search${queryParams ? `?${queryParams}` : ''}`);
+  },
+  updateOrderStatus: (id, status) => api.patch(`/orders/${id}/status`, { status }),
+  filterOrders: (params) => {
+    const queryParams = new URLSearchParams(params).toString();
+    return api.get(`/orders/filter${queryParams ? `?${queryParams}` : ''}`);
+  },
+  exportBill: (id) => api.get(`/orders/${id}/export`),
+};
+
+export const reviewApi = {
+  createReview: (data) => api.post("/reviews", data),
+  getReviews: (params) => {
+    const queryParams = new URLSearchParams(params).toString();
+    return api.get(`/reviews${queryParams ? `?${queryParams}` : ''}`);
+  },
+  getReview: (id) => api.get(`/reviews/${id}`),
+  updateReview: (id, data) => api.put(`/reviews/${id}`, data),
+  deleteReview: (id) => api.delete(`/reviews/${id}`),
+  searchReviews: (params) => {
+    const queryParams = new URLSearchParams(params).toString();
+    return api.get(`/reviews/search${queryParams ? `?${queryParams}` : ''}`);
+  },
+  createReply: (reviewId, data) => api.post(`/reviews/${reviewId}/replies`, data),
+  getReplies: (reviewId, params) => {
+    const queryParams = new URLSearchParams(params).toString();
+    return api.get(`/reviews/${reviewId}/replies${queryParams ? `?${queryParams}` : ''}`);
+  },
 };
 
 export default api;
