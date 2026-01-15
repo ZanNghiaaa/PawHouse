@@ -6,9 +6,20 @@ import {
   AuthPage,
   ProfilePage,
   EditProfilePage,
+  CommunityPage,
+  PostDetailPage,
+  CreatePostPage,
+  MyPostsPage,
+  CartPage,
+  WishlistPage,
+  CheckoutPage,
+  OrderPage,
+  OrderDetailPage,
+  ProductDetailPage,
   AdminDashboardPage,
   AdminProductsPage,
   AdminCategoriesPage,
+  AdminPostsPage,
 } from "./pages";
 
 function ScrollToTop() {
@@ -29,11 +40,22 @@ export default function App() {
         <Route path="/" element={<HomePage />} />
         <Route path="/login" element={<AuthPage />} />
         <Route path="/register" element={<AuthPage />} />
+        <Route path="/san-pham/:id" element={<ProductDetailPage />} />
+        <Route path="/cong-dong" element={<CommunityPage />} />
+        <Route path="/cong-dong/tao-bai-viet" element={<CreatePostPage />} />
+        <Route path="/cong-dong/bai-viet-cua-toi" element={<MyPostsPage />} />
+        <Route path="/cong-dong/:slug" element={<PostDetailPage />} />
         <Route path="/tai-khoan" element={<ProfilePage />} />
         <Route path="/tai-khoan/chinh-sua" element={<EditProfilePage />} />
+        <Route path="/gio-hang" element={<CartPage />} />
+        <Route path="/wishlist" element={<WishlistPage />} />
+        <Route path="/checkout" element={<CheckoutPage />} />
+        <Route path="/don-hang" element={<OrderPage />} />
+        <Route path="/don-hang/:id" element={<OrderDetailPage />} />
         <Route path="/quan-tri" element={<AdminDashboardPage />} />
         <Route path="/quan-tri/san-pham" element={<AdminProductsPage />} />
         <Route path="/quan-tri/danh-muc" element={<AdminCategoriesPage />} />
+        <Route path="/quan-tri/cong-dong" element={<AdminPostsPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </>
