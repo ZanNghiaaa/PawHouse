@@ -30,5 +30,9 @@ module.exports = {
 
   bcrypt: {
     saltRounds: 10
+  },
+
+  google: {
+    clientId: process.env.GOOGLE_CLIENT_ID
   }
 }

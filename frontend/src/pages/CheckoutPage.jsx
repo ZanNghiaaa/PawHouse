@@ -1,0 +1,373 @@
+// Lê Nhựt Hào
+import { useState, useEffect } from "react";
+import { useNavigate, useLocation } from "react-router-dom";
+import { Header, Footer } from "../components/layout";
+import { orderApi, cartApi } from "../services/api";
+import { STORAGE_KEYS } from "../utils/constants";
+import Toast from "../components/layout/Toast";
+
+export default function CheckoutPage() {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { promotion, selectedItemIds } = location.state || {};
+
+  const [loading, setLoading] = useState(false);
+  const [toast, setToast] = useState(null);
+  const [cartItems, setCartItems] = useState([]);
+  const [formData, setFormData] = useState({
+    name: "",
+    phone: "",
+    email: "",
+    city: "",
+    district: "",
+    ward: "",
+    address: "",
+    payment_method: "cash",
+    note: "",
+  });
+
+  useEffect(() => {
+    const token = localStorage.getItem(STORAGE_KEYS.TOKEN);
+    if (!token) {
+      alert("Vui lòng đăng nhập để thanh toán");
+      navigate("/login");
+      return;
+    }
+
+    if (!selectedItemIds || selectedItemIds.length === 0) {
+      alert("Không có sản phẩm để thanh toán");
+      navigate("/gio-hang");
+      return;
+    }
+
+    fetchCartItems();
+  }, [navigate]);
+
+  const fetchCartItems = async () => {
+    try {
+      const response = await cartApi.getCart();
+      if (response.status === "success" && response.data) {
+        const items = response.data.items || [];
+        const selectedItems = items.filter((item) =>
+          selectedItemIds.includes(item._id)
+        );
+        setCartItems(selectedItems);
+      }
+    } catch (err) {
+      console.error("Failed to fetch cart:", err);
+    }
+  };
+
+  const handleInputChange = (e) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    
+    if (!formData.name || !formData.phone || !formData.address) {
+      setToast({
+        type: "error",
+        title: "Lỗi",
+        message: "Vui lòng điền đầy đủ thông tin bắt buộc",
+      });
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const orderData = {
+        selectedItemIds: selectedItemIds,
+        promotionCode: promotion?.code || null,
+        shippingFee: null, // Will be calculated by backend
+        addressInfo: {
+          name: formData.name,
+          fullName: formData.name,
+          phone: formData.phone,
+          email: formData.email,
+          city: formData.city,
+          province: formData.city,
+          district: formData.district,
+          ward: formData.ward,
+          address: formData.address,
+          addressLine: formData.address,
+          payment_method: formData.payment_method,
+          note: formData.note,
+        },
+      };
+
+      const response = await orderApi.createOrder(orderData);
+
+      if (response.success) {
+        // If VNPay, redirect to payment URL
+        if (response.data.paymentUrl) {
+          window.location.href = response.data.paymentUrl;
+          return;
+        }
+
+        // If cash, redirect to order detail
+        setToast({
+          type: "success",
+          title: "Thành công!",
+          message: "Đơn hàng đã được tạo thành công",
+        });
+
+        setTimeout(() => {
+          navigate(`/don-hang/${response.data._id || response.data.order?._id}`);
+        }, 1500);
+      }
+    } catch (err) {
+      console.error("Failed to create order:", err);
+      setToast({
+        type: "error",
+        title: "Lỗi",
+        message: err.data?.message || "Không thể tạo đơn hàng. Vui lòng thử lại.",
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const calculateSubtotal = () => {
+    return cartItems.reduce(
+      (sum, item) => sum + (item.variation_id?.price || 0) * item.quantity,
+      0
+    );
+  };
+
+  const subtotal = calculateSubtotal();
+  const discount = promotion
+    ? promotion.type === "percent"
+      ? (subtotal * promotion.promotion_value) / 100
+      : promotion.promotion_value
+    : 0;
+  const shippingFee = 30000; // Default shipping fee
+  const finalTotal = subtotal - discount + shippingFee;
+
+  return (
+    <div className="font-['Inter',sans-serif] bg-gray-50 min-h-screen">
+      <Header />
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-32">
+        <h1 className="text-3xl font-bold text-gray-900 mb-8">Thanh toán</h1>
+
+        {toast && (
+          <Toast
+            type={toast.type}
+            title={toast.title}
+            message={toast.message}
+            onClose={() => setToast(null)}
+          />
+        )}
+
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          {/* Checkout Form */}
+          <div className="lg:col-span-2 bg-white rounded-2xl shadow-lg p-6">
+            <h2 className="text-xl font-bold text-gray-900 mb-6">
+              Thông tin giao hàng
+            </h2>
+
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Họ và tên <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    name="name"
+                    value={formData.name}
+                    onChange={handleInputChange}
+                    required
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#846551] focus:border-transparent"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Số điện thoại <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="tel"
+                    name="phone"
+                    value={formData.phone}
+                    onChange={handleInputChange}
+                    required
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#846551] focus:border-transparent"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Email
+                </label>
+                <input
+                  type="email"
+                  name="email"
+                  value={formData.email}
+                  onChange={handleInputChange}
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#846551] focus:border-transparent"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Tỉnh/Thành phố
+                  </label>
+                  <input
+                    type="text"
+                    name="city"
+                    value={formData.city}
+                    onChange={handleInputChange}
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#846551] focus:border-transparent"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Quận/Huyện
+                  </label>
+                  <input
+                    type="text"
+                    name="district"
+                    value={formData.district}
+                    onChange={handleInputChange}
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#846551] focus:border-transparent"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Phường/Xã
+                  </label>
+                  <input
+                    type="text"
+                    name="ward"
+                    value={formData.ward}
+                    onChange={handleInputChange}
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#846551] focus:border-transparent"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Địa chỉ chi tiết <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  name="address"
+                  value={formData.address}
+                  onChange={handleInputChange}
+                  required
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#846551] focus:border-transparent"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Phương thức thanh toán
+                </label>
+                <div className="space-y-2">
+                  <label className="flex items-center p-3 border rounded-lg cursor-pointer hover:bg-gray-50">
+                    <input
+                      type="radio"
+                      name="payment_method"
+                      value="cash"
+                      checked={formData.payment_method === "cash"}
+                      onChange={handleInputChange}
+                      className="mr-3"
+                    />
+                    <span>Thanh toán khi nhận hàng (COD)</span>
+                  </label>
+                  <label className="flex items-center p-3 border rounded-lg cursor-pointer hover:bg-gray-50">
+                    <input
+                      type="radio"
+                      name="payment_method"
+                      value="vnpay"
+                      checked={formData.payment_method === "vnpay"}
+                      onChange={handleInputChange}
+                      className="mr-3"
+                    />
+                    <span>Thanh toán qua VNPay</span>
+                  </label>
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Ghi chú
+                </label>
+                <textarea
+                  name="note"
+                  value={formData.note}
+                  onChange={handleInputChange}
+                  rows={3}
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#846551] focus:border-transparent"
+                />
+              </div>
+
+              <button
+                type="submit"
+                disabled={loading}
+                className="w-full bg-[#846551] text-white px-6 py-3 rounded-lg hover:bg-[#6d5041] transition font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {loading ? "Đang xử lý..." : "Đặt hàng"}
+              </button>
+            </form>
+          </div>
+
+          {/* Order Summary */}
+          <div className="lg:col-span-1">
+            <div className="bg-white rounded-2xl shadow-lg p-6 sticky top-32">
+              <h2 className="text-xl font-bold text-gray-900 mb-4">
+                Đơn hàng của bạn
+              </h2>
+
+              <div className="space-y-2 mb-4">
+                {cartItems.map((item) => (
+                  <div key={item._id} className="flex justify-between text-sm">
+                    <span className="text-gray-600">
+                      {item.variation_id?.name || "Sản phẩm"} x {item.quantity}
+                    </span>
+                    <span className="text-gray-900">
+                      {(
+                        (item.variation_id?.price || 0) * item.quantity
+                      ).toLocaleString("vi-VN")}
+                      ₫
+                    </span>
+                  </div>
+                ))}
+              </div>
+
+              <div className="border-t pt-4 space-y-2">
+                <div className="flex justify-between text-gray-600">
+                  <span>Tạm tính:</span>
+                  <span>{subtotal.toLocaleString("vi-VN")}₫</span>
+                </div>
+                {discount > 0 && (
+                  <div className="flex justify-between text-green-600">
+                    <span>Giảm giá:</span>
+                    <span>-{discount.toLocaleString("vi-VN")}₫</span>
+                  </div>
+                )}
+                <div className="flex justify-between text-gray-600">
+                  <span>Phí vận chuyển:</span>
+                  <span>{shippingFee.toLocaleString("vi-VN")}₫</span>
+                </div>
+                <div className="flex justify-between text-gray-900 font-bold text-lg pt-2 border-t">
+                  <span>Tổng cộng:</span>
+                  <span>{finalTotal.toLocaleString("vi-VN")}₫</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+      <Footer />
+    </div>
+  );
+}
+

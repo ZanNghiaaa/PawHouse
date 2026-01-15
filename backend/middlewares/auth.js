@@ -70,6 +70,13 @@ function requireRoles(...roles) {
   };
 }
 
+function protectRoute(roles = []) {
+  return [
+    authenticate,
+    requireRoles(...roles),
+  ];
+}
+
 function isAdmin(req, res, next) {
   if (!req.user) {
     return res.status(401).json({ error: "Chưa đăng nhập" });
@@ -82,4 +89,4 @@ function isAdmin(req, res, next) {
   next();
 }
 
-module.exports = { authenticate, requireRoles, isAdmin };
+module.exports = { authenticate, requireRoles, protectRoute, isAdmin };

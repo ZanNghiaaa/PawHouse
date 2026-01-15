@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { GoogleLoginButton } from '../components/auth'
 
 const EMAIL_RE = /^\S+@\S+\.\S+$/
 const API_BASE = '/api/auth'
@@ -957,18 +958,25 @@ export default function AuthPage() {
                     </span>
                   </div>
 
-                  <button
-                    type="button"
-                    className="w-full rounded-2xl border border-gray-200 bg-white py-2.5 font-semibold text-gray-800 hover:bg-gray-50 transition-colors"
-                    onClick={() => showToast('Đăng nhập Google sẽ tích hợp sau', 'info')}
-                  >
-                    <span className="inline-flex items-center justify-center gap-2">
-                      <span className="h-7 w-7 rounded-full bg-orange-50 text-orange-600 grid place-items-center font-extrabold">
-                        G
-                      </span>
-                      Tiếp tục với Google
-                    </span>
-                  </button>
+                  <GoogleLoginButton
+                    mode={isRegister ? 'register' : 'login'}
+                    disabled={submitting}
+                    onSuccess={(data) => {
+                      localStorage.setItem('pawhouse_token', data.token)
+                      localStorage.setItem('pawhouse_user', JSON.stringify(data.user))
+                      showToast(isRegister ? 'Đăng ký Google thành công!' : 'Đăng nhập Google thành công!', 'success')
+                      setTimeout(() => {
+                        if (data.user.isAdmin) {
+                          navigate('/quan-tri')
+                        } else {
+                          navigate('/')
+                        }
+                      }, 1000)
+                    }}
+                    onError={(error) => {
+                      showToast(error || 'Thao tác thất bại', 'error')
+                    }}
+                  />
 
                   <p className="mt-5 text-sm text-center text-gray-600">
                     {isRegister ? 'Đã có tài khoản?' : 'Chưa có tài khoản?'}{' '}
