@@ -6,8 +6,6 @@ import {
   AuthPage,
   ProfilePage,
   EditProfilePage,
-  ProductsPage,
-  ProductDetailPage,
   CommunityPage,
   PostDetailPage,
   CreatePostPage,
@@ -17,9 +15,9 @@ import {
   CheckoutPage,
   OrderPage,
   OrderDetailPage,
+  ProductDetailPage,
   AdminDashboardPage,
   AdminProductsPage,
-  AdminProductDetailPage,
   AdminCategoriesPage,
   AdminPostsPage,
 } from "./pages";
@@ -42,7 +40,6 @@ export default function App() {
         <Route path="/" element={<HomePage />} />
         <Route path="/login" element={<AuthPage />} />
         <Route path="/register" element={<AuthPage />} />
-        <Route path="/san-pham" element={<ProductsPage />} />
         <Route path="/san-pham/:id" element={<ProductDetailPage />} />
         <Route path="/cong-dong" element={<CommunityPage />} />
         <Route path="/cong-dong/tao-bai-viet" element={<CreatePostPage />} />
@@ -57,10 +54,6 @@ export default function App() {
         <Route path="/don-hang/:id" element={<OrderDetailPage />} />
         <Route path="/quan-tri" element={<AdminDashboardPage />} />
         <Route path="/quan-tri/san-pham" element={<AdminProductsPage />} />
-        <Route
-          path="/quan-tri/san-pham/:id"
-          element={<AdminProductDetailPage />}
-        />
         <Route path="/quan-tri/danh-muc" element={<AdminCategoriesPage />} />
         <Route path="/quan-tri/cong-dong" element={<AdminPostsPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />

@@ -4,12 +4,11 @@ const categoryController = {
   // Get all categories
   async getAll(req, res) {
     try {
-      const { isActive } = req.query; //Lấy tham số isActive từ URL query, Gọi đến /api/category?isActive=true
+      const { isActive } = req.query;
 
-      const query = {}; //Tạo object rỗng để xây dựng điều kiện tìm trong MongoDB.
+      const query = {};
       if (isActive !== undefined) {
-        //!== dùng để so sánh, không tự đổi kiểu dữ liệu như !=
-        query.isActive = isActive === "true"; //"==="so sánh tuyệt đối (so cả giá trị lẫn kiểu)
+        query.isActive = isActive === "true";
       }
 
       const categories = await Category.find(query)
@@ -49,12 +48,11 @@ const categoryController = {
 
       // Check if user is admin
       if (!req.user.roles?.includes("admin")) {
-        //? tránh lỗi khi roles không xác thực
         return res.status(403).json({ error: "Không có quyền thực hiện" });
       }
 
       // Check if slug already exists
-      const existingCategory = await Category.findOne({ slug }); //Slug là một chuỗi ngắn, không dấu, không khoảng trắng, dùng trong URL để định danh nội dung.
+      const existingCategory = await Category.findOne({ slug });
       if (existingCategory) {
         return res.status(400).json({ error: "Slug đã tồn tại" });
       }
@@ -68,7 +66,7 @@ const categoryController = {
       });
 
       await category.save();
-      await category.populate("parentId", "name slug"); //Lấy thông tin danh mục cha để trả về frontend ngay
+      await category.populate("parentId", "name slug");
 
       res.status(201).json({ category });
     } catch (error) {
@@ -91,17 +89,17 @@ const categoryController = {
       if (slug) {
         const existingCategory = await Category.findOne({
           slug,
-          _id: { $ne: req.params.id }, //$ne not equal = khác
-        }); //dùng để loại trừ chính bản ghi đang cập nhật ra khỏi kiểm tra trùng slug, tránh việc hệ thống hiểu nhầm là trùng với chính nó
+          _id: { $ne: req.params.id },
+        });
         if (existingCategory) {
           return res.status(400).json({ error: "Slug đã tồn tại" });
         }
       }
 
       const category = await Category.findByIdAndUpdate(
-        req.params.id, //Id của category cần update
+        req.params.id,
         { parentId, name, slug, description, isActive },
-        { new: true, runValidators: true } //new: true trả về dl sau khi update
+        { new: true, runValidators: true }
       ).populate("parentId", "name slug");
 
       if (!category) {
