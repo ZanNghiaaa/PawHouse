@@ -1,5 +1,4 @@
 // frontend/src/components/home/WishlistItem.jsx
-import React from "react";
 
 export default function WishlistItem({ item, onRemove, onMoveToCart }) {
   const itemId = item?._id || item?.id;
