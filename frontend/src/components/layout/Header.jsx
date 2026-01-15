@@ -1,106 +1,84 @@
-import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { STORAGE_KEYS, ROUTES } from "../../utils/constants";
+//Lê Nhựt Hào
+import { useEffect, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { STORAGE_KEYS, ROUTES } from '../../utils/constants'
 
 export default function Header() {
-  const navigate = useNavigate();
-  const [isScrolled, setIsScrolled] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [user, setUser] = useState(null);
-  const [dropdownOpen, setDropdownOpen] = useState(false);
+  const navigate = useNavigate()
+  const [isScrolled, setIsScrolled] = useState(false)
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const [user, setUser] = useState(null)
+  const [dropdownOpen, setDropdownOpen] = useState(false)
 
   useEffect(() => {
-    const handleScroll = () => setIsScrolled(window.scrollY > 50);
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+    const handleScroll = () => setIsScrolled(window.scrollY > 50)
+    window.addEventListener('scroll', handleScroll)
+    return () => window.removeEventListener('scroll', handleScroll)
+  }, [])
 
   useEffect(() => {
-    const storedUser = localStorage.getItem(STORAGE_KEYS.USER);
+    const storedUser = localStorage.getItem(STORAGE_KEYS.USER)
     if (storedUser) {
       try {
-        const userData = JSON.parse(storedUser);
-        userData.isAdmin = userData.roles?.includes("admin");
-        setUser(userData);
+        const userData = JSON.parse(storedUser)
+        userData.isAdmin = userData.roles?.includes('admin')
+        setUser(userData)
       } catch {
-        setUser(null);
+        setUser(null)
       }
     }
-  }, []);
+  }, [])
 
   const handleLogout = async () => {
-    const token = localStorage.getItem(STORAGE_KEYS.TOKEN);
+    const token = localStorage.getItem(STORAGE_KEYS.TOKEN)
     if (token) {
       try {
-        const API_URL =
-          import.meta.env.VITE_API_URL || "http://localhost:5000/api";
+        const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api'
         await fetch(`${API_URL}/auth/logout`, {
-          method: "POST",
-          headers: { Authorization: `Bearer ${token}` },
-        });
+          method: 'POST',
+          headers: { Authorization: `Bearer ${token}` }
+        })
       } catch {
         // ignore error
       }
     }
-    localStorage.removeItem(STORAGE_KEYS.TOKEN);
-    localStorage.removeItem(STORAGE_KEYS.USER);
-    setUser(null);
-    setDropdownOpen(false);
-    navigate(ROUTES.HOME);
-  };
+    localStorage.removeItem(STORAGE_KEYS.TOKEN)
+    localStorage.removeItem(STORAGE_KEYS.USER)
+    setUser(null)
+    setDropdownOpen(false)
+    navigate(ROUTES.HOME)
+  }
 
   return (
     <header
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        isScrolled ? "bg-white/95 backdrop-blur-md shadow-lg" : "bg-transparent"
+        isScrolled ? 'bg-white/95 backdrop-blur-md shadow-lg' : 'bg-transparent'
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16 lg:h-20">
           <Link to="/" className="flex items-center gap-2 group">
-            <span className="text-3xl group-hover:scale-110 transition-transform">
-              🐾
-            </span>
-            <span className="text-xl lg:text-2xl font-bold text-orange-500">
-              PawHouse
-            </span>
+            <span className="text-3xl group-hover:scale-110 transition-transform">🐾</span>
+            <span className="text-xl lg:text-2xl font-bold text-orange-500">PawHouse</span>
           </Link>
 
           <nav className="hidden lg:flex items-center gap-8">
-            <Link
-              to="/"
-              className="font-medium text-gray-700 hover:text-orange-500 transition-colors"
-            >
+            <Link to="/" className="font-medium text-gray-700 hover:text-orange-500 transition-colors">
               Trang chủ
             </Link>
-            <Link
-              to="/san-pham"
-              className="font-medium text-gray-700 hover:text-orange-500 transition-colors"
-            >
+            <a href="#products" className="font-medium text-gray-700 hover:text-orange-500 transition-colors">
               Sản phẩm
-            </Link>
-            <Link
-              to="/cong-dong"
-              className="font-medium text-gray-700 hover:text-orange-500 transition-colors"
-            >
+            </a>
+            <Link to="/cong-dong" className="font-medium text-gray-700 hover:text-orange-500 transition-colors">
               Cộng đồng
             </Link>
-            <a
-              href="#promotions"
-              className="font-medium text-gray-700 hover:text-orange-500 transition-colors"
-            >
+            <a href="#promotions" className="font-medium text-gray-700 hover:text-orange-500 transition-colors">
               Khuyến mãi
             </a>
-            <a
-              href="#about"
-              className="font-medium text-gray-700 hover:text-orange-500 transition-colors"
-            >
+            <a href="#about" className="font-medium text-gray-700 hover:text-orange-500 transition-colors">
               Về chúng tôi
             </a>
-            <a
-              href="#contact"
-              className="font-medium text-gray-700 hover:text-orange-500 transition-colors"
-            >
+            <a href="#contact" className="font-medium text-gray-700 hover:text-orange-500 transition-colors">
               Liên hệ
             </a>
           </nav>
@@ -140,11 +118,7 @@ export default function Header() {
                     <span className="font-medium text-gray-700 max-w-[120px] truncate">
                       {user.fullName || user.email}
                     </span>
-                    <span
-                      className={`transition-transform ${
-                        dropdownOpen ? "rotate-180" : ""
-                      }`}
-                    >
+                    <span className={`transition-transform ${dropdownOpen ? 'rotate-180' : ''}`}>
                       ▼
                     </span>
                   </button>
@@ -197,16 +171,10 @@ export default function Header() {
                 </div>
               ) : (
                 <>
-                  <Link
-                    to="/login"
-                    className="px-4 py-2 rounded-full font-semibold text-gray-700 hover:bg-orange-50"
-                  >
+                  <Link to="/login" className="px-4 py-2 rounded-full font-semibold text-gray-700 hover:bg-orange-50">
                     Đăng nhập
                   </Link>
-                  <Link
-                    to="/register"
-                    className="px-5 py-2 rounded-full font-semibold text-white bg-gradient-to-r from-orange-500 to-amber-500"
-                  >
+                  <Link to="/register" className="px-5 py-2 rounded-full font-semibold text-white bg-gradient-to-r from-orange-500 to-amber-500">
                     Đăng ký
                   </Link>
                 </>
@@ -216,5 +184,5 @@ export default function Header() {
         </div>
       </div>
     </header>
-  );
+  )
 }
