@@ -1,3 +1,5 @@
+import { Link } from "react-router-dom";
+
 export default function ProductTable({
   products,
   categories,
@@ -143,6 +145,13 @@ export default function ProductTable({
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                     <div className="flex items-center justify-end gap-2">
+                      <Link
+                        to={`/quan-tri/san-pham/${product._id}`}
+                        className="text-blue-600 hover:text-blue-900 transition-colors"
+                        title="Xem chi tiết"
+                      >
+                        👁️
+                      </Link>
                       <button
                         onClick={() => onEdit(product)}
                         className="text-orange-600 hover:text-orange-900 transition-colors"

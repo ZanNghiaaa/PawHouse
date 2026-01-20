@@ -54,6 +54,7 @@ export const authApi = {
 export const productApi = {
   getAll: () => api.get("/products"),
   getById: (id) => api.get(`/products/${id}`),
+  getBySlug: (slug) => api.get(`/products/slug/${slug}`),
   create: (data) => api.post("/products", data),
   update: (id, data) => api.put(`/products/${id}`, data),
   delete: (id) => api.delete(`/products/${id}`),
@@ -77,7 +78,7 @@ export const postApi = {
   update: (id, data) => api.put(`/posts/${id}`, data),
   delete: (id) => api.delete(`/posts/${id}`),
   toggleStatus: (id) => api.put(`/posts/${id}/toggle-status`, {}),
-  
+
   // User's own posts
   getMyPosts: (params) => api.get("/posts/my-posts", { params }),
   updateMyPost: (id, data) => api.put(`/posts/my-posts/${id}`, data),
