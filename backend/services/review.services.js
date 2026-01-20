@@ -140,7 +140,31 @@ exports.getAllReviews = async (filters = {}, userRole = 'guest') => {
         const query = {};
 
         // Basic filters - map to ProductReview model fields
-        if (target_id) query.productId = target_id;
+        if (target_id) {
+            // Check if target_id is a valid ObjectId or a slug
+            const mongoose = require('mongoose');
+            if (mongoose.Types.ObjectId.isValid(target_id) && /^[0-9a-fA-F]{24}$/.test(target_id)) {
+                // It's a valid ObjectId
+                query.productId = target_id;
+            } else {
+                // It's likely a slug, find the product first
+                const product = await Product.findOne({ slug: target_id });
+                if (product) {
+                    query.productId = product._id;
+                } else {
+                    // Product not found, return empty results
+                    return {
+                        reviews: [],
+                        pagination: {
+                            current_page: parseInt(page),
+                            total_pages: 0,
+                            total_items: 0,
+                            items_per_page: parseInt(limit)
+                        }
+                    };
+                }
+            }
+        }
         if (user_id) query.userId = user_id;
 
         // Rating range filter
