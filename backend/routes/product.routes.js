@@ -75,6 +75,9 @@ router.get(
 // GET /products/stats - Get product statistics
 router.get("/stats", productController.getStats);
 
+// GET /products/slug/:slug - Get product by slug (MUST be before /:id route)
+router.get("/slug/:slug", productController.getBySlug);
+
 // GET /products/search - Search products
 router.get(
   "/search",

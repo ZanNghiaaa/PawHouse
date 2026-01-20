@@ -11,16 +11,16 @@ const productController = {
         categoryId,
         isActive,
         brand,
-      } = req.query;
+      } = req.query; //nhằm lấy tham số lọc và phân trang từ URL
 
       const query = {};
 
       if (search) {
-        query.$text = { $search: search };
-      }
+        query.$text = { $search: search }; //$text là toán tử tìm kiếm toàn văn của MongoDB.
+      } //$search là tham số của $text, tìm theo từ khóa search người dùng nhập.
 
       if (categoryId) {
-        query.categoryIds = categoryId;
+        query.categoryIds = categoryId; //categoryIds thường là mảng ObjectId. Lọc theo danh mục
       }
 
       if (isActive !== undefined) {
@@ -28,10 +28,11 @@ const productController = {
       }
 
       if (brand) {
-        query.brand = { $regex: brand, $options: "i" };
+        query.brand = { $regex: brand, $options: "i" }; //$regex = tìm gần đúng, $options: "i" = không phân biệt hoa thường
       }
 
       const skip = (parseInt(page) - 1) * parseInt(limit);
+      //parseInt(page) dùng để chuyển một chuỗi (string) thành số nguyên (number).
 
       const ProductVariation = require("../models/ProductVariation");
       
@@ -172,6 +173,75 @@ const productController = {
       });
     } catch (error) {
       console.error("Error getting product:", error);
+      res.status(500).json({ error: "Lỗi khi lấy thông tin sản phẩm" });
+    }
+  },
+
+  // Get product by slug (for public pages)
+  async getBySlug(req, res) {
+    try {
+      const ProductVariation = require("../models/ProductVariation");
+      
+      const product = await Product.findOne({ slug: req.params.slug })
+        .populate("categoryIds", "name slug")
+        .populate("createdBy", "firstName lastName email");
+
+      if (!product) {
+        return res.status(404).json({ error: "Không tìm thấy sản phẩm" });
+      }
+
+      // Only return active products for public access
+      if (!product.isActive) {
+        return res.status(404).json({ error: "Sản phẩm không khả dụng" });
+      }
+
+      // Get all variations for this product
+      let variations = await ProductVariation.find({
+        product_id: product._id,
+        status: 'active',
+        isDeleted: false
+      });
+
+      // If no variations, create a default one
+      if (!variations || variations.length === 0) {
+        try {
+          const sku = `SKU-${product._id.toString().slice(-6).toUpperCase()}-DEFAULT`;
+          
+          let defaultVariation = await ProductVariation.findOne({ 
+            product_id: product._id,
+            sku: sku
+          });
+          
+          if (!defaultVariation) {
+            defaultVariation = new ProductVariation({
+              product_id: product._id,
+              productId: product._id,
+              sku: sku,
+              name: product.name || 'Default',
+              price: 0,
+              stock: 0,
+              status: 'active',
+              isDeleted: false,
+              createdBy: product.createdBy
+            });
+            await defaultVariation.save();
+          }
+          
+          variations = [defaultVariation];
+        } catch (variationError) {
+          console.error("Error creating default variation:", variationError);
+          variations = [];
+        }
+      }
+
+      res.json({ 
+        product: {
+          ...product.toObject(),
+          variations: variations || []
+        }
+      });
+    } catch (error) {
+      console.error("Error getting product by slug:", error);
       res.status(500).json({ error: "Lỗi khi lấy thông tin sản phẩm" });
     }
   },

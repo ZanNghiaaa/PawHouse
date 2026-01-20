@@ -5,6 +5,7 @@ const { authenticate } = require("../middlewares/auth");
 
 // Public routes
 router.get("/", productController.getAll);
+router.get("/slug/:slug", productController.getBySlug);
 router.get("/:id", productController.getById);
 
 // Protected routes (admin only)
