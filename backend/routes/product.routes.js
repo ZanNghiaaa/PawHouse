@@ -2,7 +2,7 @@
 const express = require("express");
 const { body, param, query, validationResult } = require("express-validator");
 const productController = require("../controllers/product.controller.js");
-const {protectRoute} = require("../middlewares/auth");
+const { protectRoute } = require("../middlewares/auth");
 // const { uploadSingle, handleUploadError } = require("../middlewares/upload.middleware");
 
 const router = express.Router();
@@ -23,8 +23,11 @@ const handleValidationErrors = (req, res, next) => {
 // Validation rules - Simplified
 const createProductValidation = [
   body("name").trim().notEmpty().withMessage("Product name is required"),
-  body("price").isFloat({ min: 0 }).withMessage("Price must be a positive number"),
-  body("categoryId").isMongoId().withMessage("Invalid category ID"),
+  body("slug").trim().notEmpty().withMessage("Product slug is required"),
+  body("categoryIds")
+    .isArray({ min: 1 })
+    .withMessage("At least one category is required"),
+  body("categoryIds.*").isMongoId().withMessage("Invalid category ID"),
 ];
 
 const updateProductValidation = [
@@ -56,12 +59,12 @@ const searchProductsValidation = [
 // POST /products - Create a new product
 router.post(
   "/",
-  ...protectRoute(['admin']),  
-  // uploadSingle("image"),  
-  // handleUploadError,  
+  ...protectRoute(["admin"]),
+  // uploadSingle("image"),
+  // handleUploadError,
   createProductValidation,
   handleValidationErrors,
-  productController.create
+  productController.create,
 );
 
 // GET /products - Get all products with pagination, search, and filtering
@@ -69,7 +72,7 @@ router.get(
   "/",
   getAllProductsValidation,
   handleValidationErrors,
-  productController.getAll
+  productController.getAll,
 );
 
 // GET /products/stats - Get product statistics
@@ -83,7 +86,7 @@ router.get(
   "/search",
   searchProductsValidation,
   handleValidationErrors,
-  productController.search
+  productController.search,
 );
 
 // GET /products/:id - Get product by ID
@@ -91,27 +94,27 @@ router.get(
   "/:id",
   getProductByIdValidation,
   handleValidationErrors,
-  productController.getById
+  productController.getById,
 );
 
 // PUT /products/:id - Update product
 router.put(
   "/:id",
-  ...protectRoute(['admin']),  
-  // uploadSingle("image"),  
-  // handleUploadError,  
+  ...protectRoute(["admin"]),
+  // uploadSingle("image"),
+  // handleUploadError,
   updateProductValidation,
   handleValidationErrors,
-  productController.update
+  productController.update,
 );
 
 // DELETE /products/:id - Delete product (soft delete by default, hard delete with ?hardDelete=true)
 router.delete(
   "/:id",
-  ...protectRoute(['admin']),
+  ...protectRoute(["admin"]),
   deleteProductValidation,
   handleValidationErrors,
-  productController.delete
+  productController.delete,
 );
 
 module.exports = router;
