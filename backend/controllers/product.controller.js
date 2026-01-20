@@ -1,4 +1,4 @@
-const { Product } = require("../models");// Import Product model
+const { Product } = require("../models"); // Import Product model
 
 const productController = {
   // Get all products
@@ -35,7 +35,7 @@ const productController = {
       //parseInt(page) dùng để chuyển một chuỗi (string) thành số nguyên (number).
 
       const ProductVariation = require("../models/ProductVariation");
-      
+
       const [products, total] = await Promise.all([
         Product.find(query)
           .populate("categoryIds", "name slug")
@@ -50,48 +50,51 @@ const productController = {
         products.map(async (product) => {
           let variations = await ProductVariation.find({
             product_id: product._id,
-            status: 'active',
-            isDeleted: false
+            status: "active",
+            isDeleted: false,
           }).limit(1); // Get first active variation for quick add to cart
-          
+
           // If no variations, create a default one
           if (!variations || variations.length === 0) {
             try {
               const sku = `SKU-${product._id.toString().slice(-6).toUpperCase()}-DEFAULT`;
-              
+
               // Check if default variation already exists
-              let defaultVariation = await ProductVariation.findOne({ 
+              let defaultVariation = await ProductVariation.findOne({
                 product_id: product._id,
-                sku: sku
+                sku: sku,
               });
-              
+
               if (!defaultVariation) {
                 defaultVariation = new ProductVariation({
                   product_id: product._id,
                   productId: product._id,
                   sku: sku,
-                  name: product.name || 'Default',
+                  name: product.name || "Default",
                   price: 0,
                   stock: 0,
-                  status: 'active',
+                  status: "active",
                   isDeleted: false,
-                  createdBy: product.createdBy
+                  createdBy: product.createdBy,
                 });
                 await defaultVariation.save();
               }
-              
+
               variations = [defaultVariation];
             } catch (variationError) {
-              console.error(`Error creating default variation for product ${product._id}:`, variationError);
+              console.error(
+                `Error creating default variation for product ${product._id}:`,
+                variationError,
+              );
               variations = [];
             }
           }
-          
+
           return {
             ...product.toObject(),
-            variations: variations || []
+            variations: variations || [],
           };
-        })
+        }),
       );
 
       res.json({
@@ -113,7 +116,7 @@ const productController = {
   async getById(req, res) {
     try {
       const ProductVariation = require("../models/ProductVariation");
-      
+
       const product = await Product.findById(req.params.id)
         .populate("categoryIds", "name slug")
         .populate("createdBy", "firstName lastName email");
@@ -125,8 +128,8 @@ const productController = {
       // Get all variations for this product
       const variations = await ProductVariation.find({
         product_id: product._id,
-        status: 'active',
-        isDeleted: false
+        status: "active",
+        isDeleted: false,
       });
 
       // If no variations, create a default one
@@ -135,29 +138,29 @@ const productController = {
         try {
           // Generate SKU
           const sku = `SKU-${product._id.toString().slice(-6).toUpperCase()}-DEFAULT`;
-          
+
           // Check if default variation already exists
-          let defaultVariation = await ProductVariation.findOne({ 
+          let defaultVariation = await ProductVariation.findOne({
             product_id: product._id,
-            sku: sku
+            sku: sku,
           });
-          
+
           if (!defaultVariation) {
             // Create default variation
             defaultVariation = new ProductVariation({
               product_id: product._id,
               productId: product._id, // For backward compatibility
               sku: sku,
-              name: product.name || 'Default',
+              name: product.name || "Default",
               price: 0,
               stock: 0,
-              status: 'active',
+              status: "active",
               isDeleted: false,
-              createdBy: product.createdBy
+              createdBy: product.createdBy,
             });
             await defaultVariation.save();
           }
-          
+
           variations = [defaultVariation];
         } catch (variationError) {
           console.error("Error creating default variation:", variationError);
@@ -165,11 +168,11 @@ const productController = {
         }
       }
 
-      res.json({ 
+      res.json({
         product: {
           ...product.toObject(),
-          variations: variations || []
-        }
+          variations: variations || [],
+        },
       });
     } catch (error) {
       console.error("Error getting product:", error);
@@ -181,7 +184,7 @@ const productController = {
   async getBySlug(req, res) {
     try {
       const ProductVariation = require("../models/ProductVariation");
-      
+
       const product = await Product.findOne({ slug: req.params.slug })
         .populate("categoryIds", "name slug")
         .populate("createdBy", "firstName lastName email");
@@ -198,35 +201,35 @@ const productController = {
       // Get all variations for this product
       let variations = await ProductVariation.find({
         product_id: product._id,
-        status: 'active',
-        isDeleted: false
+        status: "active",
+        isDeleted: false,
       });
 
       // If no variations, create a default one
       if (!variations || variations.length === 0) {
         try {
           const sku = `SKU-${product._id.toString().slice(-6).toUpperCase()}-DEFAULT`;
-          
-          let defaultVariation = await ProductVariation.findOne({ 
+
+          let defaultVariation = await ProductVariation.findOne({
             product_id: product._id,
-            sku: sku
+            sku: sku,
           });
-          
+
           if (!defaultVariation) {
             defaultVariation = new ProductVariation({
               product_id: product._id,
               productId: product._id,
               sku: sku,
-              name: product.name || 'Default',
+              name: product.name || "Default",
               price: 0,
               stock: 0,
-              status: 'active',
+              status: "active",
               isDeleted: false,
-              createdBy: product.createdBy
+              createdBy: product.createdBy,
             });
             await defaultVariation.save();
           }
-          
+
           variations = [defaultVariation];
         } catch (variationError) {
           console.error("Error creating default variation:", variationError);
@@ -234,11 +237,11 @@ const productController = {
         }
       }
 
-      res.json({ 
+      res.json({
         product: {
           ...product.toObject(),
-          variations: variations || []
-        }
+          variations: variations || [],
+        },
       });
     } catch (error) {
       console.error("Error getting product by slug:", error);
@@ -257,15 +260,21 @@ const productController = {
         return res.status(403).json({ error: "Không có quyền thực hiện" });
       }
 
-      // Check if slug already exists
-      const existingProduct = await Product.findOne({ slug });
+      // Check if slug already exists and auto-generate unique slug
+      let finalSlug = slug;
+      const existingProduct = await Product.findOne({ slug: finalSlug });
       if (existingProduct) {
-        return res.status(400).json({ error: "Slug đã tồn tại" });
+        // If slug exists, append a number to make it unique
+        let counter = 1;
+        while (await Product.findOne({ slug: `${slug}-${counter}` })) {
+          counter++;
+        }
+        finalSlug = `${slug}-${counter}`;
       }
 
       const product = new Product({
         name,
-        slug,
+        slug: finalSlug,
         description,
         brand,
         categoryIds,
@@ -363,7 +372,7 @@ const productController = {
       const updateResult = await productsCollection.findOneAndUpdate(
         { _id: currentProduct._id },
         { $set: updateData },
-        { returnDocument: "after" }
+        { returnDocument: "after" },
       );
 
       const product = updateResult.value || updateResult;
@@ -433,41 +442,39 @@ const productController = {
     }
   },
 
-    // Search products
-    async search(req, res) {
-      try {
-        const { q } = req.query;
-        const products = await Product.find({
-          name: { $regex: q, $options: "i" },
-        })
-          .limit(50)
-          .sort({ createdAt: -1 });
-  
-        res.json({ products });
-      } catch (error) {
-        console.error("Error searching products:", error);
-        res.status(500).json({ error: "Lỗi khi tìm kiếm sản phẩm" });
-      }
-    },
-  
-    // Get product statistics
-    async getStats(req, res) {
-      try {
-        const total = await Product.countDocuments();
-        const active = await Product.countDocuments({ isActive: true });
-  
-        res.json({
-          total,
-          active,
-          inactive: total - active,
-        });
-      } catch (error) {
-        console.error("Error getting product stats:", error);
-        res.status(500).json({ error: "Lỗi khi lấy thống kê sản phẩm" });
-      }
-    },
-  
-};
+  // Search products
+  async search(req, res) {
+    try {
+      const { q } = req.query;
+      const products = await Product.find({
+        name: { $regex: q, $options: "i" },
+      })
+        .limit(50)
+        .sort({ createdAt: -1 });
 
+      res.json({ products });
+    } catch (error) {
+      console.error("Error searching products:", error);
+      res.status(500).json({ error: "Lỗi khi tìm kiếm sản phẩm" });
+    }
+  },
+
+  // Get product statistics
+  async getStats(req, res) {
+    try {
+      const total = await Product.countDocuments();
+      const active = await Product.countDocuments({ isActive: true });
+
+      res.json({
+        total,
+        active,
+        inactive: total - active,
+      });
+    } catch (error) {
+      console.error("Error getting product stats:", error);
+      res.status(500).json({ error: "Lỗi khi lấy thống kê sản phẩm" });
+    }
+  },
+};
 
 module.exports = productController;
