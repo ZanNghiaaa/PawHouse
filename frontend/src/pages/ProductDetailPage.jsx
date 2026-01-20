@@ -44,7 +44,17 @@ export default function ProductDetailPage() {
     try {
       setLoading(true);
       setError(null);
-      const response = await productApi.getById(id);
+      
+      // Check if id is a valid ObjectId or a slug
+      const isObjectId = /^[0-9a-fA-F]{24}$/.test(id);
+      let response;
+      
+      if (isObjectId) {
+        response = await productApi.getById(id);
+      } else {
+        // It's a slug
+        response = await productApi.getBySlug(id);
+      }
       
       if (response.product) {
         setProduct(response.product);
@@ -67,7 +77,7 @@ export default function ProductDetailPage() {
   const fetchReviews = async () => {
     try {
       const response = await reviewApi.getReviews({
-        target_id: id, // productId
+        target_id: id, // Can be productId or slug, backend will handle it
       });
       
       if (response.success && response.data) {
