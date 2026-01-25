@@ -2,8 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { Header, Footer } from '../components/layout'
 import { STORAGE_KEYS, ROUTES } from '../utils/constants'
-
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api'
+import { authApi } from '../services/api'
 
 export default function ProfilePage() {
   const navigate = useNavigate()
@@ -20,23 +19,15 @@ export default function ProfilePage() {
       }
 
       try {
-        const res = await fetch(`${API_URL}/auth/me`, {
-          headers: { Authorization: `Bearer ${token}` }
-        })
-
-        if (!res.ok) {
-          if (res.status === 401) {
-            localStorage.removeItem(STORAGE_KEYS.TOKEN)
-            localStorage.removeItem(STORAGE_KEYS.USER)
-            navigate(ROUTES.LOGIN)
-            return
-          }
-          throw new Error('Không thể tải thông tin')
-        }
-
-        const data = await res.json()
+        const data = await authApi.me()
         setUser(data.user)
       } catch (err) {
+        if (err.status === 401) {
+          localStorage.removeItem(STORAGE_KEYS.TOKEN)
+          localStorage.removeItem(STORAGE_KEYS.USER)
+          navigate(ROUTES.LOGIN)
+          return
+        }
         setError(err.message)
       } finally {
         setLoading(false)

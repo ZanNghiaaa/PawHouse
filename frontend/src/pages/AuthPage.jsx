@@ -104,7 +104,7 @@ export default function AuthPage() {
     setSubmitting(true)
     try {
       const res = await fetch(`${API_BASE}/register`, {
-        method: 'POST',
+        method: 'POST', 
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           fullName: form.fullName.trim(),

@@ -1,4 +1,4 @@
-//Lê Nhựt Hào
+
 const API_BASE = "/api";
 
 async function request(endpoint, options = {}) {
@@ -60,6 +60,13 @@ export const authApi = {
   resendOtp: (data) => api.post("/auth/resend-otp", data),
   login: (data) => api.post("/auth/login", data),
   me: () => api.get("/auth/me"),
+  updateProfile: (data) => api.put("/auth/profile", data),
+  logout: () => api.post("/auth/logout"),
+  forgotPassword: (data) => api.post("/auth/forgot-password", data),
+  verifyResetOtp: (data) => api.post("/auth/verify-reset-otp", data),
+  resetPassword: (data) => api.post("/auth/reset-password", data),
+  googleRegister: (data) => api.post("/auth/google/register", data),
+  googleLogin: (data) => api.post("/auth/google/login", data),
 };
 
 export const productApi = {

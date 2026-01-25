@@ -11,16 +11,16 @@ const productController = {
         categoryId,
         isActive,
         brand,
-      } = req.query; //nhằm lấy tham số lọc và phân trang từ URL
+      } = req.query; 
 
       const query = {};
 
       if (search) {
-        query.$text = { $search: search }; //$text là toán tử tìm kiếm toàn văn của MongoDB.
-      } //$search là tham số của $text, tìm theo từ khóa search người dùng nhập.
+        query.$text = { $search: search }; 
+      } 
 
       if (categoryId) {
-        query.categoryIds = categoryId; //categoryIds thường là mảng ObjectId. Lọc theo danh mục
+        query.categoryIds = categoryId;
       }
 
       if (isActive !== undefined) {
@@ -28,11 +28,11 @@ const productController = {
       }
 
       if (brand) {
-        query.brand = { $regex: brand, $options: "i" }; //$regex = tìm gần đúng, $options: "i" = không phân biệt hoa thường
+        query.brand = { $regex: brand, $options: "i" };
       }
 
       const skip = (parseInt(page) - 1) * parseInt(limit);
-      //parseInt(page) dùng để chuyển một chuỗi (string) thành số nguyên (number).
+ 
 
       const ProductVariation = require("../models/ProductVariation");
 

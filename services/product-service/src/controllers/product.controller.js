@@ -1,0 +1,247 @@
+const { Product } = require('../models');
+
+const productController = {
+  // Get all products
+  async getAll(req, res) {
+    console.log('[CONTROLLER] getAll called');
+    try {
+      console.log('[CONTROLLER] Query params:', req.query);
+      const {
+        page = 1,
+        limit = 50,
+        search,
+        categoryId,
+        isActive,
+        brand,
+      } = req.query;
+
+      const query = {};
+
+      if (search) {
+        query.$text = { $search: search };
+      }
+
+      if (categoryId) {
+        query.categoryIds = categoryId;
+      }
+
+      if (isActive !== undefined) {
+        query.isActive = isActive === "true";
+      }
+
+      if (brand) {
+        query.brand = { $regex: brand, $options: "i" };
+      }
+
+      const skip = (parseInt(page) - 1) * parseInt(limit);
+
+      console.log('[CONTROLLER] Executing query...');
+      const [products, total] = await Promise.all([
+        Product.find(query)
+          // .populate("categoryIds", "name slug")  // Temporarily disable populate
+          .sort({ createdAt: -1 })
+          .skip(skip)
+          .limit(parseInt(limit)),
+        Product.countDocuments(query),
+      ]);
+
+      console.log('[CONTROLLER] Query done, products:', products.length);
+      res.json({
+        products,
+        pagination: {
+          page: parseInt(page),
+          limit: parseInt(limit),
+          total,
+          pages: Math.ceil(total / parseInt(limit)),
+        },
+      });
+    } catch (error) {
+      console.error("Error getting products:", error);
+      res.status(500).json({ error: "Lỗi khi lấy danh sách sản phẩm" });
+    }
+  },
+
+  // Get product by ID
+  async getById(req, res) {
+    try {
+      const product = await Product.findById(req.params.id)
+        .populate("categoryIds", "name slug");
+
+      if (!product) {
+        return res.status(404).json({ error: "Không tìm thấy sản phẩm" });
+      }
+
+      res.json({ product });
+    } catch (error) {
+      console.error("Error getting product:", error);
+      res.status(500).json({ error: "Lỗi khi lấy thông tin sản phẩm" });
+    }
+  },
+
+  // Get product by slug (for public pages)
+  async getBySlug(req, res) {
+    try {
+      const product = await Product.findOne({ slug: req.params.slug })
+        .populate("categoryIds", "name slug");
+
+      if (!product) {
+        return res.status(404).json({ error: "Không tìm thấy sản phẩm" });
+      }
+
+      // Only return active products for public access
+      if (!product.isActive) {
+        return res.status(404).json({ error: "Sản phẩm không khả dụng" });
+      }
+
+      res.json({ product });
+    } catch (error) {
+      console.error("Error getting product by slug:", error);
+      res.status(500).json({ error: "Lỗi khi lấy thông tin sản phẩm" });
+    }
+  },
+
+  // Create new product
+  async create(req, res) {
+    try {
+      const { name, slug, description, brand, categoryIds, images, isActive } = req.body;
+
+      // Check if user is admin
+      if (!req.user.roles?.includes("admin")) {
+        return res.status(403).json({ error: "Không có quyền thực hiện" });
+      }
+
+      // Check if slug already exists and auto-generate unique slug
+      let finalSlug = slug;
+      const existingProduct = await Product.findOne({ slug: finalSlug });
+      if (existingProduct) {
+        let counter = 1;
+        while (await Product.findOne({ slug: `${slug}-${counter}` })) {
+          counter++;
+        }
+        finalSlug = `${slug}-${counter}`;
+      }
+
+      const product = new Product({
+        name,
+        slug: finalSlug,
+        description,
+        brand,
+        categoryIds,
+        images,
+        isActive,
+        createdBy: req.user.userId,
+      });
+
+      await product.save();
+      await product.populate("categoryIds", "name slug");
+
+      res.status(201).json({ product });
+    } catch (error) {
+      console.error("Error creating product:", error);
+      res.status(500).json({ error: "Lỗi khi tạo sản phẩm" });
+    }
+  },
+
+  // Update product
+  async update(req, res) {
+    try {
+      const { name, slug, description, brand, categoryIds, images, isActive } = req.body;
+
+      // Check if user is admin
+      if (!req.user.roles?.includes("admin")) {
+        return res.status(403).json({ error: "Không có quyền thực hiện" });
+      }
+
+      const product = await Product.findById(req.params.id);
+      if (!product) {
+        return res.status(404).json({ error: "Không tìm thấy sản phẩm" });
+      }
+
+      // Check if slug is being changed and if it already exists
+      if (slug && slug !== product.slug) {
+        const existingProduct = await Product.findOne({
+          slug,
+          _id: { $ne: req.params.id },
+        });
+        if (existingProduct) {
+          return res.status(400).json({ error: "Slug đã tồn tại" });
+        }
+      }
+
+      // Update fields
+      if (name !== undefined) product.name = name;
+      if (slug !== undefined) product.slug = slug;
+      if (description !== undefined) product.description = description;
+      if (brand !== undefined) product.brand = brand;
+      if (categoryIds !== undefined) product.categoryIds = categoryIds;
+      if (images !== undefined) product.images = images;
+      if (isActive !== undefined) product.isActive = isActive;
+
+      await product.save();
+      await product.populate("categoryIds", "name slug");
+
+      res.json({ product });
+    } catch (error) {
+      console.error("Error updating product:", error);
+      res.status(500).json({ error: "Lỗi khi cập nhật sản phẩm" });
+    }
+  },
+
+  // Delete product
+  async delete(req, res) {
+    try {
+      // Check if user is admin
+      if (!req.user.roles?.includes("admin")) {
+        return res.status(403).json({ error: "Không có quyền thực hiện" });
+      }
+
+      const product = await Product.findById(req.params.id);
+      if (!product) {
+        return res.status(404).json({ error: "Không tìm thấy sản phẩm" });
+      }
+
+      await Product.findByIdAndDelete(req.params.id);
+
+      res.json({ message: "Xóa sản phẩm thành công" });
+    } catch (error) {
+      console.error("Error deleting product:", error);
+      res.status(500).json({ error: "Lỗi khi xóa sản phẩm" });
+    }
+  },
+
+  // Search products
+  async search(req, res) {
+    try {
+      const { q } = req.query;
+      const products = await Product.find({
+        name: { $regex: q, $options: "i" },
+      })
+        .limit(50)
+        .sort({ createdAt: -1 });
+
+      res.json({ products });
+    } catch (error) {
+      console.error("Error searching products:", error);
+      res.status(500).json({ error: "Lỗi khi tìm kiếm sản phẩm" });
+    }
+  },
+
+  // Get product statistics
+  async getStats(req, res) {
+    try {
+      const total = await Product.countDocuments();
+      const active = await Product.countDocuments({ isActive: true });
+
+      res.json({
+        total,
+        active,
+        inactive: total - active,
+      });
+    } catch (error) {
+      console.error("Error getting product stats:", error);
+      res.status(500).json({ error: "Lỗi khi lấy thống kê sản phẩm" });
+    }
+  },
+};
+
+module.exports = productController;

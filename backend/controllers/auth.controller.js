@@ -36,7 +36,7 @@ async function register(req, res, next) {
       await User.create({
         email: email.toLowerCase(),
         passwordHash,
-        isVerified: false,
+        isVerified: false, 
         tokenVersion: 0,
         roles: ['customer'],
         profile: { fullName: fullName || '' }
