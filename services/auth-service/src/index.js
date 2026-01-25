@@ -1,0 +1,58 @@
+const express = require('express');
+const cors = require('cors');
+const mongoose = require('mongoose');
+const config = require('./config');
+const authRoutes = require('./routes/auth.routes');
+const { errorHandler } = require('./middlewares/error.middleware');
+
+const app = express();
+
+// Middleware
+app.use(cors());
+app.use(express.json());
+
+// Routes
+app.use('/api/auth', authRoutes);
+
+// Health check
+app.get('/api/health', (req, res) => {
+  res.json({ status: 'ok', service: 'auth-service' });
+});
+
+// Error handler
+app.use(errorHandler);
+
+// Connect DB & Start server
+async function start() {
+  try {
+    await mongoose.connect(config.mongoUri);
+    console.log('[DB] Connected to MongoDB');
+
+    app.listen(config.port, () => {
+      console.log(`
+========================================
+  AUTH-SERVICE running on port ${config.port}
+========================================
+  Endpoints:
+  POST /api/auth/register
+  POST /api/auth/verify-otp
+  POST /api/auth/resend-otp
+  POST /api/auth/login
+  GET  /api/auth/me
+  PUT  /api/auth/profile
+  POST /api/auth/logout
+  POST /api/auth/forgot-password
+  POST /api/auth/verify-reset-otp
+  POST /api/auth/reset-password
+  POST /api/auth/google/register
+  POST /api/auth/google/login
+========================================
+      `);
+    });
+  } catch (err) {
+    console.error('[ERROR] Failed to start:', err.message);
+    process.exit(1);
+  }
+}
+
+start();

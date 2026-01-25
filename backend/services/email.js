@@ -53,7 +53,7 @@ async function sendOtpEmail(toEmail, otp) {
   const subject = `[PawHouse] Mã xác thực tài khoản`
   const html = getOtpEmailHtml(otp)
 
-  // Try Resend first
+  // Try Resend first 
   const resend = getResendClient()
   if (resend) {
     try {
