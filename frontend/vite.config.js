@@ -38,6 +38,16 @@ export default defineConfig({
         target: 'http://localhost:5002',
         changeOrigin: true
       },
+      // Post routes → post-service (port 5003)
+      '/api/posts': {
+        target: 'http://localhost:5003',
+        changeOrigin: true
+      },
+      // Tag routes → post-service (port 5003)
+      '/api/tags': {
+        target: 'http://localhost:5003',
+        changeOrigin: true
+      },
       // Other routes → backend (port 5000)
       '/api': {
         target: 'http://localhost:5000',
