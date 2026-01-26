@@ -1,4 +1,3 @@
-//Lê Nhựt Hào
 const API_BASE = "/api";
 
 async function request(endpoint, options = {}) {
@@ -14,25 +13,36 @@ async function request(endpoint, options = {}) {
     headers.Authorization = `Bearer ${token}`;
   }
 
-  const res = await fetch(url, {
+  // Handle query params
+  let fullUrl = url;
+  if (options.params) {
+    const searchParams = new URLSearchParams(options.params);
+    fullUrl = `${url}?${searchParams.toString()}`;
+  }
+
+  const res = await fetch(fullUrl, {
     ...options,
     headers,
   });
 
-  const data = await res.json();
-
   if (!res.ok) {
-    const error = new Error(data.error || "Request failed");
+    let errorMessage = "Request failed";
+    try {
+      const data = await res.json();
+      errorMessage = data.error || data.message || errorMessage;
+    } catch {
+      errorMessage = `HTTP ${res.status}: ${res.statusText}`;
+    }
+    const error = new Error(errorMessage);
     error.status = res.status;
-    error.data = data;
     throw error;
   }
 
-  return data;
+  return await res.json();
 }
 
 export const api = {
-  get: (endpoint) => request(endpoint),
+  get: (endpoint, options) => request(endpoint, options),
   post: (endpoint, body) =>
     request(endpoint, { method: "POST", body: JSON.stringify(body) }),
   put: (endpoint, body) =>
@@ -49,11 +59,19 @@ export const authApi = {
   resendOtp: (data) => api.post("/auth/resend-otp", data),
   login: (data) => api.post("/auth/login", data),
   me: () => api.get("/auth/me"),
+  updateProfile: (data) => api.put("/auth/profile", data),
+  logout: () => api.post("/auth/logout"),
+  forgotPassword: (data) => api.post("/auth/forgot-password", data),
+  verifyResetOtp: (data) => api.post("/auth/verify-reset-otp", data),
+  resetPassword: (data) => api.post("/auth/reset-password", data),
+  googleRegister: (data) => api.post("/auth/google/register", data),
+  googleLogin: (data) => api.post("/auth/google/login", data),
 };
 
 export const productApi = {
   getAll: () => api.get("/products"),
   getById: (id) => api.get(`/products/${id}`),
+  getBySlug: (slug) => api.get(`/products/slug/${slug}`),
   create: (data) => api.post("/products", data),
   update: (id, data) => api.put(`/products/${id}`, data),
   delete: (id) => api.delete(`/products/${id}`),
@@ -77,7 +95,6 @@ export const postApi = {
   update: (id, data) => api.put(`/posts/${id}`, data),
   delete: (id) => api.delete(`/posts/${id}`),
   toggleStatus: (id) => api.put(`/posts/${id}/toggle-status`, {}),
-  
   // User's own posts
   getMyPosts: (params) => api.get("/posts/my-posts", { params }),
   updateMyPost: (id, data) => api.put(`/posts/my-posts/${id}`, data),
@@ -85,11 +102,12 @@ export const postApi = {
 };
 
 export const cartApi = {
-  addToCart: (data) => api.post("/cart/add", data),
+  addToCart: (data) => api.post("/cart", data),
   getCart: () => api.get("/cart"),
+  getCartDetails: () => api.get("/cart/details"),
   updateQuantity: (itemId, quantity) => api.put(`/cart/${itemId}`, { quantity }),
-  removeItem: (variation_id) => api.delete("/cart", { body: JSON.stringify({ variation_id }) }),
-  clearCart: () => api.delete("/cart/clear"),
+  removeItem: (variation_id) => api.delete("/cart/item/" + variation_id),
+  clearCart: () => api.delete("/cart"),
 };
 
 export const wishlistApi = {

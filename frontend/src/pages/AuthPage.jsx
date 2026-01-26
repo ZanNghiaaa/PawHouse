@@ -1,5 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
+<<<<<<< HEAD
+=======
+import { GoogleLoginButton } from '../components/auth'
+>>>>>>> master
 
 const EMAIL_RE = /^\S+@\S+\.\S+$/
 const API_BASE = '/api/auth'
@@ -103,7 +107,11 @@ export default function AuthPage() {
     setSubmitting(true)
     try {
       const res = await fetch(`${API_BASE}/register`, {
+<<<<<<< HEAD
         method: 'POST',
+=======
+        method: 'POST', 
+>>>>>>> master
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           fullName: form.fullName.trim(),
@@ -957,6 +965,7 @@ export default function AuthPage() {
                     </span>
                   </div>
 
+<<<<<<< HEAD
                   <button
                     type="button"
                     className="w-full rounded-2xl border border-gray-200 bg-white py-2.5 font-semibold text-gray-800 hover:bg-gray-50 transition-colors"
@@ -969,6 +978,27 @@ export default function AuthPage() {
                       Tiếp tục với Google
                     </span>
                   </button>
+=======
+                  <GoogleLoginButton
+                    mode={isRegister ? 'register' : 'login'}
+                    disabled={submitting}
+                    onSuccess={(data) => {
+                      localStorage.setItem('pawhouse_token', data.token)
+                      localStorage.setItem('pawhouse_user', JSON.stringify(data.user))
+                      showToast(isRegister ? 'Đăng ký Google thành công!' : 'Đăng nhập Google thành công!', 'success')
+                      setTimeout(() => {
+                        if (data.user.isAdmin) {
+                          navigate('/quan-tri')
+                        } else {
+                          navigate('/')
+                        }
+                      }, 1000)
+                    }}
+                    onError={(error) => {
+                      showToast(error || 'Thao tác thất bại', 'error')
+                    }}
+                  />
+>>>>>>> master
 
                   <p className="mt-5 text-sm text-center text-gray-600">
                     {isRegister ? 'Đã có tài khoản?' : 'Chưa có tài khoản?'}{' '}

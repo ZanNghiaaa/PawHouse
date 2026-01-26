@@ -1,5 +1,4 @@
 // Lê Nhựt Hào
-import React from "react";
 
 export default function ReviewList({ reviews, currentUserId, onEdit, onDelete }) {
   if (!reviews || reviews.length === 0) {
@@ -12,11 +11,11 @@ export default function ReviewList({ reviews, currentUserId, onEdit, onDelete })
 
   return (
     <div className="space-y-6">
-      {reviews.map((review) => {
+      {reviews.map((review, index) => {
         const isOwner = currentUserId && review.userId?._id === currentUserId;
         
         return (
-          <div key={review._id} className="border-b pb-6 last:border-b-0">
+          <div key={review._id || index} className="border-b pb-6 last:border-b-0">
             <div className="flex items-start justify-between mb-2">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center">

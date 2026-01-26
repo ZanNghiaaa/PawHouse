@@ -63,14 +63,14 @@ export default function UserPostCard({ post, onEdit, onDelete }) {
   return (
     <div className="bg-white rounded-xl shadow-md overflow-hidden hover:shadow-lg transition-all">
       {post.coverImageUrl && (
-        <div className="h-48 overflow-hidden">
+        <div className="h-48 overflow-hidden bg-gray-100">
           <img
             src={post.coverImageUrl}
             alt={post.title}
             className="w-full h-full object-cover"
             onError={(e) => {
-              e.target.src =
-                "https://via.placeholder.com/400x200?text=No+Image";
+              e.target.style.display = 'none';
+              e.target.parentElement.innerHTML = '<div class="h-48 w-full bg-gradient-to-br from-orange-100 to-amber-100 flex items-center justify-center"><span class="text-6xl">🖼️</span></div>';
             }}
           />
         </div>

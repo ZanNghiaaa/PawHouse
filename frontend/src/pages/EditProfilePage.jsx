@@ -2,8 +2,12 @@ import { useEffect, useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { Header, Footer } from '../components/layout'
 import { STORAGE_KEYS, ROUTES } from '../utils/constants'
+<<<<<<< HEAD
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api'
+=======
+import { authApi } from '../services/api'
+>>>>>>> master
 
 export default function EditProfilePage() {
   const navigate = useNavigate()
@@ -34,6 +38,7 @@ export default function EditProfilePage() {
       }
 
       try {
+<<<<<<< HEAD
         const res = await fetch(`${API_URL}/auth/me`, {
           headers: { Authorization: `Bearer ${token}` }
         })
@@ -49,6 +54,9 @@ export default function EditProfilePage() {
         }
 
         const data = await res.json()
+=======
+        const data = await authApi.me()
+>>>>>>> master
         const user = data.user
 
         setForm({
@@ -64,6 +72,15 @@ export default function EditProfilePage() {
           pushNotification: user.settings?.pushNotification ?? true
         })
       } catch (err) {
+<<<<<<< HEAD
+=======
+        if (err.status === 401) {
+          localStorage.removeItem(STORAGE_KEYS.TOKEN)
+          localStorage.removeItem(STORAGE_KEYS.USER)
+          navigate(ROUTES.LOGIN)
+          return
+        }
+>>>>>>> master
         setError(err.message)
       } finally {
         setLoading(false)
@@ -94,6 +111,7 @@ export default function EditProfilePage() {
     }
 
     try {
+<<<<<<< HEAD
       const res = await fetch(`${API_URL}/auth/profile`, {
         method: 'PUT',
         headers: {
@@ -124,6 +142,25 @@ export default function EditProfilePage() {
         throw new Error(data.error || 'Cập nhật thất bại')
       }
 
+=======
+      const data = await authApi.updateProfile({
+        fullName: form.fullName,
+        phone: form.phone || undefined,
+        gender: form.gender || undefined,
+        dob: form.dob || undefined,
+        address: {
+          addressLine: form.addressLine,
+          ward: form.ward,
+          district: form.district,
+          city: form.city
+        },
+        settings: {
+          marketingEmail: form.marketingEmail,
+          pushNotification: form.pushNotification
+        }
+      })
+
+>>>>>>> master
       const storedUser = localStorage.getItem(STORAGE_KEYS.USER)
       if (storedUser) {
         const user = JSON.parse(storedUser)

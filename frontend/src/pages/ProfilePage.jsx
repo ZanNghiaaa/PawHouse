@@ -2,8 +2,12 @@ import { useEffect, useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { Header, Footer } from '../components/layout'
 import { STORAGE_KEYS, ROUTES } from '../utils/constants'
+<<<<<<< HEAD
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api'
+=======
+import { authApi } from '../services/api'
+>>>>>>> master
 
 export default function ProfilePage() {
   const navigate = useNavigate()
@@ -20,6 +24,7 @@ export default function ProfilePage() {
       }
 
       try {
+<<<<<<< HEAD
         const res = await fetch(`${API_URL}/auth/me`, {
           headers: { Authorization: `Bearer ${token}` }
         })
@@ -37,6 +42,17 @@ export default function ProfilePage() {
         const data = await res.json()
         setUser(data.user)
       } catch (err) {
+=======
+        const data = await authApi.me()
+        setUser(data.user)
+      } catch (err) {
+        if (err.status === 401) {
+          localStorage.removeItem(STORAGE_KEYS.TOKEN)
+          localStorage.removeItem(STORAGE_KEYS.USER)
+          navigate(ROUTES.LOGIN)
+          return
+        }
+>>>>>>> master
         setError(err.message)
       } finally {
         setLoading(false)

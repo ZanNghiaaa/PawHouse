@@ -27,7 +27,7 @@ const categoryController = {
     try {
       const category = await Category.findById(req.params.id).populate(
         "parentId",
-        "name slug"
+        "name slug",
       );
 
       if (!category) {
@@ -52,22 +52,27 @@ const categoryController = {
       }
 
       // Check if slug already exists
-      const existingCategory = await Category.findOne({ slug });
+      let finalSlug = slug;
+      const existingCategory = await Category.findOne({ slug: finalSlug });
       if (existingCategory) {
-        return res.status(400).json({ error: "Slug đã tồn tại" });
+        // If slug exists, append a number to make it unique
+        let counter = 1;
+        while (await Category.findOne({ slug: `${slug}-${counter}` })) {
+          counter++;
+        }
+        finalSlug = `${slug}-${counter}`;
       }
 
       const category = new Category({
         parentId,
         name,
-        slug,
+        slug: finalSlug,
         description,
         isActive,
       });
 
       await category.save();
       await category.populate("parentId", "name slug");
-
       res.status(201).json({ category });
     } catch (error) {
       console.error("Error creating category:", error);
@@ -89,17 +94,17 @@ const categoryController = {
       if (slug) {
         const existingCategory = await Category.findOne({
           slug,
-          _id: { $ne: req.params.id },
-        });
+          _id: { $ne: req.params.id }, //$ne not equal = khác
+        }); //dùng để loại trừ chính bản ghi đang cập nhật ra khỏi kiểm tra trùng slug, tránh việc hệ thống hiểu nhầm là trùng với chính nó
         if (existingCategory) {
           return res.status(400).json({ error: "Slug đã tồn tại" });
         }
       }
 
       const category = await Category.findByIdAndUpdate(
-        req.params.id,
+        req.params.id, //Id của category cần update
         { parentId, name, slug, description, isActive },
-        { new: true, runValidators: true }
+        { new: true, runValidators: true }, //new: true trả về dl sau khi update
       ).populate("parentId", "name slug");
 
       if (!category) {

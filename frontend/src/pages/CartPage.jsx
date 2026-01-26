@@ -1,5 +1,9 @@
 // Lê Nhựt Hào
+<<<<<<< HEAD
 import React, { useState, useEffect } from "react";
+=======
+import { useState, useEffect } from "react";
+>>>>>>> master
 import { useNavigate } from "react-router-dom";
 import { Header, Footer } from "../components/layout";
 import CartItem from "../components/home/CartItem";
@@ -31,6 +35,7 @@ export default function CartPage() {
     try {
       setLoading(true);
       setError(null);
+<<<<<<< HEAD
       const response = await cartApi.getCart();
       if (response.status === "success" && response.data) {
         setCart(response.data);
@@ -43,6 +48,25 @@ export default function CartPage() {
         // Cart doesn't exist yet
         setCartItems([]);
         setCart(null);
+=======
+      
+      // Get cart with details (populated items)
+      const response = await cartApi.getCartDetails();
+      
+      // Handle cart-service response format: { cart }
+      const cartData = response.cart;
+      
+      if (cartData && cartData.items && cartData.items.length > 0) {
+        setCart(cartData);
+        // items is array of CartItem objects with: _id, variation_id, quantity, added_at
+        setCartItems(cartData.items);
+        // Auto-select all items by their _id
+        setSelectedItems(cartData.items.map((item) => item._id));
+      } else {
+        // Cart is empty
+        setCartItems([]);
+        setCart(cartData || null);
+>>>>>>> master
         setSelectedItems([]);
       }
     } catch (err) {

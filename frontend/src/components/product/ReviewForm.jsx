@@ -1,5 +1,5 @@
 // Lê Nhựt Hào
-import React, { useState } from "react";
+import { useState } from "react";
 
 export default function ReviewForm({ productId, onSubmit, onCancel, initialData = null }) {
   const [formData, setFormData] = useState({

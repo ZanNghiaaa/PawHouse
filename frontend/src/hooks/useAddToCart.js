@@ -21,12 +21,22 @@ export function useAddToCart() {
 
     try {
       setLoading(true);
-      const response = await cartApi.addToCart({ variation_id, quantity });
+      const response = await cartApi.addToCart({ 
+        variation_id, 
+        quantity 
+      });
       
-      if (response.status === "success") {
+      // Cart service returns { message, cart } or success
+      if (response.message && response.cart) {
         return { 
           success: true, 
-          message: "Đã thêm vào giỏ hàng thành công!",
+          message: response.message || "Đã thêm vào giỏ hàng thành công!",
+          data: response.cart 
+        };
+      } else if (response.status === "success") {
+        return { 
+          success: true, 
+          message: response.message || "Đã thêm vào giỏ hàng thành công!",
           data: response.data 
         };
       } else {
@@ -37,7 +47,7 @@ export function useAddToCart() {
       }
     } catch (error) {
       console.error("Add to cart error:", error);
-      const errorMessage = error.data?.message || error.message || "Không thể thêm vào giỏ hàng";
+      const errorMessage = error.message || "Không thể thêm vào giỏ hàng";
       
       // Handle specific error cases
       if (error.status === 401) {

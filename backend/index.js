@@ -8,6 +8,7 @@ const models = require("./models");
 const authRoutes = require("./routes/auth");
 const productRouter = require("./routes/product.routes");
 const categoryRoutes = require("./routes/category");
+const postRoutes = require("./routes/post");
 const wishlistRouter = require("./routes/wishlist.routes");
 const cartRouter = require("./routes/cart.routes");
 const reviewRouter = require("./routes/review.routes");
@@ -59,6 +60,7 @@ app.get("/api/health", (req, res) => {
 app.use("/api/auth", authRoutes);
 app.use("/api/products", productRouter);
 app.use("/api/categories", categoryRoutes);
+app.use("/api/posts", postRoutes);
 app.use("/api/wishlist", wishlistRouter);
 app.use("/api/cart", cartRouter);
 app.use("/api/reviews", reviewRouter);

@@ -68,7 +68,7 @@ const postController = {
         query.$text = { $search: search };
       }
 
-      const skip = (parseInt(page) - 1) * parseInt(limit);
+      const skip = (parseInt(page) - 1) * parseInt(limit);// tinh toán số bản ghi cần bỏ qua
 
       const [posts, total] = await Promise.all([
         Post.find(query)
@@ -168,11 +168,11 @@ const postController = {
         authorId: req.user._id,
         tagIds: tagIds || [],
       };
-
+// Set publishedAt if status is published
       if (postData.status === "published") {
         postData.publishedAt = new Date();
       }
-
+// Create post
       const post = await Post.create(postData);
       const populatedPost = await Post.findById(post._id)
         .populate("authorId", "email profile")

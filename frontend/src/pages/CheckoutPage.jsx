@@ -1,5 +1,9 @@
 // Lê Nhựt Hào
+<<<<<<< HEAD
 import React, { useState, useEffect } from "react";
+=======
+import { useState, useEffect } from "react";
+>>>>>>> master
 import { useNavigate, useLocation } from "react-router-dom";
 import { Header, Footer } from "../components/layout";
 import { orderApi, cartApi } from "../services/api";
@@ -9,7 +13,11 @@ import Toast from "../components/layout/Toast";
 export default function CheckoutPage() {
   const navigate = useNavigate();
   const location = useLocation();
+<<<<<<< HEAD
   const { total, promotion, selectedItemIds } = location.state || {};
+=======
+  const { promotion, selectedItemIds } = location.state || {};
+>>>>>>> master
 
   const [loading, setLoading] = useState(false);
   const [toast, setToast] = useState(null);
