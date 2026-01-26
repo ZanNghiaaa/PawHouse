@@ -339,9 +339,9 @@ export default function ProductDetailPage() {
                 <div className="flex flex-wrap gap-2">
                   {product.variations
                     .filter((v) => v.status === "active" && !v.isDeleted)
-                    .map((variation) => (
+                    .map((variation, index) => (
                       <button
-                        key={variation._id}
+                        key={variation._id || index}
                         onClick={() => setSelectedVariation(variation)}
                         className={`px-4 py-2 border rounded-lg transition ${
                           selectedVariation?._id === variation._id
