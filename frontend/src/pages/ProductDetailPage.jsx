@@ -44,16 +44,6 @@ export default function ProductDetailPage() {
     try {
       setLoading(true);
       setError(null);
-<<<<<<< HEAD
-      const response = await productApi.getById(id);
-      
-      if (response.product) {
-        setProduct(response.product);
-        // Select first active variation
-        const activeVariation = response.product.variations?.find(
-          (v) => v.status === "active" && !v.isDeleted
-        ) || response.product.variations?.[0];
-=======
       
       // Check if id is a valid ObjectId or a slug
       const isObjectId = /^[0-9a-fA-F]{24}$/.test(id);
@@ -84,7 +74,6 @@ export default function ProductDetailPage() {
           };
         }
         
->>>>>>> master
         setSelectedVariation(activeVariation);
       } else {
         setError("Không tìm thấy sản phẩm");
@@ -100,11 +89,7 @@ export default function ProductDetailPage() {
   const fetchReviews = async () => {
     try {
       const response = await reviewApi.getReviews({
-<<<<<<< HEAD
-        target_id: id, // productId
-=======
         target_id: id, // Can be productId or slug, backend will handle it
->>>>>>> master
       });
       
       if (response.success && response.data) {
@@ -116,20 +101,12 @@ export default function ProductDetailPage() {
   };
 
   const handleAddToCart = async () => {
-<<<<<<< HEAD
-    if (!selectedVariation) {
-      setToast({
-        type: "error",
-        title: "Lỗi",
-        message: "Vui lòng chọn biến thể sản phẩm",
-=======
     // Variation should always exist (either real or default)
     if (!selectedVariation || !selectedVariation._id) {
       setToast({
         type: "error",
         title: "Lỗi",
         message: "Không thể xác định sản phẩm. Vui lòng tải lại trang.",
->>>>>>> master
       });
       return;
     }
@@ -151,19 +128,11 @@ export default function ProductDetailPage() {
   };
 
   const handleAddToWishlist = async () => {
-<<<<<<< HEAD
-    if (!selectedVariation) {
-      setToast({
-        type: "error",
-        title: "Lỗi",
-        message: "Vui lòng chọn biến thể sản phẩm",
-=======
     if (!selectedVariation || !selectedVariation._id) {
       setToast({
         type: "error",
         title: "Lỗi",
         message: "Không thể xác định sản phẩm. Vui lòng tải lại trang.",
->>>>>>> master
       });
       return;
     }
@@ -383,15 +352,9 @@ export default function ProductDetailPage() {
                 <div className="flex flex-wrap gap-2">
                   {product.variations
                     .filter((v) => v.status === "active" && !v.isDeleted)
-<<<<<<< HEAD
-                    .map((variation) => (
-                      <button
-                        key={variation._id}
-=======
                     .map((variation, index) => (
                       <button
                         key={variation._id || index}
->>>>>>> master
                         onClick={() => setSelectedVariation(variation)}
                         className={`px-4 py-2 border rounded-lg transition ${
                           selectedVariation?._id === variation._id

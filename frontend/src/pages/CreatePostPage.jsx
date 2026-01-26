@@ -34,28 +34,6 @@ export default function CreatePostPage() {
   }
 
   return (
-<<<<<<< HEAD
-    <div className="font-['Inter',sans-serif] bg-gray-50 min-h-screen">
-      <Header />
-
-      <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-32">
-        <div className="bg-white rounded-2xl shadow-lg p-8">
-          <div className="mb-8">
-            <h1 className="text-3xl font-bold text-gray-900 mb-2">
-              ✍️ Tạo bài viết mới
-            </h1>
-            <p className="text-gray-600">
-              Chia sẻ kinh nghiệm, câu chuyện và kiến thức về thú cưng của bạn
-              với cộng đồng
-            </p>
-          </div>
-
-          <UserPostForm onSuccess={handleSuccess} onCancel={handleCancel} />
-        </div>
-      </main>
-
-      <Footer />
-=======
     <div className="font-['Inter',sans-serif] bg-gradient-to-br from-orange-50 via-amber-50 to-orange-50 min-h-screen">
       <Header />
 
@@ -136,7 +114,6 @@ export default function CreatePostPage() {
           animation-fill-mode: both;
         }
       `}} />
->>>>>>> master
     </div>
   );
 }

@@ -1,9 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-<<<<<<< HEAD
-=======
 import { GoogleLoginButton } from '../components/auth'
->>>>>>> master
 
 const EMAIL_RE = /^\S+@\S+\.\S+$/
 const API_BASE = '/api/auth'
@@ -107,11 +104,7 @@ export default function AuthPage() {
     setSubmitting(true)
     try {
       const res = await fetch(`${API_BASE}/register`, {
-<<<<<<< HEAD
-        method: 'POST',
-=======
         method: 'POST', 
->>>>>>> master
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           fullName: form.fullName.trim(),
@@ -965,20 +958,6 @@ export default function AuthPage() {
                     </span>
                   </div>
 
-<<<<<<< HEAD
-                  <button
-                    type="button"
-                    className="w-full rounded-2xl border border-gray-200 bg-white py-2.5 font-semibold text-gray-800 hover:bg-gray-50 transition-colors"
-                    onClick={() => showToast('Đăng nhập Google sẽ tích hợp sau', 'info')}
-                  >
-                    <span className="inline-flex items-center justify-center gap-2">
-                      <span className="h-7 w-7 rounded-full bg-orange-50 text-orange-600 grid place-items-center font-extrabold">
-                        G
-                      </span>
-                      Tiếp tục với Google
-                    </span>
-                  </button>
-=======
                   <GoogleLoginButton
                     mode={isRegister ? 'register' : 'login'}
                     disabled={submitting}
@@ -998,7 +977,6 @@ export default function AuthPage() {
                       showToast(error || 'Thao tác thất bại', 'error')
                     }}
                   />
->>>>>>> master
 
                   <p className="mt-5 text-sm text-center text-gray-600">
                     {isRegister ? 'Đã có tài khoản?' : 'Chưa có tài khoản?'}{' '}
