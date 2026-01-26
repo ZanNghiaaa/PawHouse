@@ -1,0 +1,175 @@
+
+const API_BASE = "/api";
+
+async function request(endpoint, options = {}) {
+  const url = `${API_BASE}${endpoint}`;
+  const token = localStorage.getItem("pawhouse_token");
+
+  const headers = {
+    "Content-Type": "application/json",
+    ...options.headers,
+  };
+
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
+  }
+
+  // Handle query params
+  let fullUrl = url;
+  if (options.params) {
+    const searchParams = new URLSearchParams(options.params);
+    fullUrl = `${url}?${searchParams.toString()}`;
+  }
+
+  const res = await fetch(fullUrl, {
+    ...options,
+    headers,
+  });
+
+  if (!res.ok) {
+    let errorMessage = "Request failed";
+    try {
+      const data = await res.json();
+      errorMessage = data.error || data.message || errorMessage;
+    } catch {
+      errorMessage = `HTTP ${res.status}: ${res.statusText}`;
+    }
+    const error = new Error(errorMessage);
+    error.status = res.status;
+    throw error;
+  }
+
+  return await res.json();
+}
+
+export const api = {
+  get: (endpoint, options) => request(endpoint, options),
+  post: (endpoint, body) =>
+    request(endpoint, { method: "POST", body: JSON.stringify(body) }),
+  put: (endpoint, body) =>
+    request(endpoint, { method: "PUT", body: JSON.stringify(body) }),
+  patch: (endpoint, body) =>
+    request(endpoint, { method: "PATCH", body: body ? JSON.stringify(body) : undefined }),
+  delete: (endpoint, options = {}) =>
+    request(endpoint, { method: "DELETE", ...options }),
+};
+
+export const authApi = {
+  register: (data) => api.post("/auth/register", data),
+  verifyOtp: (data) => api.post("/auth/verify-otp", data),
+  resendOtp: (data) => api.post("/auth/resend-otp", data),
+  login: (data) => api.post("/auth/login", data),
+  me: () => api.get("/auth/me"),
+  updateProfile: (data) => api.put("/auth/profile", data),
+  logout: () => api.post("/auth/logout"),
+  forgotPassword: (data) => api.post("/auth/forgot-password", data),
+  verifyResetOtp: (data) => api.post("/auth/verify-reset-otp", data),
+  resetPassword: (data) => api.post("/auth/reset-password", data),
+  googleRegister: (data) => api.post("/auth/google/register", data),
+  googleLogin: (data) => api.post("/auth/google/login", data),
+};
+
+export const productApi = {
+  getAll: () => api.get("/products"),
+  getById: (id) => api.get(`/products/${id}`),
+  getBySlug: (slug) => api.get(`/products/slug/${slug}`),
+  create: (data) => api.post("/products", data),
+  update: (id, data) => api.put(`/products/${id}`, data),
+  delete: (id) => api.delete(`/products/${id}`),
+  getCategories: () => api.get("/categories"),
+};
+
+export const categoryApi = {
+  getAll: () => api.get("/categories"),
+  getById: (id) => api.get(`/categories/${id}`),
+  create: (data) => api.post("/categories", data),
+  update: (id, data) => api.put(`/categories/${id}`, data),
+  delete: (id) => api.delete(`/categories/${id}`),
+};
+
+export const postApi = {
+  getAll: () => api.get("/posts"),
+  getPublic: () => api.get("/posts/public"),
+  getById: (id) => api.get(`/posts/${id}`),
+  getBySlug: (slug) => api.get(`/posts/slug/${slug}`),
+  create: (data) => api.post("/posts", data),
+  update: (id, data) => api.put(`/posts/${id}`, data),
+  delete: (id) => api.delete(`/posts/${id}`),
+  toggleStatus: (id) => api.put(`/posts/${id}/toggle-status`, {}),
+
+  // User's own posts
+  getMyPosts: (params) => api.get("/posts/my-posts", { params }),
+  updateMyPost: (id, data) => api.put(`/posts/my-posts/${id}`, data),
+  deleteMyPost: (id) => api.delete(`/posts/my-posts/${id}`),
+};
+
+export const cartApi = {
+  addToCart: (data) => api.post("/cart", data),
+  getCart: () => api.get("/cart"),
+  getCartDetails: () => api.get("/cart/details"),
+  updateQuantity: (itemId, quantity) => api.put(`/cart/${itemId}`, { quantity }),
+  removeItem: (variation_id) => api.delete("/cart/item/" + variation_id),
+  clearCart: () => api.delete("/cart"),
+};
+
+export const wishlistApi = {
+  addToWishlist: (data) => api.post("/wishlist", data),
+  getWishlist: (params) => {
+    const queryParams = new URLSearchParams(params).toString();
+    return api.get(`/wishlist${queryParams ? `?${queryParams}` : ''}`);
+  },
+  removeItem: (id) => api.delete(`/wishlist/delete/${id}`),
+  clearWishlist: (groupId) => {
+    const queryParams = groupId ? `?group_id=${groupId}` : '';
+    return api.delete(`/wishlist/clear${queryParams}`);
+  },
+  moveToCart: (id) => api.patch(`/wishlist/${id}/move-to-cart`),
+  markAsPurchased: (id) => api.patch(`/wishlist/${id}/mask-as-purchased`),
+};
+
+export const orderApi = {
+  createOrder: (data) => api.post("/orders/create", data),
+  getMyOrders: (params) => {
+    const queryParams = new URLSearchParams(params).toString();
+    return api.get(`/orders/my${queryParams ? `?${queryParams}` : ''}`);
+  },
+  getOrderDetail: (id) => api.get(`/orders/${id}`),
+  cancelOrder: (id) => api.patch(`/orders/${id}/cancel`),
+  // Admin only
+  getAllOrders: (params) => {
+    const queryParams = new URLSearchParams(params).toString();
+    return api.get(`/orders/admin/all${queryParams ? `?${queryParams}` : ''}`);
+  },
+  searchOrders: (params) => {
+    const queryParams = new URLSearchParams(params).toString();
+    return api.get(`/orders/admin/search${queryParams ? `?${queryParams}` : ''}`);
+  },
+  updateOrderStatus: (id, status) => api.patch(`/orders/${id}/status`, { status }),
+  filterOrders: (params) => {
+    const queryParams = new URLSearchParams(params).toString();
+    return api.get(`/orders/filter${queryParams ? `?${queryParams}` : ''}`);
+  },
+  exportBill: (id) => api.get(`/orders/${id}/export`),
+};
+
+export const reviewApi = {
+  createReview: (data) => api.post("/reviews", data),
+  getReviews: (params) => {
+    const queryParams = new URLSearchParams(params).toString();
+    return api.get(`/reviews${queryParams ? `?${queryParams}` : ''}`);
+  },
+  getReview: (id) => api.get(`/reviews/${id}`),
+  updateReview: (id, data) => api.put(`/reviews/${id}`, data),
+  deleteReview: (id) => api.delete(`/reviews/${id}`),
+  searchReviews: (params) => {
+    const queryParams = new URLSearchParams(params).toString();
+    return api.get(`/reviews/search${queryParams ? `?${queryParams}` : ''}`);
+  },
+  createReply: (reviewId, data) => api.post(`/reviews/${reviewId}/replies`, data),
+  getReplies: (reviewId, params) => {
+    const queryParams = new URLSearchParams(params).toString();
+    return api.get(`/reviews/${reviewId}/replies${queryParams ? `?${queryParams}` : ''}`);
+  },
+};
+
+export default api;

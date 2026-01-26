@@ -1,0 +1,84 @@
+[{
+  "_id": {
+    "$oid": "69609b4656b6e363a7761dcb"
+  },
+  "email": "nguyenxuannganle@gmail.com",
+  "passwordHash": "$2b$10$.Qh2VSrktnGh4UAb8pgpz.A.lkOc5JDglvhhtR6yikUHJQ6tSc90S",
+  "status": "active",
+  "isVerified": true,
+  "tokenVersion": 3,
+  "profile": {
+    "fullName": "Nganlnx",
+    "address": {
+      "city": "",
+      "district": "",
+      "ward": "",
+      "addressLine": ""
+    }
+  },
+  "roles": [
+    "customer"
+  ],
+  "settings": {
+    "marketingEmail": true,
+    "pushNotification": true
+  },
+  "createdAt": {
+    "$date": "2026-01-09T06:08:06.296Z"
+  },
+  "updatedAt": {
+    "$date": "2026-01-10T09:44:17.693Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69609c7acbd1f70f48284306"
+  },
+  "email": "xuannganlenguyen@gmail.com",
+  "passwordHash": "$2b$10$mRCYu37NHfQeqUjR.FpKe.hPisiDAv4VOkUw8zrqz9JByOYc8rM.2",
+  "status": "active",
+  "isVerified": true,
+  "tokenVersion": 0,
+  "profile": {
+    "fullName": "xuan ngan"
+  },
+  "roles": [
+    "customer"
+  ],
+  "settings": {
+    "marketingEmail": true,
+    "pushNotification": true
+  },
+  "createdAt": {
+    "$date": "2026-01-09T06:13:14.927Z"
+  },
+  "updatedAt": {
+    "$date": "2026-01-09T06:17:18.951Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69625eccf8f1601bc7f941a4"
+  },
+  "email": "admin@gmail.com",
+  "passwordHash": "$2b$10$TXHPmAW8x2JiJ4TUrH0/ceNFQIOVlC1YoTJ6TI8c9VL2mJVqPINVq",
+  "fullName": "Test Admin",
+  "roles": [
+    "admin"
+  ],
+  "status": "active",
+  "isVerified": true,
+  "tokenVersion": 1,
+  "createdAt": {
+    "$date": "2026-01-10T14:14:36.021Z"
+  },
+  "updatedAt": {
+    "$date": "2026-01-11T14:56:11.198Z"
+  },
+  "settings": {
+    "marketingEmail": true,
+    "pushNotification": true
+  }
+}]

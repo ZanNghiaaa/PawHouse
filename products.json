@@ -1,0 +1,210 @@
+[
+  {
+    "_id": { "$oid": "6963c8157a038bcd920076c1" },
+    "name": "Royal Canin Mini Adult",
+    "slug": "royal-canin-mini-adult",
+    "description": "Thức ăn hạt cao cấp cho chó trưởng thành giống nhỏ (1-10kg), giúp duy trì sức khỏe tối ưu",
+    "brand": "Royal Canin",
+    "categoryIds": [{ "$oid": "6963c6d57a038bcd920076a1" }],
+    "images": [
+      {
+        "url": "https://images.unsplash.com/photo-1589924691995-400dc9ecc119?w=500",
+        "sortOrder": 0
+      }
+    ],
+    "isActive": true,
+    "createdBy": { "$oid": "69625eccf8f1601bc7f941a4" },
+    "createdAt": { "$date": "2026-01-11T15:56:05.045Z" },
+    "updatedAt": { "$date": "2026-01-11T15:56:05.045Z" },
+    "__v": 0
+  },
+  {
+    "_id": { "$oid": "6963c8157a038bcd920076c2" },
+    "name": "Whiskas Adult Tuna",
+    "slug": "whiskas-adult-tuna",
+    "description": "Pate mèo vị cá ngừ, giàu protein và omega-3, cho mèo trưởng thành khỏe mạnh",
+    "brand": "Whiskas",
+    "categoryIds": [
+      { "$oid": "6963c6d57a038bcd920076a2" },
+      { "$oid": "6963c6d57a038bcd920076a9" }
+    ],
+    "images": [
+      {
+        "url": "https://images.unsplash.com/photo-1611003228941-98852ba62227?w=500",
+        "sortOrder": 0
+      }
+    ],
+    "isActive": true,
+    "createdBy": { "$oid": "69625eccf8f1601bc7f941a4" },
+    "createdAt": { "$date": "2026-01-11T15:56:05.045Z" },
+    "updatedAt": { "$date": "2026-01-11T15:56:05.045Z" },
+    "__v": 0
+  },
+  {
+    "_id": { "$oid": "6963c8157a038bcd920076c3" },
+    "name": "Pedigree Dentastix",
+    "slug": "pedigree-dentastix",
+    "description": "Xương gặm chăm sóc răng miệng cho chó, giảm mảng bám và hôi miệng",
+    "brand": "Pedigree",
+    "categoryIds": [
+      { "$oid": "6963c6d57a038bcd920076a1" },
+      { "$oid": "6963c6d57a038bcd920076a7" }
+    ],
+    "images": [
+      {
+        "url": "https://images.unsplash.com/photo-1601758228041-f3b2795255f1?w=500",
+        "sortOrder": 0
+      }
+    ],
+    "isActive": true,
+    "createdBy": { "$oid": "69625eccf8f1601bc7f941a4" },
+    "createdAt": { "$date": "2026-01-11T15:56:05.045Z" },
+    "updatedAt": { "$date": "2026-01-11T15:56:05.045Z" },
+    "__v": 0
+  },
+  {
+    "_id": { "$oid": "6963c8157a038bcd920076c4" },
+    "name": "Me-O Adult Persian",
+    "slug": "me-o-adult-persian",
+    "description": "Thức ăn hạt chuyên dụng cho mèo Ba Tư, giảm rụng lông, giúp lông mượt",
+    "brand": "Me-O",
+    "categoryIds": [
+      { "$oid": "6963c6d57a038bcd920076a2" },
+      { "$oid": "6963c6d57a038bcd920076aa" }
+    ],
+    "images": [
+      {
+        "url": "https://images.unsplash.com/photo-1560114928-40f1f1eb26a0?w=500",
+        "sortOrder": 0
+      }
+    ],
+    "isActive": true,
+    "createdBy": { "$oid": "69625eccf8f1601bc7f941a4" },
+    "createdAt": { "$date": "2026-01-11T15:56:05.045Z" },
+    "updatedAt": { "$date": "2026-01-11T15:56:05.045Z" },
+    "__v": 0
+  },
+  {
+    "_id": { "$oid": "6963c8157a038bcd920076c5" },
+    "name": "Cát vệ sinh Mèo Ever Clean",
+    "slug": "cat-ve-sinh-meo-ever-clean",
+    "description": "Cát vệ sinh cao cấp khử mùi tuyệt đối, vón cục nhanh, ít bụi",
+    "brand": "Ever Clean",
+    "categoryIds": [{ "$oid": "6963c6d57a038bcd920076a4" }],
+    "images": [
+      {
+        "url": "https://images.unsplash.com/photo-1611003228941-98852ba62227?w=500",
+        "sortOrder": 0
+      }
+    ],
+    "isActive": true,
+    "createdBy": { "$oid": "69625eccf8f1601bc7f941a4" },
+    "createdAt": { "$date": "2026-01-11T15:56:05.045Z" },
+    "updatedAt": { "$date": "2026-01-11T15:56:05.045Z" },
+    "__v": 0
+  },
+  {
+    "_id": { "$oid": "6963c8157a038bcd920076c6" },
+    "name": "Vòng cổ chống ve rận Flea & Tick",
+    "slug": "vong-co-chong-ve-ran",
+    "description": "Vòng cổ phòng chống ve, rận, bọ chét cho chó mèo, hiệu quả 8 tháng",
+    "brand": "Beaphar",
+    "categoryIds": [
+      { "$oid": "6963c6d57a038bcd920076a3" },
+      { "$oid": "6963c6d57a038bcd920076a6" }
+    ],
+    "images": [
+      {
+        "url": "https://images.unsplash.com/photo-1548199973-03cce0bbc87b?w=500",
+        "sortOrder": 0
+      }
+    ],
+    "isActive": true,
+    "createdBy": { "$oid": "69625eccf8f1601bc7f941a4" },
+    "createdAt": { "$date": "2026-01-11T15:56:05.045Z" },
+    "updatedAt": { "$date": "2026-01-11T15:56:05.045Z" },
+    "__v": 0
+  },
+  {
+    "_id": { "$oid": "6963c8157a038bcd920076c7" },
+    "name": "Nhà gỗ cho mèo CatHome",
+    "slug": "nha-go-cho-meo-cathome",
+    "description": "Nhà ngủ cho mèo bằng gỗ, thiết kế 2 tầng, có cột cào móng",
+    "brand": "CatHome",
+    "categoryIds": [{ "$oid": "6963c6d57a038bcd920076a5" }],
+    "images": [
+      {
+        "url": "https://images.unsplash.com/photo-1545249390-6bdfa286032f?w=500",
+        "sortOrder": 0
+      }
+    ],
+    "isActive": true,
+    "createdBy": { "$oid": "69625eccf8f1601bc7f941a4" },
+    "createdAt": { "$date": "2026-01-11T15:56:05.045Z" },
+    "updatedAt": { "$date": "2026-01-11T15:56:05.045Z" },
+    "__v": 0
+  },
+  {
+    "_id": { "$oid": "6963c8157a038bcd920076c8" },
+    "name": "Thức ăn khô cho chó vị bò SmartHeart",
+    "slug": "thuc-an-kho-cho-cho-vi-bo",
+    "description": "Thức ăn hạt dinh dưỡng cho chó trưởng thành, vị thịt bò thơm ngon",
+    "brand": "SmartHeart",
+    "categoryIds": [
+      { "$oid": "6963c6d57a038bcd920076a1" },
+      { "$oid": "6963c6d57a038bcd920076a7" }
+    ],
+    "images": [
+      {
+        "url": "https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?w=500",
+        "sortOrder": 0
+      }
+    ],
+    "isActive": true,
+    "createdBy": { "$oid": "69625eccf8f1601bc7f941a4" },
+    "createdAt": { "$date": "2026-01-11T15:56:05.045Z" },
+    "updatedAt": { "$date": "2026-01-11T15:56:05.045Z" },
+    "__v": 0
+  },
+  {
+    "_id": { "$oid": "6963c8157a038bcd920076c9" },
+    "name": "Pate cho chó Pedigree Adult",
+    "slug": "pate-cho-cho-pedigree-adult",
+    "description": "Thức ăn ướt dạng pate cho chó, vị gà và rau củ, giàu vitamin",
+    "brand": "Pedigree",
+    "categoryIds": [
+      { "$oid": "6963c6d57a038bcd920076a1" },
+      { "$oid": "6963c6d57a038bcd920076a8" }
+    ],
+    "images": [
+      {
+        "url": "https://images.unsplash.com/photo-1587300003388-59208cc962cb?w=500",
+        "sortOrder": 0
+      }
+    ],
+    "isActive": true,
+    "createdBy": { "$oid": "69625eccf8f1601bc7f941a4" },
+    "createdAt": { "$date": "2026-01-11T15:56:05.045Z" },
+    "updatedAt": { "$date": "2026-01-11T15:56:05.045Z" },
+    "__v": 0
+  },
+  {
+    "_id": { "$oid": "6963c8157a038bcd920076ca" },
+    "name": "Dầu tắm cho chó Bio-Groom",
+    "slug": "dau-tam-cho-cho-bio-groom",
+    "description": "Sữa tắm chuyên dụng cho chó, làm sạch lông, khử mùi hôi, dưỡng da",
+    "brand": "Bio-Groom",
+    "categoryIds": [{ "$oid": "6963c6d57a038bcd920076a4" }],
+    "images": [
+      {
+        "url": "https://images.unsplash.com/photo-1570662863534-8837d61a6a6f?w=500",
+        "sortOrder": 0
+      }
+    ],
+    "isActive": true,
+    "createdBy": { "$oid": "69625eccf8f1601bc7f941a4" },
+    "createdAt": { "$date": "2026-01-11T15:56:05.045Z" },
+    "updatedAt": { "$date": "2026-01-11T15:56:05.045Z" },
+    "__v": 0
+  }
+]
