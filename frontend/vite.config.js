@@ -33,6 +33,11 @@ export default defineConfig({
         target: 'http://localhost:5002',
         changeOrigin: true
       },
+      // Review routes → product-service (port 5002)
+      '/api/reviews': {
+        target: 'http://localhost:5002',
+        changeOrigin: true
+      },
       // Other routes → backend (port 5000)
       '/api': {
         target: 'http://localhost:5000',

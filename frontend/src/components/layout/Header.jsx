@@ -32,9 +32,9 @@ export default function Header() {
     const token = localStorage.getItem(STORAGE_KEYS.TOKEN);
     if (token) {
       try {
-        const API_URL =
-          import.meta.env.VITE_API_URL || "http://localhost:5000/api";
-        await fetch(`${API_URL}/auth/logout`, {
+        // Use relative path to let Vite proxy handle the routing
+        // This avoids hardcoding ports and ensures correct routing to auth-service
+        await fetch(`/api/auth/logout`, {
           method: "POST",
           headers: { Authorization: `Bearer ${token}` },
         });

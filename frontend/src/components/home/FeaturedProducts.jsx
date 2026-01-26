@@ -203,7 +203,7 @@ export default function FeaturedProducts() {
               
               return (
                 <div
-                  key={product._id || product.id}
+                  key={product._id || product.id || index}
                   className="group bg-white rounded-2xl shadow-md overflow-hidden hover:shadow-2xl hover:-translate-y-2 transition-all duration-300"
                   style={{ animationDelay: `${index * 100}ms` }}
                 >

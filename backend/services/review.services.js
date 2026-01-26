@@ -148,12 +148,26 @@ exports.getAllReviews = async (filters = {}, userRole = 'guest') => {
                 query.productId = target_id;
             } else {
                 // It's likely a slug, find the product first
-                const product = await Product.findOne({ slug: target_id });
-                if (product) {
-                    query.productId = product._id;
-                } else {
-                    // Product not found, return empty results
-                    return {
+                try {
+                    const product = await Product.findOne({ slug: target_id });
+                    if (product) {
+                        query.productId = product._id;
+                    } else {
+                        // Product not found, return empty results
+                        return {
+                            reviews: [],
+                            pagination: {
+                                current_page: parseInt(page),
+                                total_pages: 0,
+                                total_items: 0,
+                                items_per_page: parseInt(limit)
+                            }
+                        };
+                    }
+                } catch (err) {
+                     console.error("Error finding product by slug in review service:", err);
+                     // Return empty if error occurs during product lookup
+                     return {
                         reviews: [],
                         pagination: {
                             current_page: parseInt(page),
