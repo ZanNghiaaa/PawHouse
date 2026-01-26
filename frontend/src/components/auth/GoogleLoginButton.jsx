@@ -62,26 +62,13 @@ export default function GoogleLoginButton({ mode = 'login', onSuccess, onError, 
       })
       const userInfo = await userInfoRes.json()
 
-      const endpoint = modeRef.current === 'register' ? '/auth/google/register' : '/auth/google/login'
-      
-      const res = await fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:5000/api'}${endpoint}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ 
-          accessToken: tokenResponse.access_token,
-          userInfo 
-        })
-      })
-
-      const data = await res.json()
-
-      if (!res.ok) {
-        throw new Error(data.error || 'Thao tác thất bại')
-      }
+      const data = modeRef.current === 'register' 
+        ? await authApi.googleRegister({ accessToken: tokenResponse.access_token, userInfo })
+        : await authApi.googleLogin({ accessToken: tokenResponse.access_token, userInfo })
 
       onSuccess?.(data)
     } catch (err) {
-      onError?.(err.message)
+      onError?.(err.message || 'Thao tác thất bại')
     } finally {
       setIsLoading(false)
     }
