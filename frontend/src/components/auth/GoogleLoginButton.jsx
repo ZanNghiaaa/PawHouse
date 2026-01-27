@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { authApi } from '../../services/api'
 
 const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID
 
@@ -18,14 +19,9 @@ const Spinner = () => (
   </svg>
 )
 
-export default function GoogleLoginButton({ mode = 'login', onSuccess, onError, disabled }) {
+export default function GoogleLoginButton({ onSuccess, onError, disabled }) {
   const [isLoading, setIsLoading] = useState(false)
   const tokenClientRef = useRef(null)
-  const modeRef = useRef(mode)
-
-  useEffect(() => {
-    modeRef.current = mode
-  }, [mode])
 
   useEffect(() => {
     if (!GOOGLE_CLIENT_ID) {
@@ -62,9 +58,11 @@ export default function GoogleLoginButton({ mode = 'login', onSuccess, onError, 
       })
       const userInfo = await userInfoRes.json()
 
-      const data = modeRef.current === 'register' 
-        ? await authApi.googleRegister({ accessToken: tokenResponse.access_token, userInfo })
-        : await authApi.googleLogin({ accessToken: tokenResponse.access_token, userInfo })
+      // Use unified googleAuth endpoint (auto-register if needed)
+      const data = await authApi.googleAuth({ 
+        accessToken: tokenResponse.access_token, 
+        userInfo 
+      })
 
       onSuccess?.(data)
     } catch (err) {
@@ -83,9 +81,6 @@ export default function GoogleLoginButton({ mode = 'login', onSuccess, onError, 
     return null
   }
 
-  const isRegister = mode === 'register'
-  const buttonText = isRegister ? 'Đăng ký bằng Google' : 'Đăng nhập bằng Google'
-
   return (
     <button
       type="button"
@@ -101,7 +96,7 @@ export default function GoogleLoginButton({ mode = 'login', onSuccess, onError, 
       ) : (
         <>
           <GoogleIcon />
-          <span>{buttonText}</span>
+          <span>Tiếp tục với Google</span>
         </>
       )}
     </button>

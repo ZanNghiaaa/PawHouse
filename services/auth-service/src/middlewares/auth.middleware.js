@@ -1,6 +1,6 @@
 const jwt = require('jsonwebtoken');
 const config = require('../config');
-const { User } = require('../models');
+const { User, Session } = require('../models');
 
 async function authenticate(req, res, next) {
   try {
@@ -26,7 +26,22 @@ async function authenticate(req, res, next) {
       return res.status(401).json({ error: 'Phiên đăng nhập đã hết hạn' });
     }
 
+    // Kiểm tra session có active không (optional - có thể bật/tắt)
+    const session = await Session.findOne({ 
+      token, 
+      isActive: true,
+      expiresAt: { $gt: new Date() }
+    });
+    
+    if (session) {
+      // Update lastActivityAt để track user activity
+      session.lastActivityAt = new Date();
+      await session.save();
+    }
+    // Nếu không tìm thấy session nhưng token vẫn valid, vẫn cho phép (backward compatible)
+
     req.user = user;
+    req.token = token;
     next();
   } catch (err) {
     next(err);
