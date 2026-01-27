@@ -41,11 +41,14 @@ async function start() {
   GET  /api/auth/me
   PUT  /api/auth/profile
   POST /api/auth/logout
+  GET  /api/auth/sessions
+  DELETE /api/auth/sessions/:sessionId
   POST /api/auth/forgot-password
   POST /api/auth/verify-reset-otp
   POST /api/auth/reset-password
-  POST /api/auth/google/register
-  POST /api/auth/google/login
+  POST /api/auth/google/auth          ⭐ NEW
+  POST /api/auth/google/register      (Legacy)
+  POST /api/auth/google/login         (Legacy)
 ========================================
       `);
     });
@@ -56,3 +59,4 @@ async function start() {
 }
 
 start();
+// Auto restart

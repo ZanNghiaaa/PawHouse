@@ -23,11 +23,6 @@ export default defineConfig({
         target: 'http://localhost:5001',
         changeOrigin: true
       },
-      // Cart routes → cart-service (port 5003)
-      '/api/cart': {
-        target: 'http://localhost:5003',
-        changeOrigin: true
-      },
       // Product routes → product-service (port 5002)
       '/api/products': {
         target: 'http://localhost:5002',
@@ -41,6 +36,16 @@ export default defineConfig({
       // Review routes → product-service (port 5002)
       '/api/reviews': {
         target: 'http://localhost:5002',
+        changeOrigin: true
+      },
+      // Post routes → post-service (port 5003)
+      '/api/posts': {
+        target: 'http://localhost:5003',
+        changeOrigin: true
+      },
+      // Tag routes → post-service (port 5003)
+      '/api/tags': {
+        target: 'http://localhost:5003',
         changeOrigin: true
       },
       // Other routes → backend (port 5000)

@@ -1,3 +1,4 @@
+
 const API_BASE = "/api";
 
 async function request(endpoint, options = {}) {
@@ -61,11 +62,15 @@ export const authApi = {
   me: () => api.get("/auth/me"),
   updateProfile: (data) => api.put("/auth/profile", data),
   logout: () => api.post("/auth/logout"),
+  logoutAll: () => api.post("/auth/logout", { logoutAllDevices: true }),
+  getActiveSessions: () => api.get("/auth/sessions"),
+  revokeSession: (sessionId) => api.delete(`/auth/sessions/${sessionId}`),
   forgotPassword: (data) => api.post("/auth/forgot-password", data),
   verifyResetOtp: (data) => api.post("/auth/verify-reset-otp", data),
   resetPassword: (data) => api.post("/auth/reset-password", data),
-  googleRegister: (data) => api.post("/auth/google/register", data),
-  googleLogin: (data) => api.post("/auth/google/login", data),
+  googleAuth: (data) => api.post("/auth/google/auth", data),           // NEW - Recommended
+  googleRegister: (data) => api.post("/auth/google/register", data),  // Legacy
+  googleLogin: (data) => api.post("/auth/google/login", data),        // Legacy
 };
 
 export const productApi = {
@@ -95,6 +100,7 @@ export const postApi = {
   update: (id, data) => api.put(`/posts/${id}`, data),
   delete: (id) => api.delete(`/posts/${id}`),
   toggleStatus: (id) => api.put(`/posts/${id}/toggle-status`, {}),
+
   // User's own posts
   getMyPosts: (params) => api.get("/posts/my-posts", { params }),
   updateMyPost: (id, data) => api.put(`/posts/my-posts/${id}`, data),
@@ -102,12 +108,11 @@ export const postApi = {
 };
 
 export const cartApi = {
-  addToCart: (data) => api.post("/cart", data),
+  addToCart: (data) => api.post("/cart/add", data),
   getCart: () => api.get("/cart"),
-  getCartDetails: () => api.get("/cart/details"),
   updateQuantity: (itemId, quantity) => api.put(`/cart/${itemId}`, { quantity }),
-  removeItem: (variation_id) => api.delete("/cart/item/" + variation_id),
-  clearCart: () => api.delete("/cart"),
+  removeItem: (variation_id) => api.delete("/cart", { body: JSON.stringify({ variation_id }) }),
+  clearCart: () => api.delete("/cart/clear"),
 };
 
 export const wishlistApi = {

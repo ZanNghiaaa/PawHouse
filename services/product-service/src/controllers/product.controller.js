@@ -71,7 +71,6 @@ const productController = {
         return res.status(404).json({ error: "Không tìm thấy sản phẩm" });
       }
 
-      // TODO: Add variations later
       res.json({ product });
     } catch (error) {
       console.error("Error getting product:", error);
@@ -94,7 +93,6 @@ const productController = {
         return res.status(404).json({ error: "Sản phẩm không khả dụng" });
       }
 
-      // TODO: Add variations later
       res.json({ product });
     } catch (error) {
       console.error("Error getting product by slug:", error);

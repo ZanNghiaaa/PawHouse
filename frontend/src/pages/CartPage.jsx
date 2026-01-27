@@ -9,7 +9,6 @@ import { STORAGE_KEYS } from "../utils/constants";
 
 export default function CartPage() {
   const navigate = useNavigate();
-  const [cart, setCart] = useState(null);
   const [cartItems, setCartItems] = useState([]);
   const [selectedItems, setSelectedItems] = useState([]);
   const [loading, setLoading] = useState(true);

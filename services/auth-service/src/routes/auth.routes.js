@@ -16,12 +16,17 @@ router.post('/verify-reset-otp', authController.verifyResetOtp);
 router.post('/reset-password', authController.resetPassword);
 
 // Google OAuth
-router.post('/google/register', authController.googleRegister);
-router.post('/google/login', authController.googleLogin);
+router.post('/google/auth', authController.googleAuth);           // NEW - Recommended
+router.post('/google/register', authController.googleRegister);   // Legacy
+router.post('/google/login', authController.googleLogin);         // Legacy
 
 // Protected routes
 router.get('/me', authenticate, authController.getMe);
 router.put('/profile', authenticate, authController.updateProfile);
 router.post('/logout', authenticate, authController.logout);
+
+// Session management
+router.get('/sessions', authenticate, authController.getActiveSessions);
+router.delete('/sessions/:sessionId', authenticate, authController.revokeSession);
 
 module.exports = router;

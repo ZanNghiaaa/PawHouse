@@ -116,6 +116,7 @@ const productController = {
   async getById(req, res) {
     try {
       const ProductVariation = require("../models/ProductVariation");
+
       const product = await Product.findById(req.params.id)
         .populate("categoryIds", "name slug")
         .populate("createdBy", "firstName lastName email");
