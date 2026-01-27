@@ -959,14 +959,20 @@ export default function AuthPage() {
                   </div>
 
                   <GoogleLoginButton
-                    mode={isRegister ? 'register' : 'login'}
                     disabled={submitting}
                     onSuccess={(data) => {
-                      localStorage.setItem('pawhouse_token', data.token)
-                      localStorage.setItem('pawhouse_user', JSON.stringify(data.user))
-                      showToast(isRegister ? 'Đăng ký Google thành công!' : 'Đăng nhập Google thành công!', 'success')
+                      const { token, user, isNewUser } = data
+                      localStorage.setItem('pawhouse_token', token)
+                      localStorage.setItem('pawhouse_user', JSON.stringify(user))
+                      
+                      // Show appropriate message based on isNewUser flag
+                      const message = isNewUser 
+                        ? '🎉 Tài khoản của bạn đã được tạo thành công! Chào mừng bạn đến với PawHouse!'
+                        : '👋 Đăng nhập thành công! Chào mừng bạn trở lại!'
+                      
+                      showToast(message, 'success')
                       setTimeout(() => {
-                        if (data.user.isAdmin) {
+                        if (user.isAdmin) {
                           navigate('/quan-tri')
                         } else {
                           navigate('/')

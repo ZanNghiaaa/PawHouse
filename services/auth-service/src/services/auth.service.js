@@ -1,11 +1,39 @@
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const config = require('../config');
-const { User, EmailVerificationOtp, PasswordResetOtp } = require('../models');
+const { User, EmailVerificationOtp, PasswordResetOtp, Session } = require('../models');
 const { sendOtpEmail } = require('./email.service');
 
 function generateOtp() {
   return String(Math.floor(100000 + Math.random() * 900000));
+}
+
+// Helper để extract device info từ user-agent và IP
+function extractDeviceInfo(userAgent, ip) {
+  const ua = userAgent || '';
+  let device = 'Unknown';
+  let browser = 'Unknown';
+  let os = 'Unknown';
+
+  // Detect OS
+  if (/Windows/i.test(ua)) os = 'Windows';
+  else if (/Mac OS X/i.test(ua)) os = 'MacOS';
+  else if (/Linux/i.test(ua)) os = 'Linux';
+  else if (/Android/i.test(ua)) os = 'Android';
+  else if (/iOS|iPhone|iPad/i.test(ua)) os = 'iOS';
+
+  // Detect Browser
+  if (/Edg/i.test(ua)) browser = 'Edge';
+  else if (/Chrome/i.test(ua)) browser = 'Chrome';
+  else if (/Safari/i.test(ua)) browser = 'Safari';
+  else if (/Firefox/i.test(ua)) browser = 'Firefox';
+
+  // Detect Device
+  if (/Mobile|Android|iPhone/i.test(ua)) device = 'Mobile';
+  else if (/Tablet|iPad/i.test(ua)) device = 'Tablet';
+  else device = 'Desktop';
+
+  return { userAgent: ua, ip: ip || 'Unknown', device, browser, os };
 }
 
 // ==================== REGISTER ====================
@@ -128,7 +156,7 @@ async function resendOtp({ email }) {
 }
 
 // ==================== LOGIN ====================
-async function login({ email, password }) {
+async function login({ email, password }, deviceInfo = {}) {
   if (!email || !password) {
     throw { status: 400, message: 'Email và mật khẩu là bắt buộc' };
   }
@@ -161,6 +189,17 @@ async function login({ email, password }) {
     config.jwt.secret,
     { expiresIn: config.jwt.expiresIn }
   );
+
+  // Tạo session mới và lưu thông tin device
+  const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000); // 7 ngày
+  await Session.create({
+    userId: user._id,
+    token,
+    tokenVersion: user.tokenVersion,
+    deviceInfo: extractDeviceInfo(deviceInfo.userAgent, deviceInfo.ip),
+    expiresAt,
+    isActive: true
+  });
 
   return {
     message: 'Đăng nhập thành công',
@@ -230,10 +269,71 @@ async function updateProfile(user, updateData) {
 }
 
 // ==================== LOGOUT ====================
-async function logout(user) {
-  user.tokenVersion += 1;
-  await user.save();
-  return { message: 'Đăng xuất thành công' };
+async function logout(user, token, logoutAllDevices = false) {
+  try {
+    if (logoutAllDevices) {
+      // Logout khỏi tất cả các thiết bị
+      await Session.invalidateAllUserSessions(user._id);
+      
+      // Tăng tokenVersion để invalidate tất cả tokens hiện tại
+      user.tokenVersion += 1;
+      await user.save();
+      
+      return { 
+        message: 'Đã đăng xuất khỏi tất cả thiết bị',
+        loggedOutDevices: 'all'
+      };
+    } else {
+      // Logout chỉ thiết bị hiện tại
+      const session = await Session.findOne({ token, isActive: true });
+      if (session) {
+        await session.invalidate();
+      }
+      
+      return { 
+        message: 'Đăng xuất thành công',
+        loggedOutDevices: 'current'
+      };
+    }
+  } catch (error) {
+    console.error('[Logout Error]', error);
+    // Vẫn trả về success để đảm bảo user được logout
+    return { message: 'Đăng xuất thành công' };
+  }
+}
+
+// ==================== GET ACTIVE SESSIONS ====================
+async function getActiveSessions(userId) {
+  const sessions = await Session.find({ 
+    userId, 
+    isActive: true,
+    expiresAt: { $gt: new Date() }
+  })
+  .sort({ lastActivityAt: -1 })
+  .select('deviceInfo createdAt lastActivityAt');
+
+  return {
+    sessions: sessions.map(s => ({
+      id: s._id,
+      device: s.deviceInfo?.device || 'Unknown',
+      browser: s.deviceInfo?.browser || 'Unknown',
+      os: s.deviceInfo?.os || 'Unknown',
+      ip: s.deviceInfo?.ip || 'Unknown',
+      createdAt: s.createdAt,
+      lastActivityAt: s.lastActivityAt
+    }))
+  };
+}
+
+// ==================== REVOKE SESSION ====================
+async function revokeSession(userId, sessionId) {
+  const session = await Session.findOne({ _id: sessionId, userId, isActive: true });
+  if (!session) {
+    throw { status: 404, message: 'Session không tồn tại' };
+  }
+  
+  await session.invalidate();
+  return { message: 'Đã thu hồi session thành công' };
 }
 
 // ==================== FORGOT PASSWORD ====================
@@ -338,7 +438,78 @@ async function resetPassword({ resetToken, newPassword }) {
 }
 
 // ==================== GOOGLE AUTH ====================
-async function googleRegister({ userInfo }) {
+// Unified Google Auth - Auto-register nếu chưa có tài khoản
+async function googleAuth({ userInfo }, deviceInfo = {}) {
+  if (!userInfo?.email) {
+    throw { status: 400, message: 'Không thể lấy email từ Google' };
+  }
+
+  // Check if user exists
+  let user = await User.findOne({ email: userInfo.email.toLowerCase() });
+  let isNewUser = false;
+
+  if (!user) {
+    // Auto-create new user
+    user = await User.create({
+      email: userInfo.email.toLowerCase(),
+      isVerified: true,
+      authProvider: 'google',
+      status: 'active',
+      tokenVersion: 0,
+      roles: ['customer'],
+      profile: {
+        fullName: userInfo.name || '',
+        avatarUrl: userInfo.picture || ''
+      }
+    });
+    isNewUser = true;
+  } else {
+    // User exists - check status
+    if (user.status !== 'active') {
+      throw { status: 403, message: 'Tài khoản đã bị khóa hoặc xóa' };
+    }
+
+    // Update avatar from Google if user doesn't have one
+    if (userInfo.picture && !user.profile.avatarUrl) {
+      user.profile.avatarUrl = userInfo.picture;
+      await user.save();
+    }
+  }
+
+  // Generate token
+  const token = jwt.sign(
+    { userId: user._id, tokenVersion: user.tokenVersion },
+    config.jwt.secret,
+    { expiresIn: config.jwt.expiresIn }
+  );
+
+  // Create session
+  const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000); // 7 days
+  await Session.create({
+    userId: user._id,
+    token,
+    tokenVersion: user.tokenVersion,
+    deviceInfo: extractDeviceInfo(deviceInfo.userAgent, deviceInfo.ip),
+    expiresAt,
+    isActive: true
+  });
+
+  return {
+    message: isNewUser ? 'Đăng ký thành công' : 'Đăng nhập thành công',
+    token,
+    user: {
+      id: user._id,
+      email: user.email,
+      fullName: user.profile?.fullName || '',
+      roles: user.roles,
+      isAdmin: user.roles.includes('admin')
+    },
+    isNewUser
+  };
+}
+
+// @deprecated Use googleAuth() instead for better UX
+async function googleRegister({ userInfo }, deviceInfo = {}) {
   if (!userInfo?.email) {
     throw { status: 400, message: 'Không thể lấy email từ Google' };
   }
@@ -367,6 +538,17 @@ async function googleRegister({ userInfo }) {
     { expiresIn: config.jwt.expiresIn }
   );
 
+  // Tạo session
+  const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000); // 7 ngày
+  await Session.create({
+    userId: user._id,
+    token,
+    tokenVersion: user.tokenVersion,
+    deviceInfo: extractDeviceInfo(deviceInfo.userAgent, deviceInfo.ip),
+    expiresAt,
+    isActive: true
+  });
+
   return {
     message: 'Đăng ký Google thành công',
     token,
@@ -380,7 +562,8 @@ async function googleRegister({ userInfo }) {
   };
 }
 
-async function googleLogin({ userInfo }) {
+// @deprecated Use googleAuth() instead for better UX
+async function googleLogin({ userInfo }, deviceInfo = {}) {
   if (!userInfo?.email) {
     throw { status: 400, message: 'Không thể lấy email từ Google' };
   }
@@ -398,6 +581,17 @@ async function googleLogin({ userInfo }) {
     config.jwt.secret,
     { expiresIn: config.jwt.expiresIn }
   );
+
+  // Tạo session
+  const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000); // 7 ngày
+  await Session.create({
+    userId: user._id,
+    token,
+    tokenVersion: user.tokenVersion,
+    deviceInfo: extractDeviceInfo(deviceInfo.userAgent, deviceInfo.ip),
+    expiresAt,
+    isActive: true
+  });
 
   return {
     message: 'Đăng nhập Google thành công',
@@ -420,9 +614,12 @@ module.exports = {
   getMe,
   updateProfile,
   logout,
+  getActiveSessions,
+  revokeSession,
   forgotPassword,
   verifyResetOtp,
   resetPassword,
-  googleRegister,
-  googleLogin
+  googleAuth,        // NEW - Recommended
+  googleRegister,    // Legacy - deprecated
+  googleLogin        // Legacy - deprecated
 };

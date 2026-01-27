@@ -62,11 +62,15 @@ export const authApi = {
   me: () => api.get("/auth/me"),
   updateProfile: (data) => api.put("/auth/profile", data),
   logout: () => api.post("/auth/logout"),
+  logoutAll: () => api.post("/auth/logout", { logoutAllDevices: true }),
+  getActiveSessions: () => api.get("/auth/sessions"),
+  revokeSession: (sessionId) => api.delete(`/auth/sessions/${sessionId}`),
   forgotPassword: (data) => api.post("/auth/forgot-password", data),
   verifyResetOtp: (data) => api.post("/auth/verify-reset-otp", data),
   resetPassword: (data) => api.post("/auth/reset-password", data),
-  googleRegister: (data) => api.post("/auth/google/register", data),
-  googleLogin: (data) => api.post("/auth/google/login", data),
+  googleAuth: (data) => api.post("/auth/google/auth", data),           // NEW - Recommended
+  googleRegister: (data) => api.post("/auth/google/register", data),  // Legacy
+  googleLogin: (data) => api.post("/auth/google/login", data),        // Legacy
 };
 
 export const productApi = {
