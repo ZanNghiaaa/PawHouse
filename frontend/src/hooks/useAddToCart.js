@@ -8,7 +8,7 @@ export function useAddToCart() {
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
-  const addToCart = async (variation_id, quantity = 1) => {
+  const addToCart = async (product_id, quantity = 1) => {
     // Check if user is logged in
     const token = localStorage.getItem(STORAGE_KEYS.TOKEN);
     if (!token) {
@@ -21,7 +21,7 @@ export function useAddToCart() {
 
     try {
       setLoading(true);
-      const response = await cartApi.addToCart({ variation_id, quantity });
+      const response = await cartApi.addToCart({ product_id, quantity });
       
       if (response.status === "success") {
         return { 

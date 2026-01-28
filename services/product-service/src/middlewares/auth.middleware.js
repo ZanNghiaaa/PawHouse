@@ -23,6 +23,7 @@ async function authenticate(req, res, next) {
 
     // Gán user info từ token vào request
     req.user = {
+      _id: payload.userId,
       userId: payload.userId,
       email: payload.email,
       roles: payload.roles || ['customer'],

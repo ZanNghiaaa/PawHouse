@@ -38,6 +38,11 @@ export default defineConfig({
         target: 'http://localhost:5002',
         changeOrigin: true
       },
+      // Cart routes → product-service (port 5002)
+      '/api/cart': {
+        target: 'http://localhost:5002',
+        changeOrigin: true
+      },
       // Post routes → post-service (port 5003)
       '/api/posts': {
         target: 'http://localhost:5003',

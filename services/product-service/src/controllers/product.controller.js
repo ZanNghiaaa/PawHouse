@@ -103,11 +103,31 @@ const productController = {
   // Create new product
   async create(req, res) {
     try {
-      const { name, slug, description, brand, categoryIds, images, isActive } = req.body;
+      const { name, slug, description, brand, categoryIds, images, isActive, price, stock, sku, compareAtPrice } = req.body;
 
       // Check if user is admin
       if (!req.user.roles?.includes("admin")) {
         return res.status(403).json({ error: "Không có quyền thực hiện" });
+      }
+
+      // Validation
+      if (!price || price <= 0) {
+        return res.status(400).json({ error: 'Giá sản phẩm phải lớn hơn 0' });
+      }
+      if (stock === undefined || stock < 0) {
+        return res.status(400).json({ error: 'Số lượng tồn kho không được âm' });
+      }
+      if (!sku || !sku.trim()) {
+        return res.status(400).json({ error: 'Mã SKU không được để trống' });
+      }
+      if (compareAtPrice && compareAtPrice <= price) {
+        return res.status(400).json({ error: 'Giá so sánh phải lớn hơn giá bán' });
+      }
+
+      // Check if SKU already exists
+      const existingSKU = await Product.findOne({ sku: sku.toUpperCase() });
+      if (existingSKU) {
+        return res.status(400).json({ error: 'Mã SKU đã tồn tại' });
       }
 
       // Check if slug already exists and auto-generate unique slug
@@ -129,6 +149,10 @@ const productController = {
         categoryIds,
         images,
         isActive,
+        price,
+        stock,
+        sku: sku.toUpperCase(),
+        compareAtPrice,
         createdBy: req.user.userId,
       });
 
@@ -138,14 +162,18 @@ const productController = {
       res.status(201).json({ product });
     } catch (error) {
       console.error("Error creating product:", error);
-      res.status(500).json({ error: "Lỗi khi tạo sản phẩm" });
+      if (error.name === 'ValidationError') {
+        const messages = Object.values(error.errors).map(e => e.message);
+        return res.status(400).json({ error: messages.join('. ') });
+      }
+      res.status(500).json({ error: error.message || "Lỗi khi tạo sản phẩm" });
     }
   },
 
   // Update product
   async update(req, res) {
     try {
-      const { name, slug, description, brand, categoryIds, images, isActive } = req.body;
+      const { name, slug, description, brand, categoryIds, images, isActive, price, stock, sku, compareAtPrice } = req.body;
 
       // Check if user is admin
       if (!req.user.roles?.includes("admin")) {
@@ -155,6 +183,33 @@ const productController = {
       const product = await Product.findById(req.params.id);
       if (!product) {
         return res.status(404).json({ error: "Không tìm thấy sản phẩm" });
+      }
+
+      // Validation for price, stock, sku, compareAtPrice if provided
+      if (price !== undefined && price <= 0) {
+        return res.status(400).json({ error: 'Giá sản phẩm phải lớn hơn 0' });
+      }
+      if (stock !== undefined && stock < 0) {
+        return res.status(400).json({ error: 'Số lượng tồn kho không được âm' });
+      }
+      if (sku !== undefined) {
+        if (!sku.trim()) {
+          return res.status(400).json({ error: 'Mã SKU không được để trống' });
+        }
+        // Check if SKU already exists for another product
+        const existingSKU = await Product.findOne({ 
+          sku: sku.toUpperCase(),
+          _id: { $ne: req.params.id }
+        });
+        if (existingSKU) {
+          return res.status(400).json({ error: 'Mã SKU đã tồn tại' });
+        }
+      }
+      if (compareAtPrice !== undefined) {
+        const finalPrice = price !== undefined ? price : product.price;
+        if (compareAtPrice > 0 && compareAtPrice <= finalPrice) {
+          return res.status(400).json({ error: 'Giá so sánh phải lớn hơn giá bán' });
+        }
       }
 
       // Check if slug is being changed and if it already exists
@@ -176,6 +231,10 @@ const productController = {
       if (categoryIds !== undefined) product.categoryIds = categoryIds;
       if (images !== undefined) product.images = images;
       if (isActive !== undefined) product.isActive = isActive;
+      if (price !== undefined) product.price = price;
+      if (stock !== undefined) product.stock = stock;
+      if (sku !== undefined) product.sku = sku.toUpperCase();
+      if (compareAtPrice !== undefined) product.compareAtPrice = compareAtPrice;
 
       await product.save();
       await product.populate("categoryIds", "name slug");
@@ -183,6 +242,10 @@ const productController = {
       res.json({ product });
     } catch (error) {
       console.error("Error updating product:", error);
+      if (error.name === 'ValidationError') {
+        const messages = Object.values(error.errors).map(e => e.message);
+        return res.status(400).json({ error: messages.join('. ') });
+      }
       res.status(500).json({ error: "Lỗi khi cập nhật sản phẩm" });
     }
   },

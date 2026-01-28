@@ -22,7 +22,6 @@ export default function ProductDetailPage() {
   const [showReviewForm, setShowReviewForm] = useState(false);
   const [editingReview, setEditingReview] = useState(null);
   const [currentUser, setCurrentUser] = useState(null);
-  const [selectedVariation, setSelectedVariation] = useState(null);
 
   useEffect(() => {
     const token = localStorage.getItem(STORAGE_KEYS.TOKEN);
@@ -58,11 +57,6 @@ export default function ProductDetailPage() {
       
       if (response.product) {
         setProduct(response.product);
-        // Select first active variation
-        const activeVariation = response.product.variations?.find(
-          (v) => v.status === "active" && !v.isDeleted
-        ) || response.product.variations?.[0];
-        setSelectedVariation(activeVariation);
       } else {
         setError("Không tìm thấy sản phẩm");
       }
@@ -89,16 +83,16 @@ export default function ProductDetailPage() {
   };
 
   const handleAddToCart = async () => {
-    if (!selectedVariation) {
+    if (!product) {
       setToast({
         type: "error",
         title: "Lỗi",
-        message: "Vui lòng chọn biến thể sản phẩm",
+        message: "Sản phẩm không tồn tại",
       });
       return;
     }
 
-    const result = await addToCart(selectedVariation._id, 1);
+    const result = await addToCart(product._id, 1);
     if (result.success) {
       setToast({
         type: "success",
@@ -115,11 +109,11 @@ export default function ProductDetailPage() {
   };
 
   const handleAddToWishlist = async () => {
-    if (!selectedVariation) {
+    if (!product) {
       setToast({
         type: "error",
         title: "Lỗi",
-        message: "Vui lòng chọn biến thể sản phẩm",
+        message: "Sản phẩm không tồn tại",
       });
       return;
     }
@@ -136,7 +130,7 @@ export default function ProductDetailPage() {
 
     try {
       await wishlistApi.addToWishlist({
-        product_variation_id: selectedVariation._id,
+        product_id: product._id,
       });
       setToast({
         type: "success",
@@ -254,8 +248,8 @@ export default function ProductDetailPage() {
   }
 
   const productImage = product.images?.[0]?.url || product.image || "/placeholder.png";
-  const price = selectedVariation?.price || product.price || 0;
-  const comparePrice = selectedVariation?.compareAtPrice || product.compareAtPrice;
+  const price = product.price || 0;
+  const comparePrice = product.compareAtPrice;
 
   return (
     <div className="font-['Inter',sans-serif] bg-gray-50 min-h-screen">
@@ -330,35 +324,6 @@ export default function ProductDetailPage() {
               </div>
             </div>
 
-            {/* Variations */}
-            {product.variations && product.variations.length > 1 && (
-              <div className="mb-6">
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Chọn biến thể:
-                </label>
-                <div className="flex flex-wrap gap-2">
-                  {product.variations
-                    .filter((v) => v.status === "active" && !v.isDeleted)
-                    .map((variation, index) => (
-                      <button
-                        key={variation._id || index}
-                        onClick={() => setSelectedVariation(variation)}
-                        className={`px-4 py-2 border rounded-lg transition ${
-                          selectedVariation?._id === variation._id
-                            ? "border-[#846551] bg-[#846551] text-white"
-                            : "border-gray-300 hover:border-[#846551]"
-                        }`}
-                      >
-                        {variation.name || `Biến thể ${variation.sku}`}
-                        <span className="ml-2">
-                          {variation.price.toLocaleString("vi-VN")}₫
-                        </span>
-                      </button>
-                    ))}
-                </div>
-              </div>
-            )}
-
             {/* Description */}
             {product.description && (
               <div className="mb-6">
@@ -367,18 +332,27 @@ export default function ProductDetailPage() {
               </div>
             )}
 
+            {/* Stock */}
+            {product.stock !== undefined && (
+              <div className="mb-6">
+                <p className="text-sm text-gray-600">
+                  Còn lại: <span className="font-semibold">{product.stock}</span> sản phẩm
+                </p>
+              </div>
+            )}
+
             {/* Actions */}
             <div className="flex gap-4">
               <button
                 onClick={handleAddToCart}
-                disabled={!selectedVariation}
+                disabled={!product || product.stock <= 0}
                 className="flex-1 bg-[#846551] text-white px-6 py-3 rounded-lg hover:bg-[#6d5041] transition font-medium disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                Thêm vào giỏ hàng
+                {product?.stock <= 0 ? 'Hết hàng' : 'Thêm vào giỏ hàng'}
               </button>
               <button
                 onClick={handleAddToWishlist}
-                disabled={!selectedVariation}
+                disabled={!product}
                 className="px-6 py-3 border border-[#846551] text-[#846551] rounded-lg hover:bg-[#846551] hover:text-white transition disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 ❤️

@@ -19,7 +19,7 @@ export default function CartSummary({ total, count, cart = [], selectedItems = [
         ? cart.filter((item) => selectedItems.includes(item._id))
         : cart;
     return itemsToSum.reduce(
-      (sum, item) => sum + (item.variation_id?.price || 0) * item.quantity,
+      (sum, item) => sum + (item.product_id?.price || 0) * item.quantity,
       0
     );
   }, [cart, selectedItems]);

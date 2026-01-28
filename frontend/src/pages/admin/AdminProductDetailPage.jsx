@@ -193,6 +193,59 @@ export default function AdminProductDetailPage() {
 
           {/* Right Column - Details */}
           <div className="space-y-6">
+            {/* Price & Stock Card */}
+            <div className="bg-white rounded-lg shadow-md p-6">
+              <h2 className="text-xl font-bold text-gray-900 mb-4">
+                Giá & Kho hàng
+              </h2>
+              <div className="space-y-4">
+                <div>
+                  <span className="text-sm text-gray-600">SKU</span>
+                  <p className="mt-1 font-mono text-sm text-gray-900 bg-gray-50 px-3 py-2 rounded border">
+                    {product.sku || '-'}
+                  </p>
+                </div>
+                <div>
+                  <span className="text-sm text-gray-600">Giá bán</span>
+                  <p className="mt-1 text-2xl font-bold text-orange-600">
+                    {new Intl.NumberFormat('vi-VN', {
+                      style: 'currency',
+                      currency: 'VND',
+                    }).format(product.price || 0)}
+                  </p>
+                  {product.compareAtPrice && product.compareAtPrice > product.price && (
+                    <p className="mt-1 text-sm text-gray-500 line-through">
+                      {new Intl.NumberFormat('vi-VN', {
+                        style: 'currency',
+                        currency: 'VND',
+                      }).format(product.compareAtPrice)}
+                    </p>
+                  )}
+                </div>
+                <div>
+                  <span className="text-sm text-gray-600">Tồn kho</span>
+                  <div className="mt-1 flex items-center gap-2">
+                    <span className={`inline-flex items-center px-3 py-1 rounded-full text-lg font-bold ${
+                      product.stock === 0
+                        ? 'bg-red-100 text-red-800'
+                        : product.stock < 10
+                        ? 'bg-yellow-100 text-yellow-800'
+                        : 'bg-green-100 text-green-800'
+                    }`}>
+                      {product.stock || 0}
+                    </span>
+                    <span className="text-sm text-gray-500">
+                      {product.stock === 0
+                        ? 'Hết hàng'
+                        : product.stock < 10
+                        ? 'Sắp hết'
+                        : 'Còn hàng'}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
             {/* Status Card */}
             <div className="bg-white rounded-lg shadow-md p-6">
               <h2 className="text-xl font-bold text-gray-900 mb-4">

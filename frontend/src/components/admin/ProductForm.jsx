@@ -14,6 +14,10 @@ export default function ProductForm({
     categoryIds: [],
     images: [],
     isActive: true,
+    price: 0,
+    compareAtPrice: 0,
+    stock: 0,
+    sku: "",
   });
   const [imageUrl, setImageUrl] = useState("");
   const [errors, setErrors] = useState({});
@@ -32,15 +36,26 @@ export default function ProductForm({
           ) || [],
         images: product.images || [],
         isActive: product.isActive !== false,
+        price: product.price || 0,
+        compareAtPrice: product.compareAtPrice || 0,
+        stock: product.stock || 0,
+        sku: product.sku || "",
       });
     }
   }, [product]);
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
+    let processedValue = type === "checkbox" ? checked : value;
+    
+    // Tự động chuyển SKU thành uppercase
+    if (name === "sku") {
+      processedValue = value.toUpperCase();
+    }
+    
     setFormData((prev) => ({
       ...prev,
-      [name]: type === "checkbox" ? checked : value,
+      [name]: processedValue,
     }));
 
     if (name === "name" && !product) {
@@ -115,6 +130,23 @@ export default function ProductForm({
       newErrors.categoryIds = "Vui lòng chọn ít nhất một danh mục";
     }
 
+    // Validation for price, stock, sku
+    if (!formData.sku.trim()) {
+      newErrors.sku = "Vui lòng nhập mã SKU";
+    }
+
+    if (!formData.price || formData.price <= 0) {
+      newErrors.price = "Giá sản phẩm phải lớn hơn 0";
+    }
+
+    if (formData.stock === "" || formData.stock < 0) {
+      newErrors.stock = "Số lượng tồn kho không được âm";
+    }
+
+    if (formData.compareAtPrice > 0 && formData.compareAtPrice <= formData.price) {
+      newErrors.compareAtPrice = "Giá so sánh phải lớn hơn giá bán";
+    }
+
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -122,12 +154,27 @@ export default function ProductForm({
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (!validate()) return;
+    if (!validate()) {
+      console.log('Validation failed:', errors);
+      return;
+    }
 
     setLoading(true);
     try {
-      await onSubmit(formData);
+      // Đảm bảo SKU viết hoa trước khi submit
+      const submitData = {
+        ...formData,
+        sku: formData.sku.toUpperCase(),
+      };
+      
+      console.log('Submitting product data:', submitData);
+      console.log('Is editing?', !!product);
+      
+      await onSubmit(submitData);
+      
+      console.log('Product submitted successfully');
     } catch (err) {
+      console.error('Submit error:', err);
       alert("Lỗi: " + err.message);
     } finally {
       setLoading(false);
@@ -254,6 +301,101 @@ export default function ProductForm({
                       🏢
                     </span>
                   </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Giá & Kho hàng */}
+            <div className="bg-gray-50 rounded-xl p-5 border border-gray-200">
+              <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
+                <span className="text-orange-500">💰</span>
+                Giá & Kho hàng
+              </h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {/* SKU */}
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Mã SKU <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    name="sku"
+                    value={formData.sku}
+                    onChange={handleChange}
+                    className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent transition-all ${
+                      errors.sku ? "border-red-500" : "border-gray-300"
+                    }`}
+                    placeholder="Ví dụ: RPET001"
+                  />
+                  {errors.sku && (
+                    <p className="mt-1 text-sm text-red-500">{errors.sku}</p>
+                  )}
+                </div>
+
+                {/* Stock */}
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Số lượng tồn kho <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="number"
+                    name="stock"
+                    value={formData.stock}
+                    onChange={handleChange}
+                    min="0"
+                    className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent transition-all ${
+                      errors.stock ? "border-red-500" : "border-gray-300"
+                    }`}
+                    placeholder="0"
+                  />
+                  {errors.stock && (
+                    <p className="mt-1 text-sm text-red-500">{errors.stock}</p>
+                  )}
+                </div>
+
+                {/* Price */}
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Giá bán (VNĐ) <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="number"
+                    name="price"
+                    value={formData.price}
+                    onChange={handleChange}
+                    min="0"
+                    className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent transition-all ${
+                      errors.price ? "border-red-500" : "border-gray-300"
+                    }`}
+                    placeholder="0"
+                  />
+                  {errors.price && (
+                    <p className="mt-1 text-sm text-red-500">{errors.price}</p>
+                  )}
+                </div>
+
+                {/* Compare At Price */}
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Giá so sánh (VNĐ)
+                  </label>
+                  <input
+                    type="number"
+                    name="compareAtPrice"
+                    value={formData.compareAtPrice}
+                    onChange={handleChange}
+                    min="0"
+                    className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent transition-all ${
+                      errors.compareAtPrice ? "border-red-500" : "border-gray-300"
+                    }`}
+                    placeholder="0"
+                  />
+                  {errors.compareAtPrice && (
+                    <p className="mt-1 text-sm text-red-500">{errors.compareAtPrice}</p>
+                  )}
+                  <p className="mt-1 text-xs text-gray-500">
+                    Giá gốc để hiển thị giảm giá (phải lớn hơn giá bán)
+                  </p>
                 </div>
               </div>
             </div>

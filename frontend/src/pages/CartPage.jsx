@@ -9,6 +9,7 @@ import { STORAGE_KEYS } from "../utils/constants";
 
 export default function CartPage() {
   const navigate = useNavigate();
+  const [cart, setCart] = useState(null);
   const [cartItems, setCartItems] = useState([]);
   const [selectedItems, setSelectedItems] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -98,7 +99,7 @@ export default function CartPage() {
         return;
       }
 
-      await cartApi.removeItem(item.variation_id._id || item.variation_id);
+      await cartApi.removeItem(item.product_id._id || item.product_id);
       await fetchCart(); // Refresh cart
     } catch (err) {
       console.error("Failed to remove item:", err);
@@ -150,7 +151,7 @@ export default function CartPage() {
         : cartItems;
     return itemsToSum.reduce(
       (sum, item) =>
-        sum + (item.variation_id?.price || 0) * item.quantity,
+        sum + (item.product_id?.price || 0) * item.quantity,
       0
     );
   };

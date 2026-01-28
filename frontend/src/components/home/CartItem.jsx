@@ -8,14 +8,14 @@ export default function CartItem({item, onIncrease, onDecrease, onRemove }) {
         <div className="grid grid-cols-5 items-center py-4 border-b">
             <div className="col-span-2 flex items-center gap-4">
                 <img
-                    src={item?.variation_id?.image || item?.variation_id?.images?.[0]?.url || "/placeholder.png"}
-                    alt={item?.variation_id?.name || "Product"}
+                    src={item?.product_id?.images?.[0]?.url || item?.product_id?.image || "/placeholder.png"}
+                    alt={item?.product_id?.name || "Product"}
                     className="w-20 h-20 object-cover rounded-md border"
                 />
                 <div>
-                    <p className="font-medium text-gray-800">{item?.variation_id?.name || "Sản phẩm"}</p>
+                    <p className="font-medium text-gray-800">{item?.product_id?.name || "Sản phẩm"}</p>
                     <p className="text-sm text-gray-500">
-                        {item?.variation_id?.price?.toLocaleString("vi-VN") || 0}₫ / Sản phẩm
+                        {item?.product_id?.price?.toLocaleString("vi-VN") || 0}₫ / Sản phẩm
                     </p>
                 </div>
             </div>
@@ -37,7 +37,7 @@ export default function CartItem({item, onIncrease, onDecrease, onRemove }) {
             </div>
 
             <div className="text-gray-700 font-medium">
-                {((item?.variation_id?.price || 0) * (item?.quantity || 1)).toLocaleString("vi-VN")}₫
+                {((item?.product_id?.price || 0) * (item?.quantity || 1)).toLocaleString("vi-VN")}₫
             </div>
 
             <button

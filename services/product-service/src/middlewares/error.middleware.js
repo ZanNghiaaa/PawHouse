@@ -1,5 +1,6 @@
 function errorHandler(err, req, res, next) {
   console.error('[ERROR]', err.message || err);
+  console.error('[ERROR STACK]', err.stack);
 
   // Custom error with status
   if (err.status) {
@@ -20,8 +21,16 @@ function errorHandler(err, req, res, next) {
     return res.status(409).json({ error: `${field} đã tồn tại` });
   }
 
+  // Mongoose CastError (invalid ObjectId)
+  if (err.name === 'CastError') {
+    return res.status(400).json({ error: 'ID không hợp lệ' });
+  }
+
   // Default
-  res.status(500).json({ error: 'Đã xảy ra lỗi. Vui lòng thử lại sau.' });
+  res.status(500).json({ 
+    error: err.message || 'Đã xảy ra lỗi. Vui lòng thử lại sau.',
+    ...(process.env.NODE_ENV === 'development' && { stack: err.stack })
+  });
 }
 
 module.exports = { errorHandler };

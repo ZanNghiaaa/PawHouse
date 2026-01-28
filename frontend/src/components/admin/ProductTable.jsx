@@ -60,6 +60,12 @@ export default function ProductTable({
                 Danh mục
               </th>
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                Giá
+              </th>
+              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                Tồn kho
+              </th>
+              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                 Trạng thái
               </th>
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
@@ -124,6 +130,34 @@ export default function ProductTable({
                   <td className="px-6 py-4">
                     <div className="text-sm text-gray-900 max-w-xs truncate">
                       {getCategoryNames(product.categoryIds)}
+                    </div>
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap">
+                    <div className="text-sm font-semibold text-gray-900">
+                      {formatPrice(product.price)}
+                    </div>
+                    {product.compareAtPrice && product.compareAtPrice > product.price && (
+                      <div className="text-xs text-gray-500 line-through">
+                        {formatPrice(product.compareAtPrice)}
+                      </div>
+                    )}
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap">
+                    <div className="flex items-center gap-2">
+                      <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                        product.stock === 0
+                          ? "bg-red-100 text-red-800"
+                          : product.stock < 10
+                          ? "bg-yellow-100 text-yellow-800"
+                          : "bg-green-100 text-green-800"
+                      }`}>
+                        {product.stock || 0}
+                      </span>
+                      {product.sku && (
+                        <span className="text-xs text-gray-500 font-mono">
+                          {product.sku}
+                        </span>
+                      )}
                     </div>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">

@@ -5,6 +5,7 @@ const config = require('./config');
 const productRoutes = require('./routes/product.routes');
 const categoryRoutes = require('./routes/category.routes');
 const reviewRoutes = require('./routes/review.routes');
+const cartRoutes = require('./routes/cart.routes');
 const { errorHandler } = require('./middlewares/error.middleware');
 
 const app = express();
@@ -18,6 +19,7 @@ app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 app.use('/api/products', productRoutes);
 app.use('/api/categories', categoryRoutes);
 app.use('/api/reviews', reviewRoutes);
+app.use('/api/cart', cartRoutes);
 
 // Health check
 app.get('/api/health', (req, res) => {
@@ -66,6 +68,12 @@ async function start() {
 
   GET    /api/reviews
   POST   /api/reviews
+
+  POST   /api/cart/add
+  GET    /api/cart
+  PUT    /api/cart/:itemId
+  DELETE /api/cart
+  DELETE /api/cart/clear
 ========================================
       `);
     });
