@@ -93,12 +93,20 @@ export default function ProfilePage() {
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between mb-8">
             <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">Thông tin tài khoản</h1>
-            <Link
-              to={ROUTES.EDIT_PROFILE}
-              className="px-5 py-2.5 font-semibold text-white bg-gradient-to-r from-orange-500 to-amber-500 rounded-xl hover:shadow-lg hover:shadow-orange-500/25 transition-all"
-            >
-              ✏️ Chỉnh sửa
-            </Link>
+            <div className="flex gap-3">
+              <Link
+                to="/doi-mat-khau"
+                className="px-5 py-2.5 font-semibold text-orange-600 bg-orange-50 hover:bg-orange-100 rounded-xl transition-all"
+              >
+                🔒 Đổi mật khẩu
+              </Link>
+              <Link
+                to={ROUTES.EDIT_PROFILE}
+                className="px-5 py-2.5 font-semibold text-white bg-gradient-to-r from-orange-500 to-amber-500 rounded-xl hover:shadow-lg hover:shadow-orange-500/25 transition-all"
+              >
+                ✏️ Chỉnh sửa
+              </Link>
+            </div>
           </div>
 
           <div className="bg-white rounded-2xl shadow-sm overflow-hidden">
