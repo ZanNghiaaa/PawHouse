@@ -23,6 +23,7 @@ router.post('/google/login', authController.googleLogin);         // Legacy
 // Protected routes
 router.get('/me', authenticate, authController.getMe);
 router.put('/profile', authenticate, authController.updateProfile);
+router.put('/change-password', authenticate, authController.changePassword);
 router.post('/logout', authenticate, authController.logout);
 
 // Session management

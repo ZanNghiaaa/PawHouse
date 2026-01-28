@@ -23,6 +23,7 @@ import {
   AdminCategoriesPage,
   AdminPostsPage,
 } from "./pages";
+import ChangePasswordPage from "./pages/ChangePasswordPage";
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -50,6 +51,7 @@ export default function App() {
         <Route path="/cong-dong/:slug" element={<PostDetailPage />} />
         <Route path="/tai-khoan" element={<ProfilePage />} />
         <Route path="/tai-khoan/chinh-sua" element={<EditProfilePage />} />
+        <Route path="/doi-mat-khau" element={<ChangePasswordPage />} />
         <Route path="/gio-hang" element={<CartPage />} />
         <Route path="/wishlist" element={<WishlistPage />} />
         <Route path="/checkout" element={<CheckoutPage />} />

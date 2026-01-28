@@ -606,6 +606,41 @@ async function googleLogin({ userInfo }, deviceInfo = {}) {
   };
 }
 
+// ==================== CHANGE PASSWORD ====================
+async function changePassword(userId, { oldPassword, newPassword }) {
+  if (!oldPassword || !newPassword) {
+    throw { status: 400, message: 'Mật khẩu cũ và mật khẩu mới là bắt buộc' };
+  }
+
+  if (newPassword.length < 6) {
+    throw { status: 400, message: 'Mật khẩu mới tối thiểu 6 ký tự' };
+  }
+
+  const user = await User.findById(userId);
+  if (!user) {
+    throw { status: 404, message: 'Người dùng không tồn tại' };
+  }
+
+  // Kiểm tra mật khẩu cũ
+  const isOldPasswordValid = await bcrypt.compare(oldPassword, user.passwordHash);
+  if (!isOldPasswordValid) {
+    throw { status: 400, message: 'Mật khẩu cũ không đúng' };
+  }
+
+  // Kiểm tra mật khẩu mới khác mật khẩu cũ
+  const isSamePassword = await bcrypt.compare(newPassword, user.passwordHash);
+  if (isSamePassword) {
+    throw { status: 400, message: 'Mật khẩu mới phải khác mật khẩu cũ' };
+  }
+
+  // Hash mật khẩu mới và cập nhật
+  user.passwordHash = await bcrypt.hash(newPassword, config.bcrypt.saltRounds);
+  user.tokenVersion += 1; // Invalidate old tokens
+  await user.save();
+
+  return { message: 'Đổi mật khẩu thành công' };
+}
+
 module.exports = {
   register,
   verifyOtp,
@@ -619,6 +654,7 @@ module.exports = {
   forgotPassword,
   verifyResetOtp,
   resetPassword,
+  changePassword,   // NEW
   googleAuth,        // NEW - Recommended
   googleRegister,    // Legacy - deprecated
   googleLogin        // Legacy - deprecated

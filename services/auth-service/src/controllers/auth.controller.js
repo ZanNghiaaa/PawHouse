@@ -154,3 +154,12 @@ exports.revokeSession = async (req, res, next) => {
     next(err);
   }
 };
+
+exports.changePassword = async (req, res, next) => {
+  try {
+    const result = await authService.changePassword(req.user._id, req.body);
+    res.json(result);
+  } catch (err) {
+    next(err);
+  }
+};
