@@ -51,6 +51,29 @@ exports.getMe = async (req, res, next) => {
 
 exports.updateProfile = async (req, res, next) => {
   try {
+    // Handle avatar file upload
+    if (req.file) {
+      const fs = require('fs');
+      const path = require('path');
+      const uploadDir = path.join(__dirname, '..', '..', 'uploads', 'avatars');
+      
+      // Create directory if it doesn't exist
+      if (!fs.existsSync(uploadDir)) {
+        fs.mkdirSync(uploadDir, { recursive: true });
+      }
+      
+      // Generate unique filename
+      const ext = path.extname(req.file.originalname);
+      const filename = `user_${req.user._id}_${Date.now()}${ext}`;
+      const filepath = path.join(uploadDir, filename);
+      
+      // Write file
+      fs.writeFileSync(filepath, req.file.buffer);
+      
+      // Add avatarUrl to body data
+      req.body.avatarUrl = `/uploads/avatars/${filename}`;
+    }
+    
     const result = await authService.updateProfile(req.user, req.body);
     res.json({ message: 'Cập nhật thông tin thành công', ...result });
   } catch (err) {

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { Header, Footer } from '../components/layout'
 import { STORAGE_KEYS, ROUTES } from '../utils/constants'
-import { authApi } from '../services/api'
+import { authApi } from '../utils/services/api'
 
 export default function ProfilePage() {
   const navigate = useNavigate()

@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { Header, Footer } from "../components/layout";
 import CartItem from "../components/home/CartItem";
 import CartSummary from "../components/home/CartSummary";
-import { cartApi } from "../services/api";
+import { cartApi } from "../utils/services/api";
 import { STORAGE_KEYS } from "../utils/constants";
 
 export default function CartPage() {

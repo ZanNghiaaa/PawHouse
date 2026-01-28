@@ -4,7 +4,7 @@ import { useParams, useNavigate, Link } from "react-router-dom";
 import { Header, Footer } from "../components/layout";
 import ReviewList from "../components/product/ReviewList";
 import ReviewForm from "../components/product/ReviewForm";
-import { productApi, reviewApi, cartApi, wishlistApi } from "../services/api";
+import { productApi, reviewApi, cartApi, wishlistApi } from "../utils/services/api";
 import { useAddToCart } from "../hooks/useAddToCart";
 import { STORAGE_KEYS } from "../utils/constants";
 import Toast from "../components/layout/Toast";
@@ -114,6 +114,9 @@ export default function ProductDetailPage() {
         type: "error",
         title: "Lỗi",
         message: "Sản phẩm không tồn tại",
+      });
+      return;
+    }
 
     const token = localStorage.getItem(STORAGE_KEYS.TOKEN);
     if (!token) {

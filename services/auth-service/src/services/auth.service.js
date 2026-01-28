@@ -238,7 +238,7 @@ async function getMe(user) {
 
 // ==================== UPDATE PROFILE ====================
 async function updateProfile(user, updateData) {
-  const { fullName, phone, gender, dob, address, settings } = updateData;
+  const { fullName, phone, gender, dob, address, settings, avatarUrl } = updateData;
 
   if (phone) {
     const existingPhone = await User.findOne({ phone: phone.trim(), _id: { $ne: user._id } });
@@ -249,6 +249,7 @@ async function updateProfile(user, updateData) {
   }
 
   if (fullName !== undefined) user.profile.fullName = fullName.trim();
+  if (avatarUrl !== undefined) user.profile.avatarUrl = avatarUrl;
   if (gender !== undefined) user.profile.gender = gender || undefined;
   if (dob !== undefined) user.profile.dob = dob ? new Date(dob) : undefined;
   if (address !== undefined) {

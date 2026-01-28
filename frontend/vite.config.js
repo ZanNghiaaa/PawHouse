@@ -14,10 +14,34 @@ export default defineConfig({
       '@': path.resolve(__dirname, './src'),
     },
   },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          'react-vendor': ['react', 'react-dom', 'react-router-dom'],
+          'ui-vendor': ['lucide-react']
+        }
+      }
+    },
+    chunkSizeWarningLimit: 600,
+    sourcemap: false,
+    minify: 'terser',
+    terserOptions: {
+      compress: {
+        drop_console: true,
+        drop_debugger: true
+      }
+    }
+  },
   server: {
     port: 5173,
     strictPort: false,
     proxy: {
+      // Uploads from auth-service (avatars, etc.)
+      '/uploads': {
+        target: 'http://localhost:5001',
+        changeOrigin: true
+      },
       // Auth routes → auth-service (port 5001)
       '/api/auth': {
         target: 'http://localhost:5001',

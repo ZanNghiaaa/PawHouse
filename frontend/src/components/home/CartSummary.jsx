@@ -2,7 +2,7 @@
 import { useState, useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import Toast from "../layout/Toast";
-import { applyPromotion, getUserClaimedPromotions } from "../../services/promotionService";
+import { applyPromotion, getUserClaimedPromotions } from "../../utils/services/promotionService";
 
 export default function CartSummary({ total, count, cart = [], selectedItems = [] }) {
   const [promotions, setPromotions] = useState([]);

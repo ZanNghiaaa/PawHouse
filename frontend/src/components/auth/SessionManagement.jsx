@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { authApi } from '../../services/api';
+import { authApi } from '../../utils/services/api';
 
 export default function SessionManagement() {
   const [sessions, setSessions] = useState([]);

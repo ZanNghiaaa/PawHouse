@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { Header, Footer } from '../components/layout'
 import { STORAGE_KEYS, ROUTES } from '../utils/constants'
-import { authApi } from '../services/api'
+import { authApi } from '../utils/services/api'
 
 export default function EditProfilePage() {
   const navigate = useNavigate()
@@ -21,8 +21,12 @@ export default function EditProfilePage() {
     district: '',
     city: '',
     marketingEmail: true,
-    pushNotification: true
+    pushNotification: true,
+    avatarUrl: ''
   })
+
+  const [avatarFile, setAvatarFile] = useState(null)
+  const [avatarPreview, setAvatarPreview] = useState('')
 
   useEffect(() => {
     const fetchProfile = async () => {
@@ -46,8 +50,11 @@ export default function EditProfilePage() {
           district: user.profile?.address?.district || '',
           city: user.profile?.address?.city || '',
           marketingEmail: user.settings?.marketingEmail ?? true,
-          pushNotification: user.settings?.pushNotification ?? true
+          pushNotification: user.settings?.pushNotification ?? true,
+          avatarUrl: user.profile?.avatarUrl || ''
         })
+
+        setAvatarPreview(user.profile?.avatarUrl || '')
       } catch (err) {
         if (err.status === 401) {
           localStorage.removeItem(STORAGE_KEYS.TOKEN)
@@ -72,6 +79,42 @@ export default function EditProfilePage() {
     }))
   }
 
+  const handleAvatarFileChange = (e) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+
+    // Validate file type
+    if (!file.type.startsWith('image/')) {
+      setError('Chỉ chấp nhận file ảnh')
+      return
+    }
+
+    // Validate file size (5MB)
+    if (file.size > 5 * 1024 * 1024) {
+      setError('File ảnh không được vượt quá 5MB')
+      return
+    }
+
+    setAvatarFile(file)
+    setAvatarPreview(URL.createObjectURL(file))
+    setError('')
+  }
+
+  const handleAvatarUrlChange = (e) => {
+    const url = e.target.value
+    setForm(prev => ({ ...prev, avatarUrl: url }))
+    if (url && url.trim()) {
+      setAvatarPreview(url)
+      setAvatarFile(null)
+    }
+  }
+
+  const handleRemoveAvatar = () => {
+    setAvatarFile(null)
+    setAvatarPreview('')
+    setForm(prev => ({ ...prev, avatarUrl: '' }))
+  }
+
   const handleSubmit = async (e) => {
     e.preventDefault()
     setError('')
@@ -85,32 +128,63 @@ export default function EditProfilePage() {
     }
 
     try {
-      const data = await authApi.updateProfile({
-        fullName: form.fullName,
-        phone: form.phone || undefined,
-        gender: form.gender || undefined,
-        dob: form.dob || undefined,
-        address: {
+      let responseData;
+
+      if (avatarFile) {
+        // Upload avatar file
+        const formData = new FormData()
+        formData.append('avatar', avatarFile)
+        formData.append('fullName', form.fullName)
+        if (form.phone) formData.append('phone', form.phone)
+        if (form.gender) formData.append('gender', form.gender)
+        if (form.dob) formData.append('dob', form.dob)
+        formData.append('address', JSON.stringify({
           addressLine: form.addressLine,
           ward: form.ward,
           district: form.district,
           city: form.city
-        },
-        settings: {
+        }))
+        formData.append('settings', JSON.stringify({
           marketingEmail: form.marketingEmail,
           pushNotification: form.pushNotification
-        }
-      })
+        }))
+
+        responseData = await authApi.updateProfile(formData)
+      } else {
+        // Update with JSON data
+        responseData = await authApi.updateProfile({
+          fullName: form.fullName,
+          phone: form.phone || undefined,
+          gender: form.gender || undefined,
+          dob: form.dob || undefined,
+          avatarUrl: form.avatarUrl || undefined,
+          address: {
+            addressLine: form.addressLine,
+            ward: form.ward,
+            district: form.district,
+            city: form.city
+          },
+          settings: {
+            marketingEmail: form.marketingEmail,
+            pushNotification: form.pushNotification
+          }
+        })
+      }
 
       const storedUser = localStorage.getItem(STORAGE_KEYS.USER)
       if (storedUser) {
         const user = JSON.parse(storedUser)
-        user.fullName = data.user.profile.fullName
+        user.fullName = responseData.user.profile.fullName
+        user.avatarUrl = responseData.user.profile.avatarUrl
         localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(user))
       }
 
       setSuccess('Cập nhật thông tin thành công!')
-      setTimeout(() => navigate(ROUTES.PROFILE), 1500)
+      
+      // Reload trang để cập nhật avatar ở header
+      setTimeout(() => {
+        window.location.href = ROUTES.PROFILE
+      }, 1500)
     } catch (err) {
       setError(err.message)
     } finally {
@@ -159,6 +233,70 @@ export default function EditProfilePage() {
           )}
 
           <form onSubmit={handleSubmit} className="bg-white rounded-2xl shadow-sm p-6 space-y-6">
+            {/* Avatar Upload Section */}
+            <div>
+              <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
+                <span>🖼️</span> Ảnh đại diện
+              </h3>
+
+              <div className="flex flex-col items-center gap-4">
+                {/* Avatar Preview */}
+                <div className="relative">
+                  <div className="w-32 h-32 rounded-full overflow-hidden bg-gray-100 border-4 border-white shadow-lg">
+                    {avatarPreview ? (
+                      <img
+                        src={avatarPreview}
+                        alt="Avatar preview"
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center text-gray-400 text-4xl">
+                        👤
+                      </div>
+                    )}
+                  </div>
+                  {avatarPreview && (
+                    <button
+                      type="button"
+                      onClick={handleRemoveAvatar}
+                      className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full p-2 hover:bg-red-600 transition-colors shadow-lg"
+                      title="Xóa ảnh"
+                    >
+                      ✕
+                    </button>
+                  )}
+                </div>
+
+                {/* Upload from file */}
+                <div className="w-full">
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Tải ảnh từ máy tính (tối đa 5MB)
+                  </label>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={handleAvatarFileChange}
+                    className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-transparent outline-none transition-all file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-orange-50 file:text-orange-700 hover:file:bg-orange-100"
+                  />
+                </div>
+
+                {/* Or use URL */}
+                <div className="w-full">
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Hoặc dán link ảnh
+                  </label>
+                  <input
+                    type="url"
+                    name="avatarUrl"
+                    value={form.avatarUrl}
+                    onChange={handleAvatarUrlChange}
+                    className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-transparent outline-none transition-all"
+                    placeholder="https://example.com/avatar.jpg"
+                  />
+                </div>
+              </div>
+            </div>
+
             <div>
               <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
                 <span>📋</span> Thông tin cá nhân

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { STORAGE_KEYS, ROUTES } from "../../utils/constants";
+import { authApi } from "../../services/api";
 
 export default function Header() {
   const navigate = useNavigate();
@@ -16,16 +17,50 @@ export default function Header() {
   }, []);
 
   useEffect(() => {
-    const storedUser = localStorage.getItem(STORAGE_KEYS.USER);
-    if (storedUser) {
-      try {
-        const userData = JSON.parse(storedUser);
-        userData.isAdmin = userData.roles?.includes("admin");
-        setUser(userData);
-      } catch {
-        setUser(null);
+    const loadUser = async () => {
+      const storedUser = localStorage.getItem(STORAGE_KEYS.USER);
+      const token = localStorage.getItem(STORAGE_KEYS.TOKEN);
+      
+      if (storedUser) {
+        try {
+          const userData = JSON.parse(storedUser);
+          userData.isAdmin = userData.roles?.includes("admin");
+          
+          // If avatarUrl is missing and token exists, fetch from API
+          if (!userData.avatarUrl && token) {
+            try {
+              const response = await authApi.me();
+              if (response?.user) {
+                const updatedUser = {
+                  ...userData,
+                  avatarUrl: response.user.profile?.avatarUrl || '',
+                  fullName: response.user.profile?.fullName || userData.fullName
+                };
+                localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(updatedUser));
+                setUser(updatedUser);
+                return;
+              }
+            } catch (err) {
+              console.error('Failed to fetch user profile:', err);
+              // Continue with stored user data
+            }
+          }
+          setUser(userData);
+        } catch (err) {
+          console.error('Failed to parse user data:', err);
+          setUser(null);
+        }
       }
-    }
+    };
+    
+    loadUser();
+    
+    // Listen for storage changes
+    const handleStorageChange = () => {
+      loadUser();
+    };
+    window.addEventListener('storage', handleStorageChange);
+    return () => window.removeEventListener('storage', handleStorageChange);
   }, []);
 
   const handleLogout = async () => {
@@ -131,11 +166,19 @@ export default function Header() {
                     onClick={() => setDropdownOpen(!dropdownOpen)}
                     className="flex items-center gap-2 px-4 py-2 rounded-full hover:bg-orange-50"
                   >
-                    <div className="w-8 h-8 rounded-full bg-orange-100 flex items-center justify-center">
-                      <span className="text-orange-600 font-semibold">
-                        {user.fullName?.charAt(0)?.toUpperCase() ||
-                          user.email?.charAt(0)?.toUpperCase()}
-                      </span>
+                    <div className="w-8 h-8 rounded-full bg-orange-100 flex items-center justify-center overflow-hidden">
+                      {user.avatarUrl ? (
+                        <img
+                          src={user.avatarUrl}
+                          alt="Avatar"
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <span className="text-orange-600 font-semibold">
+                          {user.fullName?.charAt(0)?.toUpperCase() ||
+                            user.email?.charAt(0)?.toUpperCase()}
+                        </span>
+                      )}
                     </div>
                     <span className="font-medium text-gray-700 max-w-[120px] truncate">
                       {user.fullName || user.email}

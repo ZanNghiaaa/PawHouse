@@ -6,12 +6,16 @@ async function request(endpoint, options = {}) {
   const token = localStorage.getItem("pawhouse_token");
 
   const headers = {
-    "Content-Type": "application/json",
     ...options.headers,
   };
 
   if (token) {
     headers.Authorization = `Bearer ${token}`;
+  }
+
+  // Don't set Content-Type for FormData
+  if (!(options.body instanceof FormData)) {
+    headers["Content-Type"] = "application/json";
   }
 
   // Handle query params
@@ -48,6 +52,8 @@ export const api = {
     request(endpoint, { method: "POST", body: JSON.stringify(body) }),
   put: (endpoint, body) =>
     request(endpoint, { method: "PUT", body: JSON.stringify(body) }),
+  putForm: (endpoint, formData) =>
+    request(endpoint, { method: "PUT", body: formData, headers: {} }),
   patch: (endpoint, body) =>
     request(endpoint, { method: "PATCH", body: body ? JSON.stringify(body) : undefined }),
   delete: (endpoint, options = {}) =>
@@ -60,7 +66,12 @@ export const authApi = {
   resendOtp: (data) => api.post("/auth/resend-otp", data),
   login: (data) => api.post("/auth/login", data),
   me: () => api.get("/auth/me"),
-  updateProfile: (data) => api.put("/auth/profile", data),
+  updateProfile: (data) => {
+    if (data instanceof FormData) {
+      return api.putForm("/auth/profile", data);
+    }
+    return api.put("/auth/profile", data);
+  },
   logout: () => api.post("/auth/logout"),
   logoutAll: () => api.post("/auth/logout", { logoutAllDevices: true }),
   getActiveSessions: () => api.get("/auth/sessions"),

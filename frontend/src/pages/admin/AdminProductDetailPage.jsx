@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { AdminLayout } from "../../components/admin";
-import { productApi } from "../../services/api";
+import { productApi } from "../../utils/services/api";
 
 export default function AdminProductDetailPage() {
   const { id } = useParams();

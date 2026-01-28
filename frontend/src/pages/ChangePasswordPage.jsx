@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Header, Footer } from '../components/layout';
-import { authApi } from '../services/api';
+import { authApi } from '../utils/services/api';
 import { STORAGE_KEYS } from '../utils/constants';
 import Toast from '../components/layout/Toast';
 
