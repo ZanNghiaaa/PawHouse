@@ -31,18 +31,23 @@ export default function CartPage() {
     try {
       setLoading(true);
       setError(null);
-      const response = await cartApi.getCart();
-      if (response.status === "success" && response.data) {
-        setCart(response.data);
-        // Extract items from cart
-        const items = response.data.items || [];
-        setCartItems(items);
-        // Auto-select all items
-        setSelectedItems(items.map((item) => item._id));
+      
+      // Get cart with details (populated items)
+      const response = await cartApi.getCartDetails();
+      
+      // Handle cart-service response format: { cart }
+      const cartData = response.cart;
+      
+      if (cartData && cartData.items && cartData.items.length > 0) {
+        setCart(cartData);
+        // items is array of CartItem objects with: _id, variation_id, quantity, added_at
+        setCartItems(cartData.items);
+        // Auto-select all items by their _id
+        setSelectedItems(cartData.items.map((item) => item._id));
       } else {
-        // Cart doesn't exist yet
+        // Cart is empty
         setCartItems([]);
-        setCart(null);
+        setCart(cartData || null);
         setSelectedItems([]);
       }
     } catch (err) {

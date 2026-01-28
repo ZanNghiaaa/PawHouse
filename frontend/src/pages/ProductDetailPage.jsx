@@ -114,9 +114,6 @@ export default function ProductDetailPage() {
         type: "error",
         title: "Lỗi",
         message: "Sản phẩm không tồn tại",
-      });
-      return;
-    }
 
     const token = localStorage.getItem(STORAGE_KEYS.TOKEN);
     if (!token) {
