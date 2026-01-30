@@ -39,6 +39,18 @@ async function createStockEntry(data) {
   stockLevel.lastRestockedAt = new Date();
   await stockLevel.save();
 
+  // Cập nhật tổng stock vào Product (bypass validation)
+  const totalStock = await StockLevel.aggregate([
+    { $match: { productId: product._id } },
+    { $group: { _id: null, total: { $sum: '$quantity' } } }
+  ]);
+  
+  const newStock = totalStock.length > 0 ? totalStock[0].total : 0;
+  await Product.updateOne(
+    { _id: productId },
+    { $set: { stock: newStock } }
+  );
+
   // Tạo stock movement record
   const movement = await StockMovement.create({
     productId,

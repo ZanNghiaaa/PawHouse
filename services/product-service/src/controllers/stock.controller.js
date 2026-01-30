@@ -156,6 +156,31 @@ const stockController = {
     } catch (error) {
       next(error);
     }
+  },
+
+  /**
+   * Xóa warehouse
+   * DELETE /api/stock/warehouses/:id
+   */
+  async deleteWarehouse(req, res, next) {
+    try {
+      const { id } = req.params;
+
+      const warehouse = await Warehouse.findByIdAndDelete(id);
+      
+      if (!warehouse) {
+        return res.status(404).json({ 
+          error: 'Không tìm thấy kho' 
+        });
+      }
+
+      res.json({ 
+        message: 'Xóa kho thành công',
+        warehouse 
+      });
+    } catch (error) {
+      next(error);
+    }
   }
 };
 

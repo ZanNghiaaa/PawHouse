@@ -16,5 +16,6 @@ router.get('/product/:productId', stockController.getProductStock);
 // Warehouses
 router.get('/warehouses', stockController.getWarehouses);
 router.post('/warehouses', stockController.createWarehouse);
+router.delete('/warehouses/:id', stockController.deleteWarehouse);
 
 module.exports = router;

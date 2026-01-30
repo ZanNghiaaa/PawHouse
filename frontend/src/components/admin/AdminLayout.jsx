@@ -48,7 +48,8 @@ export default function AdminLayout({ children }) {
   const menuItems = [
     { icon: "📊", label: "Tổng quan", path: "/quan-tri", exact: true },
     { icon: "📦", label: "Sản phẩm", path: "/quan-tri/san-pham" },
-    { icon: "🛍️", label: "Đơn hàng", path: "/quan-tri/don-hang" },
+    { icon: "�", label: "Nhập kho", path: "/quan-tri/nhap-kho" },
+    { icon: "�🛍️", label: "Đơn hàng", path: "/quan-tri/don-hang" },
     { icon: "👥", label: "Khách hàng", path: "/quan-tri/khach-hang" },
     { icon: "📂", label: "Danh mục", path: "/quan-tri/danh-muc" },
     { icon: "🎫", label: "Khuyến mãi", path: "/quan-tri/khuyen-mai" },
