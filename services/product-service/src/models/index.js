@@ -6,6 +6,9 @@ const Review = require('./Review');
 const User = require('./User');
 const Cart = require('./Cart');
 const CartItem = require('./CartItem');
+const Warehouse = require('./Warehouse');
+const StockLevel = require('./StockLevel');
+const StockMovement = require('./StockMovement');
 
 module.exports = {
   Product,
@@ -15,5 +18,8 @@ module.exports = {
   Review,
   User,
   Cart,
-  CartItem
+  CartItem,
+  Warehouse,
+  StockLevel,
+  StockMovement
 };
