@@ -1,5 +1,10 @@
 const mongoose = require('mongoose');
 
+// Clear any existing model to force fresh compilation
+if (mongoose.models.Warehouse) {
+  delete mongoose.models.Warehouse;
+}
+
 const warehouseSchema = new mongoose.Schema({
   name: {
     type: String,
@@ -9,22 +14,40 @@ const warehouseSchema = new mongoose.Schema({
   code: {
     type: String,
     required: true,
-    unique: true,
     trim: true
   },
   address: {
-    street: String,
-    city: String,
-    state: String,
-    zipCode: String,
-    country: String
+    street: {
+      type: String,
+      default: ''
+    },
+    city: {
+      type: String,
+      default: ''
+    },
+    state: {
+      type: String,
+      default: ''
+    },
+    zipCode: {
+      type: String,
+      default: ''
+    },
+    country: {
+      type: String,
+      default: ''
+    }
   },
   isActive: {
     type: Boolean,
     default: true
   }
 }, {
-  timestamps: true
+  timestamps: true,
+  collection: 'warehouses'
 });
 
-module.exports = mongoose.model('Warehouse', warehouseSchema);
+// Compile the model fresh
+const Warehouse = mongoose.model('Warehouse', warehouseSchema);
+
+module.exports = Warehouse;

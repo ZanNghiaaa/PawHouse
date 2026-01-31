@@ -29,7 +29,7 @@ export default function AdminLayout({ children }) {
 
   // Auto-expand stock menu if on stock pages
   useEffect(() => {
-    if (location.pathname.includes('/ton-kho') || location.pathname.includes('/nhap-kho')) {
+    if (location.pathname.includes('/ton-kho') || location.pathname.includes('/nhap-kho') || location.pathname.includes('/kho')) {
       setStockMenuOpen(true);
     }
   }, [location.pathname]);
@@ -60,6 +60,9 @@ export default function AdminLayout({ children }) {
     { icon: "👥", label: "Khách hàng", path: "/quan-tri/khach-hang" },
     { icon: "📂", label: "Danh mục", path: "/quan-tri/danh-muc" },
     { icon: "🎫", label: "Khuyến mãi", path: "/quan-tri/khuyen-mai" },
+  ];
+
+  const menuItemsAfterStock = [
     { icon: "🌐", label: "Cộng đồng", path: "/quan-tri/cong-dong" },
     { icon: "💬", label: "Liên hệ", path: "/quan-tri/lien-he" },
     { icon: "⚙️", label: "Cài đặt", path: "/quan-tri/cai-dat" },
@@ -68,6 +71,7 @@ export default function AdminLayout({ children }) {
   const stockSubMenu = [
     { label: "Danh sách tồn kho", path: "/quan-tri/ton-kho" },
     { label: "Nhập kho", path: "/quan-tri/nhap-kho" },
+    { label: "Quản lý kho", path: "/quan-tri/kho" },
   ];
 
   const isActive = (item) => {
@@ -130,7 +134,7 @@ export default function AdminLayout({ children }) {
             <button
               onClick={() => setStockMenuOpen(!stockMenuOpen)}
               className={`flex items-center justify-between w-full gap-3 px-4 py-3 rounded-lg transition-all ${
-                location.pathname.includes('/ton-kho') || location.pathname.includes('/nhap-kho')
+                location.pathname.includes('/ton-kho') || location.pathname.includes('/nhap-kho') || location.pathname === '/quan-tri/kho'
                   ? "bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-md"
                   : "text-gray-700 hover:bg-orange-50"
               }`}
@@ -177,6 +181,22 @@ export default function AdminLayout({ children }) {
               </div>
             )}
           </div>
+
+          {/* Menu items after stock */}
+          {menuItemsAfterStock.map((item) => (
+            <Link
+              key={item.path}
+              to={item.path}
+              className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${
+                isActive(item)
+                  ? "bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-md"
+                  : "text-gray-700 hover:bg-orange-50"
+              }`}
+            >
+              <span className="text-xl">{item.icon}</span>
+              {sidebarOpen && <span className="font-medium">{item.label}</span>}
+            </Link>
+          ))}
         </nav>
 
         <div className="absolute bottom-0 left-0 right-0 p-4 border-t">

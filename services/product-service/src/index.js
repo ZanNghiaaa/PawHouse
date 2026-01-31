@@ -7,6 +7,7 @@ const categoryRoutes = require('./routes/category.routes');
 const reviewRoutes = require('./routes/review.routes');
 const cartRoutes = require('./routes/cart.routes');
 const stockRoutes = require('./routes/stock.routes');
+const warehouseRoutes = require('./routes/warehouse.routes');
 const { errorHandler } = require('./middlewares/error.middleware');
 
 const app = express();
@@ -22,6 +23,7 @@ app.use('/api/categories', categoryRoutes);
 app.use('/api/reviews', reviewRoutes);
 app.use('/api/cart', cartRoutes);
 app.use('/api/stock', stockRoutes);
+app.use('/api/warehouses', warehouseRoutes);
 
 // Health check
 app.get('/api/health', (req, res) => {
@@ -95,3 +97,4 @@ process.on('unhandledRejection', (err) => {
 });
 
 start();
+

@@ -72,6 +72,11 @@ export default defineConfig({
         target: 'http://localhost:5002',
         changeOrigin: true
       },
+      // Warehouse routes → product-service (port 5002)
+      '/api/warehouses': {
+        target: 'http://localhost:5002',
+        changeOrigin: true
+      },
       // Post routes → post-service (port 5003)
       '/api/posts': {
         target: 'http://localhost:5003',
