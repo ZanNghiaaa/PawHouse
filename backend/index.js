@@ -13,6 +13,8 @@ const wishlistRouter = require("./routes/wishlist.routes");
 const cartRouter = require("./routes/cart.routes");
 const reviewRouter = require("./routes/review.routes");
 const orderRouter = require("./routes/order.routes");
+const stockRouter = require("./routes/stock.routes");
+const warehouseRouter = require("./routes/warehouse.routes");
 
 const app = express();
 
@@ -65,6 +67,8 @@ app.use("/api/wishlist", wishlistRouter);
 app.use("/api/cart", cartRouter);
 app.use("/api/reviews", reviewRouter);
 app.use("/api/orders", orderRouter);
+app.use("/api/stock", stockRouter);
+app.use("/api/warehouses", warehouseRouter);
 
 // Error handling
 app.use((err, req, res, _next) => {
