@@ -1,0 +1,87 @@
+PHẦN 3 – ĐẶT TÊN BRANCH CHUẨN SCRUM 
+CẤU TRÚC BRANCH 
+iter1/feature-login 
+Ví dụ: nch 
+Login 
+=> iter1/feature-login 
+Product list  => iter1/feature-product-list 
+
+TẠO BRANCH (TRONG VS CODE) 
+1. Mở Terminal 
+git branch 
+thấy main 
+2. Tạo branch mới 
+git checkout -b iter1/feature-login 
+Kiểm tra: 
+git branch 
+→ thấy * iter1/feature-login
+
+=> code chức năng nào thì tạo brand mới cho chức năng đó. Mỗi chức năng chỉ có một brand duy nhất
+
+
+PHẦN 5 – VIẾT COMMIT MESSAGE CHUẨN QUỐC TẾ3 
+CẤU TRÚC COMMIT MESSAGE (CONVENTIONAL COMMITS) 
+type(scope): short description 
+Type phổ biến: 
+Typekhi 
+feat 
+Thêm chức năng 
+fix 
+Sửa lỗi 
+chore Cấu hình 
+docs 
+Tài liệu 
+VÍ DỤ CHUẨN 
+Login UI 
+feat(login): add basic login UI 
+Validation 
+feat(login): validate empty email and password 
+SAI: 
+update 
+done 
+bai tap
+PHẦN 7 – KIỂM TRA ĐÃ LÀM ĐÚNG CHƯA 
+Kiểm tra trên GitLab 
+1. Vào Repository → Branches 
+2. Thấy branch: 
+iter1/feature-login 
+3. Vào branch → Commits 
+4. Thấy commit message đúng chuẩn
+PHẦN 8 – LIÊN KẾT COMMIT VỚI ISSUE (RẤT CHUYÊN NGHIỆP) 
+Trong commit message: 
+feat(login): add basic login UI (#1)    
+#1 là số issue 
+GitLab tự link 
+
+CHECKLIST 
+☑ Issue đặt tên chuẩn 
+☑ Có assignee 
+☑ Branch đúng iteration 
+☑ Commit tiếng Anh, đúng type 
+☑ Push đúng branch 
+☑ Commit link với issue
+
+KHI TẠO MERGE REQUEST
+TITLE:
+Iter1 Feature Login Function => ghi đúng tên trong issue của mình được phân, và đang được phân cho chức năng nào
+
+DESCRIPTION:  
+## Related Issue
+Closes #1   (copy paste vào DESCRIPTION chỉ khác số sau #)
+=> số sau # là ID issue của chức năng mình, ví dụ Iter1 Feature Login Function (#12), thì sẽ là Closes #12
+
+## Description
+Implement login feature for Iteration 1.
+
+## What has been done 
+- Create login UI
+- Validate input
+- Connect API
+
+## How to test
+1. Open login page
+2. Enter email & password
+3. Click Login
+
+## Notes
+Basic implementation for Iteration 1.

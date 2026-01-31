@@ -3,6 +3,7 @@ import { useState } from "react";
 import { cartApi } from "../utils/services/api";
 import { STORAGE_KEYS } from "../utils/constants";
 import { useNavigate } from "react-router-dom";
+import { updateCartCount, optimisticAddToCart } from "./useCart";
 
 export function useAddToCart() {
   const [loading, setLoading] = useState(false);
@@ -21,16 +22,24 @@ export function useAddToCart() {
 
     try {
       setLoading(true);
+      
+      // Optimistic update - cập nhật UI ngay lập tức
+      optimisticAddToCart(quantity);
+      
       const response = await cartApi.addToCart({ product_id, quantity });
       
       // Cart service returns { message, cart } or success
       if (response.message && response.cart) {
+        // Force refresh to get accurate data
+        await updateCartCount(true);
         return { 
           success: true, 
           message: response.message || "Đã thêm vào giỏ hàng thành công!",
           data: response.cart 
         };
       } else if (response.status === "success") {
+        // Force refresh to get accurate data
+        await updateCartCount(true);
         return { 
           success: true, 
           message: response.message || "Đã thêm vào giỏ hàng thành công!",

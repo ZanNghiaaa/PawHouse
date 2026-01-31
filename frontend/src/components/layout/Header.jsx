@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { STORAGE_KEYS, ROUTES } from "../../utils/constants";
 import { authApi } from "../../services/api";
+import { useCart } from "../../hooks/useCart";
 
 export default function Header() {
   const navigate = useNavigate();
@@ -9,6 +10,7 @@ export default function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [user, setUser] = useState(null);
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const { count: cartCount } = useCart();
 
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 50);
@@ -156,6 +158,11 @@ export default function Header() {
                   title="Giỏ hàng"
                 >
                   <span className="text-2xl">🛒</span>
+                  {cartCount > 0 && (
+                    <span className="absolute top-0 right-0 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center font-semibold">
+                      {cartCount > 99 ? '99+' : cartCount}
+                    </span>
+                  )}
                 </Link>
               </>
             )}

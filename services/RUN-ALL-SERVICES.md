@@ -19,6 +19,8 @@ Lệnh này sẽ chạy đồng thời:
 - 🔵 **AUTH-SERVICE** (port 5001)
 - 🟢 **PRODUCT-SERVICE** (port 5002)  
 - 🟡 **POST-SERVICE** (port 5003)
+- 🟣 **ADMIN-SERVICE** (port 5004)
+- 🔷 **ORDER-SERVICE** (port 5005)
 
 Mỗi service sẽ có màu riêng trong terminal để dễ theo dõi logs!
 
@@ -39,6 +41,8 @@ npm start            # Production mode
 npm run dev:auth     # Chỉ chạy auth-service
 npm run dev:product  # Chỉ chạy product-service
 npm run dev:post     # Chỉ chạy post-service
+npm run dev:admin    # Chỉ chạy admin-service
+npm run dev:order    # Chỉ chạy order-service
 ```
 
 ### 3. Cài đặt dependencies
@@ -46,6 +50,8 @@ npm run dev:post     # Chỉ chạy post-service
 ```bash
 npm run install:all     # Cài đặt cho tất cả services
 npm run install:auth    # Chỉ auth-service
+npm run install:admin   # Chỉ admin-service
+npm run install:order   # Chỉ order-service
 npm run install:product # Chỉ product-service
 npm run install:post    # Chỉ post-service
 ```

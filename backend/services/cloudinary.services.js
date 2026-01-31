@@ -51,6 +51,18 @@ const uploadToCloudinary = async (imageData, folder = "uploads", options = {}) =
         );
         stream.end(imageData.buffer);
       });
+    } else if (Buffer.isBuffer(imageData)) {
+      // Direct buffer
+      result = await new Promise((resolve, reject) => {
+        const stream = cloudinary.uploader.upload_stream(
+          uploadOptions,
+          (error, result) => {
+            if (error) return reject(error);
+            resolve(result);
+          }
+        );
+        stream.end(imageData);
+      });
     } else if (imageData instanceof File) {
       // File object from frontend
       const arrayBuffer = await imageData.arrayBuffer();

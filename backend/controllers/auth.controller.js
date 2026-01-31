@@ -208,6 +208,7 @@ async function login(req, res, next) {
         id: user._id,
         email: user.email,
         fullName: user.profile?.fullName || '',
+        avatarUrl: user.profile?.avatarUrl || '',
         roles: user.roles,
         isAdmin
       }
@@ -242,7 +243,73 @@ async function getMe(req, res) {
 async function updateProfile(req, res, next) {
   try {
     const user = req.user
-    const { fullName, phone, gender, dob, address, settings } = req.body
+    let { fullName, phone, gender, dob, address, settings, avatarUrl } = req.body
+
+    // Parse JSON strings from FormData
+    if (typeof address === 'string') {
+      try {
+        address = JSON.parse(address)
+      } catch (e) {
+        address = undefined
+      }
+    }
+    if (typeof settings === 'string') {
+      try {
+        settings = JSON.parse(settings)
+      } catch (e) {
+        settings = undefined
+      }
+    }
+
+    // Handle avatar upload
+    if (req.file) {
+      // Save file locally
+      const fs = require('fs')
+      const path = require('path')
+      const uploadDir = path.join(__dirname, '..', 'uploads', 'avatars')
+      
+      // Create directory if it doesn't exist
+      if (!fs.existsSync(uploadDir)) {
+        fs.mkdirSync(uploadDir, { recursive: true })
+      }
+      
+      // Generate unique filename
+      const ext = path.extname(req.file.originalname)
+      const filename = `user_${user._id}_${Date.now()}${ext}`
+      const filepath = path.join(uploadDir, filename)
+      
+      // Write file
+      fs.writeFileSync(filepath, req.file.buffer)
+      
+      // Save relative URL path
+      user.profile.avatarUrl = `/uploads/avatars/${filename}`
+    } else if (avatarUrl !== undefined) {
+      // Set avatar from URL
+      if (avatarUrl && avatarUrl.trim()) {
+        // Allow both full URLs and relative paths
+        if (avatarUrl.startsWith('http') || avatarUrl.startsWith('/uploads')) {
+          user.profile.avatarUrl = avatarUrl.trim()
+        } else {
+          // Validate URL format for external URLs
+          try {
+            new URL(avatarUrl.trim())
+            user.profile.avatarUrl = avatarUrl.trim()
+          } catch (e) {
+            return res.status(400).json({ error: 'URL avatar không hợp lệ' })
+          }
+        }
+      } else {
+        user.profile.avatarUrl = ''
+      }
+    }
+          } catch (e) {
+            return res.status(400).json({ error: 'URL avatar không hợp lệ' })
+          }
+        }
+      } else {
+        user.profile.avatarUrl = ''
+      }
+    }
 
     if (phone) {
       const existingPhone = await User.findOne({

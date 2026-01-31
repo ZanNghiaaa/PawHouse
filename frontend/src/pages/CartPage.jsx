@@ -6,6 +6,7 @@ import CartItem from "../components/home/CartItem";
 import CartSummary from "../components/home/CartSummary";
 import { cartApi } from "../utils/services/api";
 import { STORAGE_KEYS } from "../utils/constants";
+import { updateCartCount, getCachedCart, subscribeToCartData } from "../hooks/useCart";
 
 export default function CartPage() {
   const navigate = useNavigate();
@@ -24,23 +25,43 @@ export default function CartPage() {
       return;
     }
     fetchCart();
+
+    // Subscribe to cart data changes
+    const unsubscribe = subscribeToCartData((cartData) => {
+      if (cartData && cartData.items) {
+        setCart(cartData);
+        setCartItems(cartData.items);
+        setSelectedItems(cartData.items.map((item) => item._id));
+      }
+    });
+
+    return unsubscribe;
   }, [navigate]);
 
   // Fetch cart data
-  const fetchCart = async () => {
+  const fetchCart = async (skipLoading = false) => {
     try {
-      setLoading(true);
+      // Try to use cached data first
+      const cached = getCachedCart();
+      if (cached && !skipLoading) {
+        setCart(cached);
+        if (cached.items && cached.items.length > 0) {
+          setCartItems(cached.items);
+          setSelectedItems(cached.items.map((item) => item._id));
+        }
+        setLoading(false);
+      } else {
+        setLoading(true);
+      }
+      
       setError(null);
       
-      // Get cart with details (populated items)
-      const response = await cartApi.getCartDetails();
-      
-      // Handle cart-service response format: { cart }
-      const cartData = response.cart;
+      // Fetch fresh data
+      const cartData = await updateCartCount(true);
       
       if (cartData && cartData.items && cartData.items.length > 0) {
         setCart(cartData);
-        // items is array of CartItem objects with: _id, variation_id, quantity, added_at
+        // items is array of CartItem objects with: _id, product_id, quantity, added_at
         setCartItems(cartData.items);
         // Auto-select all items by their _id
         setSelectedItems(cartData.items.map((item) => item._id));
@@ -73,6 +94,7 @@ export default function CartPage() {
       const newQuantity = item.quantity + 1;
       await cartApi.updateQuantity(itemId, newQuantity);
       await fetchCart(); // Refresh cart
+      updateCartCount(); // Update cart count in header
     } catch (err) {
       console.error("Failed to update quantity:", err);
       alert(err.data?.message || "Không thể cập nhật số lượng");
@@ -88,6 +110,7 @@ export default function CartPage() {
       const newQuantity = Math.max(1, item.quantity - 1);
       await cartApi.updateQuantity(itemId, newQuantity);
       await fetchCart(); // Refresh cart
+      updateCartCount(); // Update cart count in header
     } catch (err) {
       console.error("Failed to update quantity:", err);
       alert(err.data?.message || "Không thể cập nhật số lượng");
@@ -106,6 +129,7 @@ export default function CartPage() {
 
       await cartApi.removeItem(item.product_id._id || item.product_id);
       await fetchCart(); // Refresh cart
+      updateCartCount(); // Update cart count in header
     } catch (err) {
       console.error("Failed to remove item:", err);
       alert(err.data?.message || "Không thể xóa sản phẩm");
@@ -123,6 +147,7 @@ export default function CartPage() {
       setCartItems([]);
       setCart(null);
       setSelectedItems([]);
+      updateCartCount(); // Update cart count in header
     } catch (err) {
       console.error("Failed to clear cart:", err);
       alert(err.data?.message || "Không thể xóa giỏ hàng");
@@ -279,5 +304,5 @@ export default function CartPage() {
       <Footer />
     </div>
   );
-}
 
+}
