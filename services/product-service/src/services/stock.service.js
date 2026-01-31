@@ -65,8 +65,8 @@ async function createStockEntry(data) {
 
   return {
     stockLevel: await StockLevel.findById(stockLevel._id)
-      .populate('productId', 'name sku')
-      .populate('warehouseId', 'name code'),
+      .populate('productId', 'name sku price images')
+      .populate('warehouseId', 'name code address'),
     movement: await StockMovement.findById(movement._id)
       .populate('productId', 'name sku')
       .populate('warehouseId', 'name code')
@@ -88,8 +88,8 @@ async function getStockLevels(filters = {}) {
   }
 
   return StockLevel.find(query)
-    .populate('productId', 'name sku price')
-    .populate('warehouseId', 'name code')
+    .populate('productId', 'name sku price images')
+    .populate('warehouseId', 'name code address')
     .sort({ updatedAt: -1 });
 }
 

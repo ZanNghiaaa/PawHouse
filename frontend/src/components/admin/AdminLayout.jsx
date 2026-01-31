@@ -7,6 +7,7 @@ export default function AdminLayout({ children }) {
   const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [user, setUser] = useState(null);
+  const [stockMenuOpen, setStockMenuOpen] = useState(false);
 
   useEffect(() => {
     const storedUser = localStorage.getItem(STORAGE_KEYS.USER);
@@ -25,6 +26,13 @@ export default function AdminLayout({ children }) {
       navigate(ROUTES.LOGIN);
     }
   }, [navigate]);
+
+  // Auto-expand stock menu if on stock pages
+  useEffect(() => {
+    if (location.pathname.includes('/ton-kho') || location.pathname.includes('/nhap-kho')) {
+      setStockMenuOpen(true);
+    }
+  }, [location.pathname]);
 
   const handleLogout = async () => {
     const token = localStorage.getItem(STORAGE_KEYS.TOKEN);
@@ -48,14 +56,18 @@ export default function AdminLayout({ children }) {
   const menuItems = [
     { icon: "📊", label: "Tổng quan", path: "/quan-tri", exact: true },
     { icon: "📦", label: "Sản phẩm", path: "/quan-tri/san-pham" },
-    { icon: "�", label: "Nhập kho", path: "/quan-tri/nhap-kho" },
-    { icon: "�🛍️", label: "Đơn hàng", path: "/quan-tri/don-hang" },
+    { icon: "🛍️", label: "Đơn hàng", path: "/quan-tri/don-hang" },
     { icon: "👥", label: "Khách hàng", path: "/quan-tri/khach-hang" },
     { icon: "📂", label: "Danh mục", path: "/quan-tri/danh-muc" },
     { icon: "🎫", label: "Khuyến mãi", path: "/quan-tri/khuyen-mai" },
     { icon: "🌐", label: "Cộng đồng", path: "/quan-tri/cong-dong" },
     { icon: "💬", label: "Liên hệ", path: "/quan-tri/lien-he" },
     { icon: "⚙️", label: "Cài đặt", path: "/quan-tri/cai-dat" },
+  ];
+
+  const stockSubMenu = [
+    { label: "Danh sách tồn kho", path: "/quan-tri/ton-kho" },
+    { label: "Nhập kho", path: "/quan-tri/nhap-kho" },
   ];
 
   const isActive = (item) => {
@@ -112,6 +124,59 @@ export default function AdminLayout({ children }) {
               {sidebarOpen && <span className="font-medium">{item.label}</span>}
             </Link>
           ))}
+          
+          {/* Tồn kho Menu with Dropdown */}
+          <div className="space-y-1">
+            <button
+              onClick={() => setStockMenuOpen(!stockMenuOpen)}
+              className={`flex items-center justify-between w-full gap-3 px-4 py-3 rounded-lg transition-all ${
+                location.pathname.includes('/ton-kho') || location.pathname.includes('/nhap-kho')
+                  ? "bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-md"
+                  : "text-gray-700 hover:bg-orange-50"
+              }`}
+            >
+              <div className="flex items-center gap-3">
+                <span className="text-xl">📦</span>
+                {sidebarOpen && <span className="font-medium">Tồn kho</span>}
+              </div>
+              {sidebarOpen && (
+                <svg
+                  className={`w-4 h-4 transition-transform ${
+                    stockMenuOpen ? "rotate-180" : ""
+                  }`}
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M19 9l-7 7-7-7"
+                  />
+                </svg>
+              )}
+            </button>
+            
+            {/* Submenu */}
+            {sidebarOpen && stockMenuOpen && (
+              <div className="ml-4 space-y-1 border-l-2 border-orange-200 pl-2">
+                {stockSubMenu.map((subItem) => (
+                  <Link
+                    key={subItem.path}
+                    to={subItem.path}
+                    className={`block px-4 py-2 rounded-lg text-sm transition-all ${
+                      location.pathname === subItem.path
+                        ? "bg-orange-100 text-orange-700 font-medium"
+                        : "text-gray-600 hover:bg-orange-50"
+                    }`}
+                  >
+                    {subItem.label}
+                  </Link>
+                ))}
+              </div>
+            )}
+          </div>
         </nav>
 
         <div className="absolute bottom-0 left-0 right-0 p-4 border-t">
