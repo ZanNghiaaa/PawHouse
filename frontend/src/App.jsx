@@ -22,6 +22,9 @@ import {
   AdminProductDetailPage,
   AdminCategoriesPage,
   AdminPostsPage,
+  CreateStockEntryPage,
+  StockListPage,
+  WarehousesPage,
 } from "./pages";
 import ChangePasswordPage from "./pages/ChangePasswordPage";
 
@@ -65,6 +68,9 @@ export default function App() {
         />
         <Route path="/quan-tri/danh-muc" element={<AdminCategoriesPage />} />
         <Route path="/quan-tri/cong-dong" element={<AdminPostsPage />} />
+        <Route path="/quan-tri/ton-kho" element={<StockListPage />} />
+        <Route path="/quan-tri/nhap-kho" element={<CreateStockEntryPage />} />
+        <Route path="/quan-tri/kho" element={<WarehousesPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </>
