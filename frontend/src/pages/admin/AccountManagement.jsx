@@ -152,8 +152,6 @@ const AccountManagement = () => {
                                     <SelectItem value="all">All Roles</SelectItem>
                                     <SelectItem value={AccountRole.USER}>User</SelectItem>
                                     <SelectItem value={AccountRole.ADMIN}>Admin</SelectItem>
-                                    <SelectItem value={AccountRole.STAFF}>Staff</SelectItem>
-                                    <SelectItem value={AccountRole.VETERINARIAN}>Veterinarian</SelectItem>
                                 </SelectContent>
                             </Select>
                         </div>

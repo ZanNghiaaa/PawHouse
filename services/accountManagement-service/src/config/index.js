@@ -5,7 +5,7 @@ module.exports = {
   mongoUri: process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/pawcare',
 
   jwt: {
-    secret: process.env.JWT_SECRET || 'pawhouse_jwt_secret_2026_change_in_production',
+    secret: process.env.JWT_SECRET || 'pawhouse_dev_secret',
     expiresIn: process.env.JWT_EXPIRES || '7d'
   },
 

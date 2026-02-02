@@ -6,3 +6,5 @@ export { default as AdminPostsPage } from "./AdminPostsPage";
 export { default as CreateStockEntryPage } from "./CreateStockEntryPage";
 export { default as StockListPage } from "./StockListPage";
 export { default as WarehousesPage } from "./WarehousesPage";
+export { default as AccountManagementPage } from "./AccountManagement";
+

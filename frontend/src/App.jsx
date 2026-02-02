@@ -1,3 +1,4 @@
+import { ToastContainer } from "react-toastify";
 import { useEffect } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 
@@ -25,6 +26,7 @@ import {
   CreateStockEntryPage,
   StockListPage,
   WarehousesPage,
+  AccountManagementPage,
 } from "./pages";
 import ChangePasswordPage from "./pages/ChangePasswordPage";
 
@@ -42,6 +44,17 @@ export default function App() {
   return (
     <>
       <ScrollToTop />
+      <ToastContainer
+        position="top-right"
+        autoClose={3000}
+        hideProgressBar={false}
+        newestOnTop={false}
+        closeOnClick
+        rtl={false}
+        pauseOnFocusLoss
+        draggable
+        pauseOnHover
+      />
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/login" element={<AuthPage />} />
@@ -71,6 +84,7 @@ export default function App() {
         <Route path="/quan-tri/ton-kho" element={<StockListPage />} />
         <Route path="/quan-tri/nhap-kho" element={<CreateStockEntryPage />} />
         <Route path="/quan-tri/kho" element={<WarehousesPage />} />
+        <Route path="/quan-tri/khach-hang" element={<AccountManagementPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </>

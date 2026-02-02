@@ -41,18 +41,6 @@ const AssignRoleDialog = ({ account, onClose, onAssign }) => {
             icon: Crown,
             description: 'Full access to all features and settings',
         },
-        {
-            value: AccountRole.STAFF,
-            label: 'Staff',
-            icon: Users,
-            description: 'Staff member with extended permissions',
-        },
-        {
-            value: AccountRole.VETERINARIAN,
-            label: 'Veterinarian',
-            icon: Stethoscope,
-            description: 'Medical professional with specialized access',
-        },
     ];
 
     return (
