@@ -87,6 +87,11 @@ export default defineConfig({
         target: 'http://localhost:5003',
         changeOrigin: true
       },
+      // Account Management routes → account-management-service (port 5005)
+      '/api/admin/account-management': {
+        target: 'http://localhost:5005',
+        changeOrigin: true
+      },
       // Other routes → backend (port 5000)
       '/api': {
         target: 'http://localhost:5000',
