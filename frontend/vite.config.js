@@ -17,13 +17,45 @@ export default defineConfig({
   build: {
     rollupOptions: {
       output: {
-        manualChunks: {
-          'react-vendor': ['react', 'react-dom', 'react-router-dom'],
-          'ui-vendor': ['lucide-react']
+        manualChunks: (id) => {
+          // React và routing libraries
+          if (id.includes('node_modules/react') || 
+              id.includes('node_modules/react-dom') || 
+              id.includes('node_modules/react-router-dom')) {
+            return 'react-vendor';
+          }
+          
+          // UI libraries (icons, toast, etc.)
+          if (id.includes('node_modules/lucide-react') ||
+              id.includes('node_modules/react-toastify')) {
+            return 'ui-vendor';
+          }
+          
+          // Utility libraries (lodash, etc.)
+          if (id.includes('node_modules/lodash')) {
+            return 'utils-vendor';
+          }
+          
+          // Admin components
+          if (id.includes('/src/pages/admin/') || 
+              id.includes('/src/components/admin/')) {
+            return 'admin-chunk';
+          }
+          
+          // User components
+          if (id.includes('/src/pages/') && 
+              !id.includes('/src/pages/admin/')) {
+            return 'user-pages';
+          }
+          
+          // Common components
+          if (id.includes('/src/components/')) {
+            return 'common-components';
+          }
         }
       }
     },
-    chunkSizeWarningLimit: 600,
+    chunkSizeWarningLimit: 1000,
     sourcemap: false,
     minify: 'terser',
     terserOptions: {
