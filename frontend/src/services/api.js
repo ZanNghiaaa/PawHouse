@@ -150,6 +150,8 @@ export const orderApi = {
   },
   getOrderDetail: (id) => api.get(`/orders/${id}`),
   cancelOrder: (id) => api.patch(`/orders/${id}/cancel`),
+  markPaymentAsPaid: (orderId) => api.patch(`/payments/order/${orderId}/mark-paid`),
+  getPaymentByOrder: (orderId) => api.get(`/payments/order/${orderId}`),
   // Admin only
   getAllOrders: (params) => {
     const queryParams = new URLSearchParams(params).toString();

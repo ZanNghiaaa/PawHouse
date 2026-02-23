@@ -276,24 +276,33 @@ export default function OrderDetailPage() {
                   Phương thức thanh toán
                 </h3>
                 <p className="text-sm text-gray-600">
-                  {order.payment_method === "vnpay"
-                    ? "Thanh toán qua VNPay"
-                    : "Thanh toán khi nhận hàng (COD)"}
+                  {order.payment?.method === 'vnpay'
+                    ? 'Thanh toán qua VNPay'
+                    : 'Thanh toán khi nhận hàng (COD)'}
                 </p>
                 <p className="text-sm text-gray-600 mt-1">
-                  Trạng thái:{" "}
+                  Trạng thái thanh toán:{' '}
                   <span
                     className={
-                      order.payment_status === "paid"
-                        ? "text-green-600"
-                        : "text-yellow-600"
+                      order.payment?.status === 'paid'
+                        ? 'text-green-600 font-medium'
+                        : order.payment?.status === 'failed'
+                        ? 'text-red-600 font-medium'
+                        : 'text-yellow-600 font-medium'
                     }
                   >
-                    {order.payment_status === "paid"
-                      ? "Đã thanh toán"
-                      : "Chưa thanh toán"}
+                    {order.payment?.status === 'paid'
+                      ? 'Đã thanh toán'
+                      : order.payment?.status === 'failed'
+                      ? 'Thất bại'
+                      : 'Chưa thanh toán'}
                   </span>
                 </p>
+                {order.payment?.paidAt && (
+                  <p className="text-xs text-gray-400 mt-1">
+                    Thanh toán lúc: {new Date(order.payment.paidAt).toLocaleString('vi-VN')}
+                  </p>
+                )}
               </div>
 
               {/* Order Note */}
