@@ -141,7 +141,7 @@ exports.getAllOrders = async (filters = {}, pagination = {}) => {
  * Get a single order by ID (includes payment info).
  */
 exports.getOrderById = async (orderId) => {
-  const order = await Order.findById(orderId).populate('items.variationId');
+  const order = await Order.findById(orderId);
   if (!order) return null;
   const payment = await Payment.findOne({ orderId: order._id });
   return { ...order.toObject(), payment: payment || null };
