@@ -138,7 +138,9 @@ export default function AdminCategoriesPage() {
   const filteredCategories = categories.filter((category) => {
     const matchesSearch =
       category.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      category.slug.toLowerCase().includes(searchTerm.toLowerCase());
+      category.slug.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (category.description &&
+        category.description.toLowerCase().includes(searchTerm.toLowerCase()));
 
     const matchesStatus =
       filterStatus === "" ||
@@ -202,9 +204,18 @@ export default function AdminCategoriesPage() {
                   type="text"
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  placeholder="Tìm kiếm theo tên hoặc slug..."
-                  className="w-full pl-12 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                  placeholder="Tìm kiếm theo tên, slug hoặc mô tả..."
+                  className="w-full pl-12 pr-12 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
                 />
+                {searchTerm && (
+                  <button
+                    onClick={() => setSearchTerm("")}
+                    className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition"
+                    title="Xóa tìm kiếm"
+                  >
+                    ✕
+                  </button>
+                )}
               </div>
             </div>
             <div>
@@ -219,6 +230,26 @@ export default function AdminCategoriesPage() {
               </select>
             </div>
           </div>
+
+          {/* Search Results Info */}
+          {(searchTerm || filterStatus) && (
+            <div className="mt-3 pt-3 border-t border-gray-200">
+              <p className="text-sm text-gray-600">
+                Tìm thấy{" "}
+                <span className="font-semibold text-orange-600">
+                  {filteredCategories.length}
+                </span>{" "}
+                kết quả
+                {searchTerm && (
+                  <span>
+                    {" "}
+                    cho từ khóa{" "}
+                    <span className="font-semibold">"{searchTerm}"</span>
+                  </span>
+                )}
+              </p>
+            </div>
+          )}
         </div>
 
         {/* Stats */}
@@ -259,12 +290,39 @@ export default function AdminCategoriesPage() {
         </div>
 
         {/* Table */}
-        <CategoryTable
-          categories={filteredCategories}
-          onEdit={handleEdit}
-          onDelete={handleDeleteClick}
-          onToggleStatus={handleToggleStatus}
-        />
+        {filteredCategories.length === 0 ? (
+          <div className="bg-white rounded-lg shadow-md p-12">
+            <div className="text-center">
+              <div className="text-6xl mb-4">🔍</div>
+              <h3 className="text-xl font-semibold text-gray-900 mb-2">
+                Không tìm thấy kết quả
+              </h3>
+              <p className="text-gray-600 mb-4">
+                {searchTerm || filterStatus
+                  ? "Không có danh mục nào phù hợp với điều kiện tìm kiếm"
+                  : "Chưa có danh mục nào"}
+              </p>
+              {(searchTerm || filterStatus) && (
+                <button
+                  onClick={() => {
+                    setSearchTerm("");
+                    setFilterStatus("");
+                  }}
+                  className="px-6 py-2 bg-orange-500 text-white rounded-lg hover:bg-orange-600 transition"
+                >
+                  Xóa bộ lọc
+                </button>
+              )}
+            </div>
+          </div>
+        ) : (
+          <CategoryTable
+            categories={filteredCategories}
+            onEdit={handleEdit}
+            onDelete={handleDeleteClick}
+            onToggleStatus={handleToggleStatus}
+          />
+        )}
 
         {/* Form Modal */}
         {showForm && (
