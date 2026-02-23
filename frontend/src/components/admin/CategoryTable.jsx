@@ -107,7 +107,7 @@ export default function CategoryTable({
                       ✏️
                     </button>
                     <button
-                      onClick={() => onDelete(category._id)}
+                      onClick={() => onDelete(category)}
                       className="text-red-600 hover:text-red-900 transition-colors"
                       title="Xóa"
                     >

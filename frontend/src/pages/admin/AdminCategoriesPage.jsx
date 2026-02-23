@@ -2,6 +2,8 @@ import { useState, useEffect } from "react";
 import { AdminLayout } from "../../components/admin";
 import CategoryTable from "../../components/admin/CategoryTable";
 import CategoryForm from "../../components/admin/CategoryForm";
+import DeleteCategoryModal from "../../components/admin/DeleteCategoryModal";
+import Toast from "../../components/layout/Toast";
 import { categoryApi } from "../../services/api";
 
 export default function AdminCategoriesPage() {
@@ -12,10 +14,21 @@ export default function AdminCategoriesPage() {
   const [error, setError] = useState(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [filterStatus, setFilterStatus] = useState("");
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [categoryToDelete, setCategoryToDelete] = useState(null);
+  const [toasts, setToasts] = useState([]);
 
   useEffect(() => {
     loadCategories();
   }, []);
+
+  const addToast = (message, type = "success") => {
+    const id = Date.now();
+    setToasts((prev) => [...prev, { id, message, type }]);
+    setTimeout(() => {
+      setToasts((prev) => prev.filter((toast) => toast.id !== id));
+    }, 3000);
+  };
 
   const loadCategories = async () => {
     try {
@@ -40,15 +53,28 @@ export default function AdminCategoriesPage() {
     setShowForm(true);
   };
 
-  const handleDelete = async (categoryId) => {
-    if (!confirm("Bạn có chắc chắn muốn xóa danh mục này?")) return;
+  const handleDelete = (category) => {
+    setCategoryToDelete(category);
+    setShowDeleteModal(true);
+  };
 
+  const handleDeleteConfirm = async (categoryId) => {
     try {
       await categoryApi.delete(categoryId);
       setCategories(categories.filter((c) => c._id !== categoryId));
+      setShowDeleteModal(false);
+      setCategoryToDelete(null);
+      addToast("✅ Xóa danh mục thành công!", "success");
     } catch (err) {
-      alert("Lỗi khi xóa danh mục: " + err.message);
+      const errorMessage = err.response?.data?.error || err.message || "Lỗi khi xóa danh mục";
+      addToast(`❌ ${errorMessage}`, "error");
+      throw err; // Re-throw to let modal handle the error
     }
+  };
+
+  const handleDeleteCancel = () => {
+    setShowDeleteModal(false);
+    setCategoryToDelete(null);
   };
 
   const handleFormSubmit = async (formData) => {
@@ -238,6 +264,27 @@ export default function AdminCategoriesPage() {
             onCancel={handleFormCancel}
           />
         )}
+
+        {/* Delete Modal */}
+        {showDeleteModal && categoryToDelete && (
+          <DeleteCategoryModal
+            category={categoryToDelete}
+            onConfirm={handleDeleteConfirm}
+            onCancel={handleDeleteCancel}
+          />
+        )}
+
+        {/* Toast Notifications */}
+        {toasts.map((toast) => (
+          <Toast
+            key={toast.id}
+            message={toast.message}
+            type={toast.type}
+            onClose={() =>
+              setToasts((prev) => prev.filter((t) => t.id !== toast.id))
+            }
+          />
+        ))}
       </div>
     </AdminLayout>
   );
