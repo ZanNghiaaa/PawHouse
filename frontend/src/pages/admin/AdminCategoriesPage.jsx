@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { AdminLayout } from "../../components/admin";
 import CategoryTable from "../../components/admin/CategoryTable";
 import CategoryForm from "../../components/admin/CategoryForm";
+import Toast from "../../components/layout/Toast";
 import { categoryApi } from "../../services/api";
 
 export default function AdminCategoriesPage() {
@@ -12,6 +13,9 @@ export default function AdminCategoriesPage() {
   const [error, setError] = useState(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [filterStatus, setFilterStatus] = useState("");
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [categoryToDelete, setCategoryToDelete] = useState(null);
+  const [toasts, setToasts] = useState([]);
 
   useEffect(() => {
     loadCategories();
@@ -40,15 +44,43 @@ export default function AdminCategoriesPage() {
     setShowForm(true);
   };
 
-  const handleDelete = async (categoryId) => {
-    if (!confirm("Bạn có chắc chắn muốn xóa danh mục này?")) return;
+  const addToast = (message, type = "success") => {
+    const id = Date.now();
+    setToasts((prev) => [...prev, { id, message, type }]);
+    setTimeout(() => {
+      setToasts((prev) => prev.filter((toast) => toast.id !== id));
+    }, 4000);
+  };
+
+  const removeToast = (id) => {
+    setToasts((prev) => prev.filter((toast) => toast.id !== id));
+  };
+
+  const handleDeleteClick = (categoryId) => {
+    const category = categories.find((c) => c._id === categoryId);
+    setCategoryToDelete(category);
+    setShowDeleteModal(true);
+  };
+
+  const handleDeleteConfirm = async () => {
+    if (!categoryToDelete) return;
 
     try {
-      await categoryApi.delete(categoryId);
-      setCategories(categories.filter((c) => c._id !== categoryId));
+      await categoryApi.delete(categoryToDelete._id);
+      setCategories(categories.filter((c) => c._id !== categoryToDelete._id));
+      addToast("Xóa danh mục thành công!", "success");
+      setShowDeleteModal(false);
+      setCategoryToDelete(null);
     } catch (err) {
-      alert("Lỗi khi xóa danh mục: " + err.message);
+      addToast("Lỗi khi xóa danh mục: " + err.message, "error");
+      setShowDeleteModal(false);
+      setCategoryToDelete(null);
     }
+  };
+
+  const handleDeleteCancel = () => {
+    setShowDeleteModal(false);
+    setCategoryToDelete(null);
   };
 
   const handleFormSubmit = async (formData) => {
@@ -57,8 +89,8 @@ export default function AdminCategoriesPage() {
         const updated = await categoryApi.update(editingCategory._id, formData);
         setCategories(
           categories.map((c) =>
-            c._id === editingCategory._id ? updated.category || updated : c
-          )
+            c._id === editingCategory._id ? updated.category || updated : c,
+          ),
         );
       } else {
         const created = await categoryApi.create(formData);
@@ -80,20 +112,44 @@ export default function AdminCategoriesPage() {
   const handleToggleStatus = async (categoryId, currentStatus) => {
     try {
       const category = categories.find((c) => c._id === categoryId);
-      if (!category) return;
+      if (!category) {
+        console.error("Category not found:", categoryId);
+        return;
+      }
 
-      const updated = await categoryApi.update(categoryId, {
-        ...category,
-        parentId: category.parentId?._id || category.parentId || null,
+      // Validate required fields before sending
+      if (!category.name || !category.slug) {
+        console.error("Missing required fields:", {
+          name: category.name,
+          slug: category.slug,
+        });
+        alert("Lỗi: Thiếu thông tin bắt buộc (name hoặc slug)");
+        return;
+      }
+
+      const updateData = {
+        name: category.name,
+        slug: category.slug,
+        description: category.description || "",
         isActive: !currentStatus,
-      });
+      };
+
+      // Only include parentId if it exists
+      if (category.parentId) {
+        updateData.parentId = category.parentId._id || category.parentId;
+      }
+
+      console.log("Updating category:", categoryId, updateData);
+
+      const updated = await categoryApi.update(categoryId, updateData);
 
       setCategories(
         categories.map((c) =>
-          c._id === categoryId ? updated.category || updated : c
-        )
+          c._id === categoryId ? updated.category || updated : c,
+        ),
       );
     } catch (err) {
+      console.error("Toggle status error:", err);
       alert("Lỗi khi cập nhật trạng thái: " + err.message);
     }
   };
@@ -225,7 +281,7 @@ export default function AdminCategoriesPage() {
         <CategoryTable
           categories={filteredCategories}
           onEdit={handleEdit}
-          onDelete={handleDelete}
+          onDelete={handleDeleteClick}
           onToggleStatus={handleToggleStatus}
         />
 
@@ -238,6 +294,58 @@ export default function AdminCategoriesPage() {
             onCancel={handleFormCancel}
           />
         )}
+
+        {/* Delete Confirmation Modal */}
+        {showDeleteModal && (
+          <div className="fixed inset-0 flex items-center justify-center z-50 p-4">
+            <div
+              className="bg-white rounded-2xl shadow-2xl w-full max-w-md animate-fade-in border-2 border-gray-200"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="p-6">
+                <div className="flex items-center justify-center w-16 h-16 mx-auto bg-red-100 rounded-full mb-4">
+                  <span className="text-3xl">⚠️</span>
+                </div>
+                <h3 className="text-xl font-bold text-gray-900 text-center mb-2">
+                  Xác nhận xóa danh mục
+                </h3>
+                <p className="text-gray-600 text-center mb-6">
+                  Bạn có chắc chắn muốn xóa danh mục{" "}
+                  <span className="font-semibold text-gray-900">
+                    "{categoryToDelete?.name}"
+                  </span>
+                  ? Hành động này không thể hoàn tác.
+                </p>
+                <div className="flex gap-3">
+                  <button
+                    onClick={handleDeleteCancel}
+                    className="flex-1 px-4 py-2.5 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition font-medium"
+                  >
+                    Hủy
+                  </button>
+                  <button
+                    onClick={handleDeleteConfirm}
+                    className="flex-1 px-4 py-2.5 bg-red-500 text-white rounded-lg hover:bg-red-600 transition font-medium"
+                  >
+                    Xóa
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Toast Notifications */}
+        <div className="fixed top-4 right-4 z-50 space-y-2">
+          {toasts.map((toast) => (
+            <Toast
+              key={toast.id}
+              message={toast.message}
+              type={toast.type}
+              onClose={() => removeToast(toast.id)}
+            />
+          ))}
+        </div>
       </div>
     </AdminLayout>
   );

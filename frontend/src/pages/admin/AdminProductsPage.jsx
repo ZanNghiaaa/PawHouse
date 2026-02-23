@@ -3,6 +3,7 @@ import { AdminLayout } from "../../components/admin";
 import ProductTable from "../../components/admin/ProductTable";
 import ProductForm from "../../components/admin/ProductForm";
 import { productApi } from "../../services/api";
+import Toast from "../../components/layout/Toast";
 
 export default function AdminProductsPage() {
   const [products, setProducts] = useState([]);
@@ -14,10 +15,24 @@ export default function AdminProductsPage() {
   const [searchTerm, setSearchTerm] = useState("");
   const [filterCategory, setFilterCategory] = useState("");
   const [filterStatus, setFilterStatus] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 10;
+  const [toasts, setToasts] = useState([]);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [productToDelete, setProductToDelete] = useState(null);
 
   useEffect(() => {
     loadData();
   }, []);
+
+  const addToast = (type, title, message) => {
+    const newToast = { id: Date.now(), type, title, message };
+    setToasts((prev) => [...prev, newToast]);
+  };
+
+  const removeToast = (id) => {
+    setToasts((prev) => prev.filter((toast) => toast.id !== id));
+  };
 
   const loadData = async () => {
     try {
@@ -31,11 +46,11 @@ export default function AdminProductsPage() {
       console.log("Raw productsData:", productsData);
       console.log(
         "First product:",
-        productsData.products?.[0] || productsData?.[0]
+        productsData.products?.[0] || productsData?.[0],
       );
       console.log(
         "First product images:",
-        productsData.products?.[0]?.images || productsData?.[0]?.images
+        productsData.products?.[0]?.images || productsData?.[0]?.images,
       );
 
       setProducts(productsData.products || productsData || []);
@@ -58,15 +73,29 @@ export default function AdminProductsPage() {
     setShowForm(true);
   };
 
-  const handleDelete = async (productId) => {
-    if (!confirm("Bạn có chắc chắn muốn xóa sản phẩm này?")) return;
+  const handleDeleteClick = (product) => {
+    setProductToDelete(product);
+    setShowDeleteModal(true);
+  };
+
+  const handleDeleteConfirm = async () => {
+    if (!productToDelete) return;
 
     try {
-      await productApi.delete(productId);
-      setProducts(products.filter((p) => p._id !== productId));
+      await productApi.delete(productToDelete._id);
+      setProducts(products.filter((p) => p._id !== productToDelete._id));
+      addToast("success", "Thành công!", "Đã xóa sản phẩm thành công");
     } catch (err) {
-      alert("Lỗi khi xóa sản phẩm: " + err.message);
+      addToast("error", "Lỗi!", "Không thể xóa sản phẩm: " + err.message);
+    } finally {
+      setShowDeleteModal(false);
+      setProductToDelete(null);
     }
+  };
+
+  const handleDeleteCancel = () => {
+    setShowDeleteModal(false);
+    setProductToDelete(null);
   };
 
   const handleFormSubmit = async (formData) => {
@@ -76,18 +105,21 @@ export default function AdminProductsPage() {
         const updated = await productApi.update(editingProduct._id, formData);
         setProducts(
           products.map((p) =>
-            p._id === editingProduct._id ? updated.product || updated : p
-          )
+            p._id === editingProduct._id ? updated.product || updated : p,
+          ),
         );
+        addToast("success", "Thành công!", "Đã cập nhật sản phẩm thành công");
       } else {
         console.log("Creating product:", formData);
         const created = await productApi.create(formData);
         setProducts([created.product || created, ...products]);
+        addToast("success", "Thành công!", "Đã thêm sản phẩm mới thành công");
       }
       setShowForm(false);
       setEditingProduct(null);
     } catch (err) {
       console.error("Form submit error:", err);
+      addToast("error", "Lỗi!", err.message || "Không thể lưu sản phẩm");
       throw err;
     }
   };
@@ -113,7 +145,7 @@ export default function AdminProductsPage() {
         description: product.description,
         brand: product.brand,
         categoryIds: product.categoryIds?.map((cat) =>
-          typeof cat === "string" ? cat : cat._id
+          typeof cat === "string" ? cat : cat._id,
         ),
         images: product.images || [],
         isActive: !currentStatus,
@@ -121,8 +153,8 @@ export default function AdminProductsPage() {
 
       setProducts(
         products.map((p) =>
-          p._id === productId ? { ...p, isActive: !currentStatus } : p
-        )
+          p._id === productId ? { ...p, isActive: !currentStatus } : p,
+        ),
       );
     } catch (err) {
       alert("Lỗi khi cập nhật trạng thái: " + err.message);
@@ -140,7 +172,7 @@ export default function AdminProductsPage() {
       product.categoryIds?.some((id) =>
         typeof id === "string"
           ? id === filterCategory
-          : id._id === filterCategory
+          : id._id === filterCategory,
       );
 
     const matchStatus =
@@ -150,6 +182,17 @@ export default function AdminProductsPage() {
 
     return matchSearch && matchCategory && matchStatus;
   });
+
+  // Tính toán phân trang
+  const totalPages = Math.ceil(filteredProducts.length / itemsPerPage);
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const endIndex = startIndex + itemsPerPage;
+  const paginatedProducts = filteredProducts.slice(startIndex, endIndex);
+
+  // Reset về trang 1 khi filter thay đổi
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchTerm, filterCategory, filterStatus]);
 
   if (loading) {
     return (
@@ -243,11 +286,16 @@ export default function AdminProductsPage() {
 
         {/* Product Table */}
         <ProductTable
-          products={filteredProducts}
+          products={paginatedProducts}
           categories={categories}
           onEdit={handleEdit}
-          onDelete={handleDelete}
+          onDelete={handleDeleteClick}
           onToggleStatus={handleToggleStatus}
+          currentPage={currentPage}
+          totalPages={totalPages}
+          totalItems={filteredProducts.length}
+          itemsPerPage={itemsPerPage}
+          onPageChange={setCurrentPage}
         />
 
         {/* Product Form Modal */}
@@ -259,6 +307,71 @@ export default function AdminProductsPage() {
             onCancel={handleFormCancel}
           />
         )}
+
+        {/* Delete Confirmation Modal */}
+        {showDeleteModal && productToDelete && (
+          <div className="fixed inset-0 flex items-center justify-center z-50">
+            <div className="bg-white rounded-lg shadow-2xl max-w-md w-full mx-4 animate-fade-in border-2 border-gray-200">
+              <div className="p-6">
+                <div className="flex items-center justify-center w-12 h-12 mx-auto bg-red-100 rounded-full mb-4">
+                  <svg
+                    className="w-6 h-6 text-red-600"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth="2"
+                      d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+                    />
+                  </svg>
+                </div>
+                <h3 className="text-xl font-bold text-gray-900 text-center mb-2">
+                  Xác nhận xóa sản phẩm
+                </h3>
+                <p className="text-gray-600 text-center mb-6">
+                  Bạn có chắc chắn muốn xóa sản phẩm{" "}
+                  <strong className="text-gray-900">
+                    {productToDelete.name}
+                  </strong>
+                  ?
+                  <br />
+                  <span className="text-sm text-red-600">
+                    Hành động này không thể hoàn tác.
+                  </span>
+                </p>
+                <div className="flex gap-3">
+                  <button
+                    onClick={handleDeleteCancel}
+                    className="flex-1 px-4 py-2.5 bg-gray-200 text-gray-800 rounded-lg hover:bg-gray-300 font-medium transition-colors"
+                  >
+                    Hủy
+                  </button>
+                  <button
+                    onClick={handleDeleteConfirm}
+                    className="flex-1 px-4 py-2.5 bg-red-600 text-white rounded-lg hover:bg-red-700 font-medium transition-colors"
+                  >
+                    Xóa
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Toast Notifications */}
+        {toasts.map((toast, index) => (
+          <Toast
+            key={toast.id}
+            type={toast.type}
+            title={toast.title}
+            message={toast.message}
+            onClose={() => removeToast(toast.id)}
+            index={index}
+          />
+        ))}
       </div>
     </AdminLayout>
   );
