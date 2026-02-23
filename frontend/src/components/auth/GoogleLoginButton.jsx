@@ -24,7 +24,7 @@ export default function GoogleLoginButton({ onSuccess, onError, disabled }) {
   const tokenClientRef = useRef(null)
 
   useEffect(() => {
-    if (!GOOGLE_CLIENT_ID) {
+    if (!GOOGLE_CLIENT_ID) { 
       console.error('VITE_GOOGLE_CLIENT_ID is not configured')
       return
     }
@@ -34,7 +34,7 @@ export default function GoogleLoginButton({ onSuccess, onError, disabled }) {
         setTimeout(initializeGoogle, 100)
         return
       }
-
+//pop up google login
       tokenClientRef.current = window.google.accounts.oauth2.initTokenClient({
         client_id: GOOGLE_CLIENT_ID,
         scope: 'email profile',

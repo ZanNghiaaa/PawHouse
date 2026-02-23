@@ -24,7 +24,7 @@ exports.resendOtp = async (req, res, next) => {
     res.json(result);
   } catch (err) {
     next(err);
-  }
+  } 
 };
 
 exports.login = async (req, res, next) => {
@@ -74,7 +74,7 @@ exports.updateProfile = async (req, res, next) => {
       req.body.avatarUrl = `/uploads/avatars/${filename}`;
     }
     
-    const result = await authService.updateProfile(req.user, req.body);
+    const result = await authService.updateProfile(req.user, req.body); 
     res.json({ message: 'Cập nhật thông tin thành công', ...result });
   } catch (err) {
     next(err);
@@ -178,7 +178,7 @@ exports.revokeSession = async (req, res, next) => {
   }
 };
 
-exports.changePassword = async (req, res, next) => {
+exports.changePassword = async (req, res, next) => { 
   try {
     const result = await authService.changePassword(req.user._id, req.body);
     res.json(result);

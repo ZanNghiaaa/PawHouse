@@ -151,7 +151,7 @@ export default function EditProfilePage() {
 
         responseData = await authApi.updateProfile(formData)
       } else {
-        // Update with JSON data
+        // Update with JSON data 
         responseData = await authApi.updateProfile({
           fullName: form.fullName,
           phone: form.phone || undefined,

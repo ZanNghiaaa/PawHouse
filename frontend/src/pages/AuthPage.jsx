@@ -972,7 +972,7 @@ export default function AuthPage() {
                       
                       showToast(message, 'success')
                       setTimeout(() => {
-                        if (user.isAdmin) {
+                        if (user.isAdmin) { 
                           navigate('/quan-tri')
                         } else {
                           navigate('/')

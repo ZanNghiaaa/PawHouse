@@ -20,7 +20,7 @@ function extractDeviceInfo(userAgent, ip) {
   else if (/Mac OS X/i.test(ua)) os = 'MacOS';
   else if (/Linux/i.test(ua)) os = 'Linux';
   else if (/Android/i.test(ua)) os = 'Android';
-  else if (/iOS|iPhone|iPad/i.test(ua)) os = 'iOS';
+  else if (/iOS|iPhone|iPad/i.test(ua)) os = 'iOS'; 
 
   // Detect Browser
   if (/Edg/i.test(ua)) browser = 'Edge';
