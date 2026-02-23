@@ -30,9 +30,9 @@ const orderSchema = new mongoose.Schema({
   addressSnapshot: {
     fullName: { type: String, required: true },
     phone: { type: String, required: true },
-    city: { type: String, required: true },
-    district: { type: String, required: true },
-    ward: { type: String },
+    city: { type: String, default: '' },
+    district: { type: String, default: '' },
+    ward: { type: String, default: '' },
     addressLine: { type: String, required: true }
   },
 

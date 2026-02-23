@@ -1,27 +1,14 @@
-// TODO: Implement payment logic
-
-exports.createVNPayPayment = async (req, res, next) => {
-  try {
-    // TODO: Create VNPay payment URL
-    res.json({ message: 'Create VNPay payment - TODO' });
-  } catch (error) {
-    next(error);
-  }
-};
+const paymentService = require('../services/payment.service');
+const Payment = require('../models/Payment');
 
 exports.createCashPayment = async (req, res, next) => {
   try {
-    // TODO: Create cash payment
-    res.json({ message: 'Create cash payment - TODO' });
-  } catch (error) {
-    next(error);
-  }
-};
-
-exports.vnpayCallback = async (req, res, next) => {
-  try {
-    // TODO: Handle VNPay callback
-    res.json({ message: 'VNPay callback - TODO' });
+    const { orderId, amount } = req.body;
+    if (!orderId || !amount) {
+      return res.status(400).json({ success: false, message: 'Missing orderId or amount' });
+    }
+    const payment = await paymentService.createCashPayment(orderId, amount);
+    return res.status(201).json({ success: true, data: payment });
   } catch (error) {
     next(error);
   }
@@ -29,8 +16,9 @@ exports.vnpayCallback = async (req, res, next) => {
 
 exports.getPaymentById = async (req, res, next) => {
   try {
-    // TODO: Get payment detail
-    res.json({ message: 'Get payment by ID - TODO' });
+    const payment = await Payment.findById(req.params.id);
+    if (!payment) return res.status(404).json({ success: false, message: 'Payment not found' });
+    return res.json({ success: true, data: payment });
   } catch (error) {
     next(error);
   }

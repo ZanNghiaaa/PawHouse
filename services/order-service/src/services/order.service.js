@@ -1,26 +1,160 @@
-// TODO: Implement order services
+const Order = require('../models/Order');
+const Payment = require('../models/Payment');
 
-exports.createOrder = async (userId, orderData) => {
-  // TODO: Business logic for creating order
-};
-
-exports.getMyOrders = async (userId, filters) => {
-  // TODO: Business logic for getting user's orders
-};
-
-exports.getAllOrders = async (filters, pagination) => {
-  // TODO: Business logic for getting all orders
-};
-
-exports.updateOrderStatus = async (orderId, status, updatedBy) => {
-  // TODO: Business logic for updating order status
-};
-
-exports.cancelOrder = async (orderId, userId) => {
-  // TODO: Business logic for canceling order
-};
-
+/**
+ * Generate a unique order code: ORD + base36 timestamp + 4 random chars
+ */
 exports.generateOrderCode = () => {
-  // TODO: Generate unique order code
-  return 'ORD' + Date.now();
+  const timestamp = Date.now().toString(36).toUpperCase();
+  const random = Math.random().toString(36).substring(2, 6).toUpperCase();
+  return `ORD${timestamp}${random}`;
+};
+
+/**
+ * Create a new order from checkout data.
+ * @param {string} userId
+ * @param {{ items, addressInfo, paymentMethod, note, shippingFee, discountAmount }} orderData
+ */
+exports.createOrder = async (userId, { items, addressInfo, paymentMethod, note, shippingFee, discountAmount }) => {
+  // Map incoming items into orderItem schema format
+  const orderItems = items.map(item => {
+    const unitPrice = Number(item.unitPrice || item.price || 0);
+    const quantity = Number(item.quantity) || 1;
+    return {
+      variationId: item.variationId || item.variation_id || item.product_id,
+      sku: item.sku || '',
+      productName: item.productName || item.name || 'Sản phẩm',
+      variationName: item.variationName || item.name || '',
+      unitPrice,
+      quantity,
+      lineTotal: unitPrice * quantity
+    };
+  });
+
+  // Financial calculations
+  const subtotal = orderItems.reduce((sum, item) => sum + item.lineTotal, 0);
+  const finalShippingFee = shippingFee != null ? Number(shippingFee) : 30000;
+  const finalDiscount = discountAmount != null ? Number(discountAmount) : 0;
+  const total = subtotal + finalShippingFee - finalDiscount;
+
+  // Build address snapshot
+  const addressSnapshot = {
+    fullName: addressInfo.fullName || addressInfo.name || '',
+    phone: addressInfo.phone || '',
+    city: addressInfo.city || addressInfo.province || '',
+    district: addressInfo.district || '',
+    ward: addressInfo.ward || '',
+    addressLine: addressInfo.addressLine || addressInfo.address || ''
+  };
+
+  const orderCode = exports.generateOrderCode();
+
+  // Persist the order
+  const order = new Order({
+    userId,
+    orderCode,
+    status: 'pending',
+    addressSnapshot,
+    shippingFee: finalShippingFee,
+    discountAmount: finalDiscount,
+    subtotal,
+    total,
+    note: note || '',
+    items: orderItems,
+    statusHistory: [{ from: null, to: 'pending', changedBy: userId, note: 'Đơn hàng được tạo' }]
+  });
+
+  await order.save();
+
+  // Always create a COD payment record
+  const payment = new Payment({
+    orderId: order._id,
+    method: 'cash',
+    status: 'pending',
+    amount: total
+  });
+
+  await payment.save();
+
+  return { order, payment };
+};
+
+/**
+ * Get orders for a specific user with optional filters.
+ * @param {string} userId
+ * @param {{ status?, page?, limit? }} filters
+ */
+exports.getMyOrders = async (userId, filters = {}) => {
+  const { status, page = 1, limit = 10 } = filters;
+  const query = { userId };
+  if (status) query.status = status;
+
+  const skip = (page - 1) * limit;
+  const [orders, total] = await Promise.all([
+    Order.find(query).sort({ createdAt: -1 }).skip(skip).limit(Number(limit)),
+    Order.countDocuments(query)
+  ]);
+
+  return { orders, total, page: Number(page), limit: Number(limit) };
+};
+
+/**
+ * Get all orders (admin) with optional filters and pagination.
+ */
+exports.getAllOrders = async (filters = {}, pagination = {}) => {
+  const { status, userId } = filters;
+  const { page = 1, limit = 20 } = pagination;
+  const query = {};
+  if (status) query.status = status;
+  if (userId) query.userId = userId;
+
+  const skip = (page - 1) * limit;
+  const [orders, total] = await Promise.all([
+    Order.find(query).sort({ createdAt: -1 }).skip(skip).limit(Number(limit)),
+    Order.countDocuments(query)
+  ]);
+
+  return { orders, total, page: Number(page), limit: Number(limit) };
+};
+
+/**
+ * Get a single order by ID.
+ */
+exports.getOrderById = async (orderId) => {
+  return Order.findById(orderId).populate('items.variationId');
+};
+
+/**
+ * Update the status of an order (admin/staff).
+ */
+exports.updateOrderStatus = async (orderId, status, updatedBy) => {
+  const order = await Order.findById(orderId);
+  if (!order) throw Object.assign(new Error('Không tìm thấy đơn hàng'), { status: 404 });
+
+  order.statusHistory.push({ from: order.status, to: status, changedBy: updatedBy });
+  order.status = status;
+  await order.save();
+  return order;
+};
+
+/**
+ * Cancel an order (customer or admin).
+ */
+exports.cancelOrder = async (orderId, userId) => {
+  const order = await Order.findById(orderId);
+  if (!order) throw Object.assign(new Error('Không tìm thấy đơn hàng'), { status: 404 });
+
+  const cancellableStatuses = ['pending', 'confirmed'];
+  if (!cancellableStatuses.includes(order.status)) {
+    throw Object.assign(new Error('Không thể huỷ đơn hàng ở trạng thái này'), { status: 400 });
+  }
+
+  order.statusHistory.push({ from: order.status, to: 'cancelled', changedBy: userId, note: 'Khách huỷ đơn' });
+  order.status = 'cancelled';
+  await order.save();
+
+  // Mark payment as failed if pending
+  await Payment.updateMany({ orderId: order._id, status: 'pending' }, { status: 'failed' });
+
+  return order;
 };

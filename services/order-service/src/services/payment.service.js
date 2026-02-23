@@ -1,17 +1,21 @@
-// TODO: Implement payment services
+const Payment = require('../models/Payment');
 
-exports.createVNPayPayment = async (orderId, amount) => {
-  // TODO: Business logic for VNPay payment
-};
-
+/**
+ * Create (or return existing) a cash/COD payment record for an order.
+ */
 exports.createCashPayment = async (orderId, amount) => {
-  // TODO: Business logic for cash payment
+  const existing = await Payment.findOne({ orderId, method: 'cash' });
+  if (existing) return existing;
+  return Payment.create({ orderId, method: 'cash', status: 'pending', amount });
 };
 
-exports.verifyVNPayCallback = (queryParams) => {
-  // TODO: Verify VNPay signature
-};
-
+/**
+ * Update a payment record's status.
+ */
 exports.updatePaymentStatus = async (paymentId, status) => {
-  // TODO: Update payment status
+  return Payment.findByIdAndUpdate(
+    paymentId,
+    { status, ...(status === 'paid' ? { paidAt: new Date() } : {}) },
+    { new: true }
+  );
 };

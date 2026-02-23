@@ -22,7 +22,6 @@ export default function CheckoutPage() {
     district: "",
     ward: "",
     address: "",
-    payment_method: "cash",
     note: "",
   });
 
@@ -78,35 +77,32 @@ export default function CheckoutPage() {
     setLoading(true);
     try {
       const orderData = {
-        selectedItemIds: selectedItemIds,
-        promotionCode: promotion?.code || null,
-        shippingFee: null, // Will be calculated by backend
+        items: cartItems.map(item => ({
+          variationId: item.variation_id?._id || item.product_id?._id || item.product_id,
+          sku: item.product_id?.sku || '',
+          productName: item.product_id?.name || item.variation_id?.name || 'Sản phẩm',
+          variationName: item.variation_id?.name || '',
+          unitPrice: item.variation_id?.price ?? item.product_id?.price ?? 0,
+          quantity: item.quantity,
+          lineTotal: (item.variation_id?.price ?? item.product_id?.price ?? 0) * item.quantity
+        })),
+        paymentMethod: 'cash',
+        note: formData.note,
+        shippingFee: shippingFee,
+        discountAmount: discount,
         addressInfo: {
-          name: formData.name,
           fullName: formData.name,
           phone: formData.phone,
-          email: formData.email,
-          city: formData.city,
-          province: formData.city,
-          district: formData.district,
-          ward: formData.ward,
-          address: formData.address,
+          city: formData.city || '',
+          district: formData.district || '',
+          ward: formData.ward || '',
           addressLine: formData.address,
-          payment_method: formData.payment_method,
-          note: formData.note,
         },
       };
 
       const response = await orderApi.createOrder(orderData);
 
       if (response.success) {
-        // If VNPay, redirect to payment URL
-        if (response.data.paymentUrl) {
-          window.location.href = response.data.paymentUrl;
-          return;
-        }
-
-        // If cash, redirect to order detail
         setToast({
           type: "success",
           title: "Thành công!",
@@ -114,7 +110,8 @@ export default function CheckoutPage() {
         });
 
         setTimeout(() => {
-          navigate(`/don-hang/${response.data._id || response.data.order?._id}`);
+          const orderId = response.data?._id;
+          navigate(`/don-hang/${orderId}`);
         }, 1500);
       }
     } catch (err) {
@@ -122,7 +119,7 @@ export default function CheckoutPage() {
       setToast({
         type: "error",
         title: "Lỗi",
-        message: err.data?.message || "Không thể tạo đơn hàng. Vui lòng thử lại.",
+        message: err.message || "Không thể tạo đơn hàng. Vui lòng thử lại.",
       });
     } finally {
       setLoading(false);
@@ -131,7 +128,7 @@ export default function CheckoutPage() {
 
   const calculateSubtotal = () => {
     return cartItems.reduce(
-      (sum, item) => sum + (item.variation_id?.price || 0) * item.quantity,
+      (sum, item) => sum + (item.variation_id?.price ?? item.product_id?.price ?? 0) * item.quantity,
       0
     );
   };
@@ -270,29 +267,8 @@ export default function CheckoutPage() {
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   Phương thức thanh toán
                 </label>
-                <div className="space-y-2">
-                  <label className="flex items-center p-3 border rounded-lg cursor-pointer hover:bg-gray-50">
-                    <input
-                      type="radio"
-                      name="payment_method"
-                      value="cash"
-                      checked={formData.payment_method === "cash"}
-                      onChange={handleInputChange}
-                      className="mr-3"
-                    />
-                    <span>Thanh toán khi nhận hàng (COD)</span>
-                  </label>
-                  <label className="flex items-center p-3 border rounded-lg cursor-pointer hover:bg-gray-50">
-                    <input
-                      type="radio"
-                      name="payment_method"
-                      value="vnpay"
-                      checked={formData.payment_method === "vnpay"}
-                      onChange={handleInputChange}
-                      className="mr-3"
-                    />
-                    <span>Thanh toán qua VNPay</span>
-                  </label>
+                <div className="flex items-center p-3 border border-[#846551] rounded-lg bg-orange-50">
+                  <span className="text-[#846551] font-medium">💵 Thanh toán khi nhận hàng (COD)</span>
                 </div>
               </div>
 

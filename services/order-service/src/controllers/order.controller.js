@@ -1,9 +1,35 @@
-// TODO: Implement order management logic
+const orderService = require('../services/order.service');
 
 exports.createOrder = async (req, res, next) => {
   try {
-    // TODO: Create order from cart
-    res.json({ message: 'Create order - TODO' });
+    const userId = req.user?.userId || req.user?.id || req.user?._id;
+    const { items, addressInfo, paymentMethod, note, shippingFee, discountAmount } = req.body;
+
+    // Validate required fields
+    if (!items || !Array.isArray(items) || items.length === 0) {
+      return res.status(400).json({ success: false, message: 'Giỏ hàng trống' });
+    }
+    if (!addressInfo || !addressInfo.phone || !(addressInfo.addressLine || addressInfo.address)) {
+      return res.status(400).json({ success: false, message: 'Thiếu thông tin địa chỉ giao hàng' });
+    }
+
+    const result = await orderService.createOrder(userId, {
+      items,
+      addressInfo,
+      paymentMethod,
+      note,
+      shippingFee,
+      discountAmount
+    });
+
+    return res.status(201).json({
+      success: true,
+      message: 'Đặt hàng thành công',
+      data: {
+        ...result.order.toObject(),
+        payment: result.payment
+      }
+    });
   } catch (error) {
     next(error);
   }
@@ -11,8 +37,10 @@ exports.createOrder = async (req, res, next) => {
 
 exports.getMyOrders = async (req, res, next) => {
   try {
-    // TODO: Get user's orders
-    res.json({ message: 'Get my orders - TODO' });
+    const userId = req.user?.userId || req.user?.id || req.user?._id;
+    const { status, page, limit } = req.query;
+    const result = await orderService.getMyOrders(userId, { status, page, limit });
+    return res.json({ success: true, data: result });
   } catch (error) {
     next(error);
   }
@@ -20,8 +48,9 @@ exports.getMyOrders = async (req, res, next) => {
 
 exports.getAllOrders = async (req, res, next) => {
   try {
-    // TODO: Get all orders (admin)
-    res.json({ message: 'Get all orders - TODO' });
+    const { status, userId, page, limit } = req.query;
+    const result = await orderService.getAllOrders({ status, userId }, { page, limit });
+    return res.json({ success: true, data: result });
   } catch (error) {
     next(error);
   }
@@ -29,8 +58,9 @@ exports.getAllOrders = async (req, res, next) => {
 
 exports.searchOrders = async (req, res, next) => {
   try {
-    // TODO: Search orders
-    res.json({ message: 'Search orders - TODO' });
+    const { status, userId, page, limit } = req.query;
+    const result = await orderService.getAllOrders({ status, userId }, { page, limit });
+    return res.json({ success: true, data: result });
   } catch (error) {
     next(error);
   }
@@ -38,8 +68,9 @@ exports.searchOrders = async (req, res, next) => {
 
 exports.getOrderById = async (req, res, next) => {
   try {
-    // TODO: Get order detail
-    res.json({ message: 'Get order by ID - TODO' });
+    const order = await orderService.getOrderById(req.params.id);
+    if (!order) return res.status(404).json({ success: false, message: 'Không tìm thấy đơn hàng' });
+    return res.json({ success: true, data: order });
   } catch (error) {
     next(error);
   }
@@ -47,8 +78,12 @@ exports.getOrderById = async (req, res, next) => {
 
 exports.updateOrderStatus = async (req, res, next) => {
   try {
-    // TODO: Update order status
-    res.json({ message: 'Update order status - TODO' });
+    const updatedBy = req.user?.userId || req.user?.id || req.user?._id;
+    const { status } = req.body;
+    if (!status) return res.status(400).json({ success: false, message: 'Thiếu trạng thái mới' });
+
+    const order = await orderService.updateOrderStatus(req.params.id, status, updatedBy);
+    return res.json({ success: true, data: order });
   } catch (error) {
     next(error);
   }
@@ -56,8 +91,9 @@ exports.updateOrderStatus = async (req, res, next) => {
 
 exports.cancelOrder = async (req, res, next) => {
   try {
-    // TODO: Cancel order
-    res.json({ message: 'Cancel order - TODO' });
+    const userId = req.user?.userId || req.user?.id || req.user?._id;
+    const order = await orderService.cancelOrder(req.params.id, userId);
+    return res.json({ success: true, message: 'Đã huỷ đơn hàng', data: order });
   } catch (error) {
     next(error);
   }

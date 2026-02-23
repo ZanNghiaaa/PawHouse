@@ -124,6 +124,21 @@ export default defineConfig({
         target: 'http://localhost:5005',
         changeOrigin: true
       },
+      // Order routes → order-service (port 5006)
+      '/api/orders': {
+        target: 'http://localhost:5006',
+        changeOrigin: true
+      },
+      // Payment routes → order-service (port 5006)
+      '/api/payments': {
+        target: 'http://localhost:5006',
+        changeOrigin: true
+      },
+      // Wishlist routes → product-service (port 5002)
+      '/api/wishlist': {
+        target: 'http://localhost:5002',
+        changeOrigin: true
+      },
       // Other routes → backend (port 5000)
       '/api': {
         target: 'http://localhost:5000',
