@@ -53,8 +53,7 @@ export default function AdminCategoriesPage() {
     setShowForm(true);
   };
 
-  const handleDeleteClick = (categoryId) => {
-    const category = categories.find((c) => c._id === categoryId);
+  const handleDeleteClick = (category) => {
     setCategoryToDelete(category);
     setShowDeleteModal(true);
   };
@@ -67,7 +66,8 @@ export default function AdminCategoriesPage() {
       setCategoryToDelete(null);
       addToast("✅ Xóa danh mục thành công!", "success");
     } catch (err) {
-      const errorMessage = err.response?.data?.error || err.message || "Lỗi khi xóa danh mục";
+      const errorMessage =
+        err.response?.data?.error || err.message || "Lỗi khi xóa danh mục";
       addToast(`❌ ${errorMessage}`, "error");
       throw err; // Re-throw to let modal handle the error
     }
@@ -84,8 +84,8 @@ export default function AdminCategoriesPage() {
         const updated = await categoryApi.update(editingCategory._id, formData);
         setCategories(
           categories.map((c) =>
-            c._id === editingCategory._id ? updated.category || updated : c
-          )
+            c._id === editingCategory._id ? updated.category || updated : c,
+          ),
         );
       } else {
         const created = await categoryApi.create(formData);
@@ -109,19 +109,29 @@ export default function AdminCategoriesPage() {
       const category = categories.find((c) => c._id === categoryId);
       if (!category) return;
 
-      const updated = await categoryApi.update(categoryId, {
-        ...category,
-        parentId: category.parentId?._id || category.parentId || null,
+      const parentId = category.parentId?._id || category.parentId;
+      const updateData = {
+        name: category.name,
+        slug: category.slug,
+        description: category.description,
         isActive: !currentStatus,
-      });
+      };
+
+      // Only include parentId if it exists
+      if (parentId) {
+        updateData.parentId = parentId;
+      }
+
+      const updated = await categoryApi.update(categoryId, updateData);
 
       setCategories(
         categories.map((c) =>
-          c._id === categoryId ? updated.category || updated : c
-        )
+          c._id === categoryId ? updated.category || updated : c,
+        ),
       );
+      addToast("✅ Cập nhật trạng thái thành công!", "success");
     } catch (err) {
-      alert("Lỗi khi cập nhật trạng thái: " + err.message);
+      addToast(`❌ Lỗi khi cập nhật trạng thái: ${err.message}`, "error");
     }
   };
 

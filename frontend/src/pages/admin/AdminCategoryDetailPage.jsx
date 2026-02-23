@@ -102,13 +102,20 @@ export default function AdminCategoryDetailPage() {
 
   const handleToggleStatus = async () => {
     try {
-      await categoryApi.update(id, {
+      const parentId = category.parentId?._id || category.parentId;
+      const updateData = {
         name: category.name,
         slug: category.slug,
         description: category.description,
-        parentId: category.parentId?._id || category.parentId || null,
         isActive: !category.isActive,
-      });
+      };
+
+      // Only include parentId if it exists
+      if (parentId) {
+        updateData.parentId = parentId;
+      }
+
+      await categoryApi.update(id, updateData);
       setCategory({ ...category, isActive: !category.isActive });
       addToast(
         "success",

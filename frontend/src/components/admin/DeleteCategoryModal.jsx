@@ -2,15 +2,8 @@ import { useState } from "react";
 
 export default function DeleteCategoryModal({ category, onConfirm, onCancel }) {
   const [loading, setLoading] = useState(false);
-  const [deleteText, setDeleteText] = useState("");
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    
-    if (deleteText.toLowerCase() !== "delete") {
-      return;
-    }
-
+  const handleDelete = async () => {
     setLoading(true);
     try {
       await onConfirm(category._id);
@@ -21,115 +14,67 @@ export default function DeleteCategoryModal({ category, onConfirm, onCancel }) {
     }
   };
 
-  const isDeleteConfirmed = deleteText.toLowerCase() === "delete";
-
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md transform transition-all">
-        {/* Header */}
-        <div className="bg-gradient-to-r from-red-500 to-red-600 text-white p-6 rounded-t-2xl">
-          <div className="flex items-center gap-4">
-            <div className="text-5xl">⚠️</div>
-            <div>
-              <h2 className="text-2xl font-bold">Xóa danh mục</h2>
-              <p className="text-red-100 text-sm mt-1">
-                Hành động này không thể hoàn tác
-              </p>
-            </div>
-          </div>
-        </div>
-
+    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-[9999] p-4">
+      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md transform transition-all relative z-[10000]">
         {/* Content */}
-        <form onSubmit={handleSubmit} className="p-6 space-y-6">
-          {/* Category Info */}
-          <div className="bg-red-50 border-2 border-red-200 rounded-xl p-4">
-            <div className="flex items-start gap-3">
-              <div className="text-3xl flex-shrink-0">📁</div>
-              <div className="flex-1 min-w-0">
-                <h3 className="font-bold text-gray-900 text-lg truncate">
-                  {category.name}
-                </h3>
-                <p className="text-sm text-gray-600 font-mono truncate mt-1">
-                  {category.slug}
-                </p>
-                {category.description && (
-                  <p className="text-sm text-gray-500 mt-2 line-clamp-2">
-                    {category.description}
-                  </p>
-                )}
-              </div>
+        <div className="p-8 text-center space-y-6">
+          {/* Warning Icon */}
+          <div className="flex justify-center">
+            <div className="w-20 h-20 bg-red-100 rounded-full flex items-center justify-center">
+              <svg
+                className="w-10 h-10 text-red-600"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+                />
+              </svg>
             </div>
           </div>
 
-          {/* Warning */}
-          <div className="bg-yellow-50 border-l-4 border-yellow-400 p-4 rounded">
-            <div className="flex items-start gap-3">
-              <div className="text-2xl flex-shrink-0">⚠️</div>
-              <div className="flex-1">
-                <h4 className="font-semibold text-yellow-800 mb-2">
-                  Cảnh báo quan trọng:
-                </h4>
-                <ul className="text-sm text-yellow-700 space-y-1">
-                  <li>• Danh mục sẽ bị xóa vĩnh viễn</li>
-                  <li>• Không thể khôi phục sau khi xóa</li>
-                  <li>• Các sản phẩm thuộc danh mục này sẽ không bị xóa</li>
-                  <li>• Không thể xóa nếu có danh mục con</li>
-                </ul>
-              </div>
-            </div>
-          </div>
+          {/* Title */}
+          <h2 className="text-2xl font-bold text-gray-900">
+            Confirm category deletion
+          </h2>
 
-          {/* Confirmation Input */}
-          <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-2">
-              Để xác nhận, vui lòng nhập <span className="text-red-600 font-mono">DELETE</span>:
-            </label>
-            <input
-              type="text"
-              value={deleteText}
-              onChange={(e) => setDeleteText(e.target.value)}
-              placeholder="Nhập DELETE để xác nhận"
-              className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent font-mono"
-              disabled={loading}
-              autoFocus
-            />
-            {deleteText && !isDeleteConfirmed && (
-              <p className="text-sm text-red-500 mt-2">
-                ⚠️ Vui lòng nhập chính xác "DELETE"
-              </p>
-            )}
-          </div>
+          {/* Message */}
+          <p className="text-gray-600">
+            Are you sure you want to delete{" "}
+            <span className="font-bold text-gray-900">{category.name}</span>{" "}
+            category?
+          </p>
+
+          {/* Warning Text */}
+          <p className="text-red-600 font-medium text-sm">
+            This action cannot be undone.
+          </p>
 
           {/* Actions */}
-          <div className="flex gap-3 pt-4">
+          <div className="flex gap-3 pt-2">
             <button
               type="button"
               onClick={onCancel}
-              className="flex-1 px-6 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold rounded-xl transition"
+              className="flex-1 px-6 py-3 bg-gray-200 hover:bg-gray-300 text-gray-700 font-semibold rounded-lg transition"
               disabled={loading}
             >
-              Hủy bỏ
+              Cancellation
             </button>
             <button
-              type="submit"
-              disabled={!isDeleteConfirmed || loading}
-              className={`flex-1 px-6 py-3 font-semibold rounded-xl transition ${
-                isDeleteConfirmed && !loading
-                  ? "bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white shadow-lg hover:shadow-xl"
-                  : "bg-gray-300 text-gray-500 cursor-not-allowed"
-              }`}
+              type="button"
+              onClick={handleDelete}
+              disabled={loading}
+              className="flex-1 px-6 py-3 bg-red-600 hover:bg-red-700 text-white font-semibold rounded-lg transition disabled:bg-red-400 disabled:cursor-not-allowed"
             >
-              {loading ? (
-                <span className="flex items-center justify-center gap-2">
-                  <span className="animate-spin">⏳</span>
-                  Đang xóa...
-                </span>
-              ) : (
-                "🗑️ Xóa danh mục"
-              )}
+              {loading ? "Deleting..." : "Delete"}
             </button>
           </div>
-        </form>
+        </div>
       </div>
     </div>
   );
