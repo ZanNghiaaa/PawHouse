@@ -2,6 +2,8 @@ import { useState, useEffect } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { AdminLayout } from "../../components/admin";
 import { productApi } from "../../utils/services/api";
+import Toast from "../../components/layout/Toast";
+import ProductForm from "../../components/admin/ProductForm";
 
 export default function AdminProductDetailPage() {
   const { id } = useParams();
@@ -9,6 +11,10 @@ export default function AdminProductDetailPage() {
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [showEditForm, setShowEditForm] = useState(false);
+  const [categories, setCategories] = useState([]);
+  const [toasts, setToasts] = useState([]);
 
   useEffect(() => {
     loadProduct();
@@ -17,8 +23,12 @@ export default function AdminProductDetailPage() {
   const loadProduct = async () => {
     try {
       setLoading(true);
-      const data = await productApi.getById(id);
-      setProduct(data.product);
+      const [productData, categoriesData] = await Promise.all([
+        productApi.getById(id),
+        productApi.getCategories(),
+      ]);
+      setProduct(productData.product);
+      setCategories(categoriesData.categories || categoriesData || []);
     } catch (err) {
       setError(err.message);
       console.error("Error loading product:", err);
@@ -27,15 +37,55 @@ export default function AdminProductDetailPage() {
     }
   };
 
-  const handleDelete = async () => {
-    if (!confirm("Bạn có chắc chắn muốn xóa sản phẩm này?")) return;
+  const addToast = (type, title, message) => {
+    const newToast = { id: Date.now(), type, title, message };
+    setToasts((prev) => [...prev, newToast]);
+  };
 
+  const removeToast = (id) => {
+    setToasts((prev) => prev.filter((toast) => toast.id !== id));
+  };
+
+  const handleDeleteClick = () => {
+    setShowDeleteModal(true);
+  };
+
+  const handleDeleteConfirm = async () => {
     try {
       await productApi.delete(id);
-      navigate("/quan-tri/san-pham");
+      addToast("success", "Thành công!", "Xóa sản phẩm thành công");
+      setTimeout(() => {
+        navigate("/quan-tri/san-pham");
+      }, 1500);
     } catch (err) {
-      alert("Lỗi khi xóa sản phẩm: " + err.message);
+      addToast("error", "Lỗi!", "Không thể xóa sản phẩm: " + err.message);
+    } finally {
+      setShowDeleteModal(false);
     }
+  };
+
+  const handleDeleteCancel = () => {
+    setShowDeleteModal(false);
+  };
+
+  const handleEditClick = () => {
+    setShowEditForm(true);
+  };
+
+  const handleEditSubmit = async (formData) => {
+    try {
+      const updated = await productApi.update(id, formData);
+      setProduct(updated.product || updated);
+      setShowEditForm(false);
+      addToast("success", "Thành công!", "Đã cập nhật sản phẩm thành công");
+    } catch (err) {
+      addToast("error", "Lỗi!", "Không thể cập nhật sản phẩm: " + err.message);
+      throw err;
+    }
+  };
+
+  const handleEditCancel = () => {
+    setShowEditForm(false);
   };
 
   const handleToggleStatus = async () => {
@@ -45,15 +95,27 @@ export default function AdminProductDetailPage() {
         slug: product.slug,
         description: product.description,
         brand: product.brand,
+        price: product.price,
+        stock: product.stock,
+        sku: product.sku,
         categoryIds: product.categoryIds?.map((cat) =>
-          typeof cat === "string" ? cat : cat._id
+          typeof cat === "string" ? cat : cat._id,
         ),
         images: product.images || [],
         isActive: !product.isActive,
       });
       setProduct({ ...product, isActive: !product.isActive });
+      addToast(
+        "success",
+        "Thành công!",
+        `Đã ${product.isActive ? "tạm ngưng" : "kích hoạt"} sản phẩm`,
+      );
     } catch (err) {
-      alert("Lỗi khi cập nhật trạng thái: " + err.message);
+      addToast(
+        "error",
+        "Lỗi!",
+        "Không thể cập nhật trạng thái: " + err.message,
+      );
     }
   };
 
@@ -110,15 +172,15 @@ export default function AdminProductDetailPage() {
             >
               {product.isActive ? "Tạm ngưng" : "Kích hoạt"}
             </button>
-            <Link
-              to={`/quan-tri/san-pham/chinh-sua/${id}`}
-              className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium"
+            <button
+              onClick={handleEditClick}
+              className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium transition-colors"
             >
               Chỉnh sửa
-            </Link>
+            </button>
             <button
-              onClick={handleDelete}
-              className="px-6 py-3 bg-red-600 text-white rounded-lg hover:bg-red-700 font-medium"
+              onClick={handleDeleteClick}
+              className="px-6 py-3 bg-red-600 text-white rounded-lg hover:bg-red-700 font-medium transition-colors"
             >
               Xóa
             </button>
@@ -202,44 +264,47 @@ export default function AdminProductDetailPage() {
                 <div>
                   <span className="text-sm text-gray-600">SKU</span>
                   <p className="mt-1 font-mono text-sm text-gray-900 bg-gray-50 px-3 py-2 rounded border">
-                    {product.sku || '-'}
+                    {product.sku || "-"}
                   </p>
                 </div>
                 <div>
                   <span className="text-sm text-gray-600">Giá bán</span>
                   <p className="mt-1 text-2xl font-bold text-orange-600">
-                    {new Intl.NumberFormat('vi-VN', {
-                      style: 'currency',
-                      currency: 'VND',
+                    {new Intl.NumberFormat("vi-VN", {
+                      style: "currency",
+                      currency: "VND",
                     }).format(product.price || 0)}
                   </p>
-                  {product.compareAtPrice && product.compareAtPrice > product.price && (
-                    <p className="mt-1 text-sm text-gray-500 line-through">
-                      {new Intl.NumberFormat('vi-VN', {
-                        style: 'currency',
-                        currency: 'VND',
-                      }).format(product.compareAtPrice)}
-                    </p>
-                  )}
+                  {product.compareAtPrice &&
+                    product.compareAtPrice > product.price && (
+                      <p className="mt-1 text-sm text-gray-500 line-through">
+                        {new Intl.NumberFormat("vi-VN", {
+                          style: "currency",
+                          currency: "VND",
+                        }).format(product.compareAtPrice)}
+                      </p>
+                    )}
                 </div>
                 <div>
                   <span className="text-sm text-gray-600">Tồn kho</span>
                   <div className="mt-1 flex items-center gap-2">
-                    <span className={`inline-flex items-center px-3 py-1 rounded-full text-lg font-bold ${
-                      product.stock === 0
-                        ? 'bg-red-100 text-red-800'
-                        : product.stock < 10
-                        ? 'bg-yellow-100 text-yellow-800'
-                        : 'bg-green-100 text-green-800'
-                    }`}>
+                    <span
+                      className={`inline-flex items-center px-3 py-1 rounded-full text-lg font-bold ${
+                        product.stock === 0
+                          ? "bg-red-100 text-red-800"
+                          : product.stock < 10
+                            ? "bg-yellow-100 text-yellow-800"
+                            : "bg-green-100 text-green-800"
+                      }`}
+                    >
                       {product.stock || 0}
                     </span>
                     <span className="text-sm text-gray-500">
                       {product.stock === 0
-                        ? 'Hết hàng'
+                        ? "Hết hàng"
                         : product.stock < 10
-                        ? 'Sắp hết'
-                        : 'Còn hàng'}
+                          ? "Sắp hết"
+                          : "Còn hàng"}
                     </span>
                   </div>
                 </div>
@@ -353,6 +418,75 @@ export default function AdminProductDetailPage() {
           </div>
         </div>
       </div>
+
+      {/* Delete Confirmation Modal */}
+      {showDeleteModal && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg shadow-xl max-w-md w-full mx-4 animate-fade-in">
+            <div className="p-6">
+              <div className="flex items-center justify-center w-12 h-12 mx-auto bg-red-100 rounded-full mb-4">
+                <svg
+                  className="w-6 h-6 text-red-600"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth="2"
+                    d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+                  />
+                </svg>
+              </div>
+              <h3 className="text-xl font-bold text-gray-900 text-center mb-2">
+                Xác nhận xóa sản phẩm
+              </h3>
+              <p className="text-gray-600 text-center mb-6">
+                Bạn có chắc chắn muốn xóa sản phẩm{" "}
+                <strong>{product.name}</strong>? Hành động này không thể hoàn
+                tác.
+              </p>
+              <div className="flex gap-3">
+                <button
+                  onClick={handleDeleteCancel}
+                  className="flex-1 px-4 py-2 bg-gray-200 text-gray-800 rounded-lg hover:bg-gray-300 font-medium transition-colors"
+                >
+                  Hủy
+                </button>
+                <button
+                  onClick={handleDeleteConfirm}
+                  className="flex-1 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 font-medium transition-colors"
+                >
+                  Xóa
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Edit Product Form Modal */}
+      {showEditForm && (
+        <ProductForm
+          product={product}
+          categories={categories}
+          onSubmit={handleEditSubmit}
+          onCancel={handleEditCancel}
+        />
+      )}
+
+      {/* Toast Notifications */}
+      {toasts.map((toast, index) => (
+        <Toast
+          key={toast.id}
+          type={toast.type}
+          title={toast.title}
+          message={toast.message}
+          onClose={() => removeToast(toast.id)}
+          index={index}
+        />
+      ))}
     </AdminLayout>
   );
 }

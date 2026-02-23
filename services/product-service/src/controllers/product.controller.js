@@ -1,11 +1,11 @@
-const { Product } = require('../models');
+const { Product } = require("../models");
 
 const productController = {
   // Get all products
   async getAll(req, res) {
-    console.log('[CONTROLLER] getAll called');
+    console.log("[CONTROLLER] getAll called");
     try {
-      console.log('[CONTROLLER] Query params:', req.query);
+      console.log("[CONTROLLER] Query params:", req.query);
       const {
         page = 1,
         limit = 50,
@@ -35,7 +35,7 @@ const productController = {
 
       const skip = (parseInt(page) - 1) * parseInt(limit);
 
-      console.log('[CONTROLLER] Executing query...');
+      console.log("[CONTROLLER] Executing query...");
       const [products, total] = await Promise.all([
         Product.find(query)
           // .populate("categoryIds", "name slug")  // Temporarily disable populate
@@ -45,7 +45,7 @@ const productController = {
         Product.countDocuments(query),
       ]);
 
-      console.log('[CONTROLLER] Query done, products:', products.length);
+      console.log("[CONTROLLER] Query done, products:", products.length);
       res.json({
         products,
         pagination: {
@@ -64,8 +64,10 @@ const productController = {
   // Get product by ID
   async getById(req, res) {
     try {
-      const product = await Product.findById(req.params.id)
-        .populate("categoryIds", "name slug");
+      const product = await Product.findById(req.params.id).populate(
+        "categoryIds",
+        "name slug",
+      );
 
       if (!product) {
         return res.status(404).json({ error: "Không tìm thấy sản phẩm" });
@@ -81,8 +83,10 @@ const productController = {
   // Get product by slug (for public pages)
   async getBySlug(req, res) {
     try {
-      const product = await Product.findOne({ slug: req.params.slug })
-        .populate("categoryIds", "name slug");
+      const product = await Product.findOne({ slug: req.params.slug }).populate(
+        "categoryIds",
+        "name slug",
+      );
 
       if (!product) {
         return res.status(404).json({ error: "Không tìm thấy sản phẩm" });
@@ -103,7 +107,19 @@ const productController = {
   // Create new product
   async create(req, res) {
     try {
-      const { name, slug, description, brand, categoryIds, images, isActive, price, stock, sku, compareAtPrice } = req.body;
+      const {
+        name,
+        slug,
+        description,
+        brand,
+        categoryIds,
+        images,
+        isActive,
+        price,
+        stock,
+        sku,
+        compareAtPrice,
+      } = req.body;
 
       // Check if user is admin
       if (!req.user.roles?.includes("admin")) {
@@ -112,22 +128,26 @@ const productController = {
 
       // Validation
       if (!price || price <= 0) {
-        return res.status(400).json({ error: 'Giá sản phẩm phải lớn hơn 0' });
+        return res.status(400).json({ error: "Giá sản phẩm phải lớn hơn 0" });
       }
       if (stock === undefined || stock < 0) {
-        return res.status(400).json({ error: 'Số lượng tồn kho không được âm' });
+        return res
+          .status(400)
+          .json({ error: "Số lượng tồn kho không được âm" });
       }
       if (!sku || !sku.trim()) {
-        return res.status(400).json({ error: 'Mã SKU không được để trống' });
+        return res.status(400).json({ error: "Mã SKU không được để trống" });
       }
       if (compareAtPrice && compareAtPrice <= price) {
-        return res.status(400).json({ error: 'Giá so sánh phải lớn hơn giá bán' });
+        return res
+          .status(400)
+          .json({ error: "Giá so sánh phải lớn hơn giá bán" });
       }
 
       // Check if SKU already exists
       const existingSKU = await Product.findOne({ sku: sku.toUpperCase() });
       if (existingSKU) {
-        return res.status(400).json({ error: 'Mã SKU đã tồn tại' });
+        return res.status(400).json({ error: "Mã SKU đã tồn tại" });
       }
 
       // Check if slug already exists and auto-generate unique slug
@@ -162,9 +182,9 @@ const productController = {
       res.status(201).json({ product });
     } catch (error) {
       console.error("Error creating product:", error);
-      if (error.name === 'ValidationError') {
-        const messages = Object.values(error.errors).map(e => e.message);
-        return res.status(400).json({ error: messages.join('. ') });
+      if (error.name === "ValidationError") {
+        const messages = Object.values(error.errors).map((e) => e.message);
+        return res.status(400).json({ error: messages.join(". ") });
       }
       res.status(500).json({ error: error.message || "Lỗi khi tạo sản phẩm" });
     }
@@ -173,7 +193,19 @@ const productController = {
   // Update product
   async update(req, res) {
     try {
-      const { name, slug, description, brand, categoryIds, images, isActive, price, stock, sku, compareAtPrice } = req.body;
+      const {
+        name,
+        slug,
+        description,
+        brand,
+        categoryIds,
+        images,
+        isActive,
+        price,
+        stock,
+        sku,
+        compareAtPrice,
+      } = req.body;
 
       // Check if user is admin
       if (!req.user.roles?.includes("admin")) {
@@ -187,28 +219,32 @@ const productController = {
 
       // Validation for price, stock, sku, compareAtPrice if provided
       if (price !== undefined && price <= 0) {
-        return res.status(400).json({ error: 'Giá sản phẩm phải lớn hơn 0' });
+        return res.status(400).json({ error: "Giá sản phẩm phải lớn hơn 0" });
       }
       if (stock !== undefined && stock < 0) {
-        return res.status(400).json({ error: 'Số lượng tồn kho không được âm' });
+        return res
+          .status(400)
+          .json({ error: "Số lượng tồn kho không được âm" });
       }
       if (sku !== undefined) {
         if (!sku.trim()) {
-          return res.status(400).json({ error: 'Mã SKU không được để trống' });
+          return res.status(400).json({ error: "Mã SKU không được để trống" });
         }
         // Check if SKU already exists for another product
-        const existingSKU = await Product.findOne({ 
+        const existingSKU = await Product.findOne({
           sku: sku.toUpperCase(),
-          _id: { $ne: req.params.id }
+          _id: { $ne: req.params.id },
         });
         if (existingSKU) {
-          return res.status(400).json({ error: 'Mã SKU đã tồn tại' });
+          return res.status(400).json({ error: "Mã SKU đã tồn tại" });
         }
       }
       if (compareAtPrice !== undefined) {
         const finalPrice = price !== undefined ? price : product.price;
         if (compareAtPrice > 0 && compareAtPrice <= finalPrice) {
-          return res.status(400).json({ error: 'Giá so sánh phải lớn hơn giá bán' });
+          return res
+            .status(400)
+            .json({ error: "Giá so sánh phải lớn hơn giá bán" });
         }
       }
 
@@ -242,9 +278,9 @@ const productController = {
       res.json({ product });
     } catch (error) {
       console.error("Error updating product:", error);
-      if (error.name === 'ValidationError') {
-        const messages = Object.values(error.errors).map(e => e.message);
-        return res.status(400).json({ error: messages.join('. ') });
+      if (error.name === "ValidationError") {
+        const messages = Object.values(error.errors).map((e) => e.message);
+        return res.status(400).json({ error: messages.join(". ") });
       }
       res.status(500).json({ error: "Lỗi khi cập nhật sản phẩm" });
     }

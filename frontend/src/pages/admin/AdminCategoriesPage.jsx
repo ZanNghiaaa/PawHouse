@@ -53,7 +53,8 @@ export default function AdminCategoriesPage() {
     setShowForm(true);
   };
 
-  const handleDelete = (category) => {
+  const handleDeleteClick = (categoryId) => {
+    const category = categories.find((c) => c._id === categoryId);
     setCategoryToDelete(category);
     setShowDeleteModal(true);
   };
@@ -251,7 +252,7 @@ export default function AdminCategoriesPage() {
         <CategoryTable
           categories={filteredCategories}
           onEdit={handleEdit}
-          onDelete={handleDelete}
+          onDelete={handleDeleteClick}
           onToggleStatus={handleToggleStatus}
         />
 

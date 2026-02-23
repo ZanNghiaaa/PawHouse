@@ -10,6 +10,8 @@ export default function ProductsPage() {
   const [error, setError] = useState(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [filterCategory, setFilterCategory] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 8;
 
   useEffect(() => {
     loadData();
@@ -51,11 +53,27 @@ export default function ProductsPage() {
       product.categoryIds?.some((id) =>
         typeof id === "string"
           ? id === filterCategory
-          : id._id === filterCategory
+          : id._id === filterCategory,
       );
 
     return matchSearch && matchCategory;
   });
+
+  // Pagination calculations
+  const totalPages = Math.ceil(filteredProducts.length / itemsPerPage);
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const endIndex = startIndex + itemsPerPage;
+  const currentProducts = filteredProducts.slice(startIndex, endIndex);
+
+  // Reset to page 1 when filters change
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchTerm, filterCategory]);
+
+  const handlePageChange = (page) => {
+    setCurrentPage(page);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -144,16 +162,83 @@ export default function ProductsPage() {
                 <div className="mb-6 text-gray-600">
                   Hiển thị{" "}
                   <span className="font-semibold text-gray-900">
+                    {startIndex + 1} -{" "}
+                    {Math.min(endIndex, filteredProducts.length)}
+                  </span>{" "}
+                  trong tổng số{" "}
+                  <span className="font-semibold text-gray-900">
                     {filteredProducts.length}
                   </span>{" "}
                   sản phẩm
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                  {filteredProducts.map((product) => (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 mb-8">
+                  {currentProducts.map((product) => (
                     <ProductCard key={product._id} product={product} />
                   ))}
                 </div>
+
+                {/* Pagination */}
+                {totalPages > 1 && (
+                  <div className="flex items-center justify-center gap-2 mt-8">
+                    <button
+                      onClick={() => handlePageChange(currentPage - 1)}
+                      disabled={currentPage === 1}
+                      className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition"
+                    >
+                      ← Trước
+                    </button>
+
+                    {/* Page Numbers */}
+                    <div className="flex gap-2">
+                      {[...Array(totalPages)].map((_, index) => {
+                        const pageNum = index + 1;
+                        // Show first page, last page, current page, and pages around current
+                        if (
+                          pageNum === 1 ||
+                          pageNum === totalPages ||
+                          (pageNum >= currentPage - 1 &&
+                            pageNum <= currentPage + 1)
+                        ) {
+                          return (
+                            <button
+                              key={pageNum}
+                              onClick={() => handlePageChange(pageNum)}
+                              className={`w-10 h-10 rounded-lg font-medium transition ${
+                                currentPage === pageNum
+                                  ? "bg-orange-500 text-white"
+                                  : "border border-gray-300 hover:bg-gray-50"
+                              }`}
+                            >
+                              {pageNum}
+                            </button>
+                          );
+                        } else if (
+                          pageNum === currentPage - 2 ||
+                          pageNum === currentPage + 2
+                        ) {
+                          return (
+                            <span
+                              key={pageNum}
+                              className="w-10 h-10 flex items-center justify-center text-gray-400"
+                            >
+                              ...
+                            </span>
+                          );
+                        }
+                        return null;
+                      })}
+                    </div>
+
+                    <button
+                      onClick={() => handlePageChange(currentPage + 1)}
+                      disabled={currentPage === totalPages}
+                      className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition"
+                    >
+                      Sau →
+                    </button>
+                  </div>
+                )}
               </>
             )}
           </>
@@ -173,13 +258,22 @@ function ProductCard({ product }) {
         : product.images[0]?.url
       : null;
 
+  // Get price from variations or direct from product
+  const productPrice = product.variations?.[0]?.price || product.price || 0;
+  const comparePrice =
+    product.variations?.[0]?.compareAtPrice || product.compareAtPrice || null;
+  const hasDiscount = comparePrice && comparePrice > productPrice;
+  const discountPercent = hasDiscount
+    ? Math.round(((comparePrice - productPrice) / comparePrice) * 100)
+    : 0;
+
   return (
     <Link
       to={`/san-pham/${product.slug}`}
       className="group bg-white rounded-xl shadow-md overflow-hidden hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1"
     >
       {/* Product Image */}
-      <div className="aspect-square bg-gray-100 overflow-hidden">
+      <div className="relative aspect-square bg-gray-100 overflow-hidden">
         {imageUrl ? (
           <img
             src={imageUrl}
@@ -197,6 +291,13 @@ function ProductCard({ product }) {
         >
           <span className="text-6xl">📦</span>
         </div>
+
+        {/* Discount Badge */}
+        {hasDiscount && (
+          <div className="absolute top-2 right-2 bg-red-500 text-white text-xs font-bold px-2 py-1 rounded-full">
+            -{discountPercent}%
+          </div>
+        )}
       </div>
 
       {/* Product Info */}
@@ -219,6 +320,20 @@ function ProductCard({ product }) {
             {product.description}
           </p>
         )}
+
+        {/* Price */}
+        <div className="mb-3">
+          <div className="flex items-baseline gap-2">
+            <span className="text-xl font-bold text-orange-600">
+              {productPrice.toLocaleString("vi-VN")}₫
+            </span>
+            {hasDiscount && (
+              <span className="text-sm text-gray-400 line-through">
+                {comparePrice.toLocaleString("vi-VN")}₫
+              </span>
+            )}
+          </div>
+        </div>
 
         {/* Categories */}
         {product.categoryIds && product.categoryIds.length > 0 && (

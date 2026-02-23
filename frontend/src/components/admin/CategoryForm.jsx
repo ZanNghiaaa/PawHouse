@@ -215,8 +215,8 @@ export default function CategoryForm({
               {loading
                 ? "⏳ Đang lưu..."
                 : category
-                ? "💾 Cập nhật"
-                : "➕ Thêm mới"}
+                  ? "💾 Cập nhật"
+                  : "➕ Thêm mới"}
             </button>
           </div>
         </form>
