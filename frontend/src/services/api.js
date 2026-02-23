@@ -189,4 +189,23 @@ export const reviewApi = {
   },
 };
 
+export const stockApi = {
+  // Stock entries
+  createEntry: (data) => api.post("/stock/entry", data),
+  
+  // Stock levels
+  getStockLevels: (params) => api.get("/stock/levels", { params }),
+  
+  // Stock movements
+  getMovements: (params) => api.get("/stock/movements", { params }),
+  
+  // Product stock
+  getProductStock: (productId) => api.get(`/stock/product/${productId}`),
+  
+  // Warehouses
+  getWarehouses: () => api.get("/stock/warehouses"),
+  createWarehouse: (data) => api.post("/stock/warehouses", data),
+  deleteWarehouse: (id) => api.delete(`/stock/warehouses/${id}`),
+};
+
 export default api;
