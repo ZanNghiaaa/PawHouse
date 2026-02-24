@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { stockApi } from '../../services/api';
+import { UpdateStockModal } from '../../components/admin';
 
 export default function StockDetailPage() {
   const { productId } = useParams();
@@ -10,6 +11,7 @@ export default function StockDetailPage() {
   const [stockData, setStockData] = useState(null);
   const [movements, setMovements] = useState([]);
   const [movementsLoading, setMovementsLoading] = useState(false);
+  const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
   const [pagination, setPagination] = useState({
     page: 1,
     limit: 10,
@@ -55,6 +57,12 @@ export default function StockDetailPage() {
 
   const handlePageChange = (newPage) => {
     loadMovements(newPage);
+  };
+
+  const handleUpdateSuccess = () => {
+    // Reload data after successful update
+    loadStockDetail();
+    loadMovements(pagination.page);
   };
 
   const getMovementTypeLabel = (type) => {
@@ -140,6 +148,17 @@ export default function StockDetailPage() {
                 <h1 className="text-3xl font-bold text-gray-900">Chi tiết tồn kho</h1>
                 <p className="mt-2 text-gray-600">Thông tin chi tiết về tồn kho sản phẩm</p>
               </div>
+            </div>
+            <div>
+              <button
+                onClick={() => setIsUpdateModalOpen(true)}
+                className="inline-flex items-center gap-2 px-6 py-3 border border-transparent rounded-xl shadow-lg text-sm font-semibold text-white bg-gradient-to-r from-orange-600 to-orange-500 hover:from-orange-700 hover:to-orange-600 transition-all transform hover:-translate-y-0.5"
+              >
+                <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+                </svg>
+                Cập nhật tồn kho
+              </button>
             </div>
           </div>
         </div>
@@ -274,9 +293,6 @@ export default function StockDetailPage() {
                       <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Lý do
                       </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                        Ghi chú
-                      </th>
                     </tr>
                   </thead>
                   <tbody className="bg-white divide-y divide-gray-200">
@@ -300,9 +316,6 @@ export default function StockDetailPage() {
                         </td>
                         <td className="px-6 py-4 text-sm text-gray-500">
                           {movement.reason || '-'}
-                        </td>
-                        <td className="px-6 py-4 text-sm text-gray-500">
-                          {movement.notes || '-'}
                         </td>
                       </tr>
                     ))}
@@ -344,6 +357,14 @@ export default function StockDetailPage() {
             </>
           )}
         </div>
+
+        {/* Update Stock Modal */}
+        <UpdateStockModal
+          isOpen={isUpdateModalOpen}
+          onClose={() => setIsUpdateModalOpen(false)}
+          productId={productId}
+          onSuccess={handleUpdateSuccess}
+        />
       </div>
     </div>
   );

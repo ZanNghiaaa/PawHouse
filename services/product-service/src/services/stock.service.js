@@ -1,10 +1,10 @@
 const { StockLevel, StockMovement, Product, Warehouse } = require('../models');
 
 /**
- * Tạo stock entry (nhập kho)
+ * Tạo stock entry (nhập/xuất kho)
  */
 async function createStockEntry(data) {
-  const { productId, warehouseId, quantity, reason, createdBy } = data;
+  const { productId, warehouseId, quantity, type = 'IN', reason, createdBy } = data;
 
   // Kiểm tra product tồn tại
   const product = await Product.findById(productId);
@@ -26,6 +26,11 @@ async function createStockEntry(data) {
   let stockLevel = await StockLevel.findOne({ productId, warehouseId });
   
   if (!stockLevel) {
+    // Nếu OUT mà chưa có stock level thì không thể xuất
+    if (type === 'OUT') {
+      throw new Error('Cannot remove stock from empty warehouse');
+    }
+    
     stockLevel = new StockLevel({
       productId,
       warehouseId,
@@ -34,9 +39,24 @@ async function createStockEntry(data) {
     });
   }
 
-  // Cập nhật số lượng
-  stockLevel.quantity += quantity;
-  stockLevel.lastRestockedAt = new Date();
+  // Xử lý theo loại giao dịch
+  const actualQuantity = Math.abs(quantity); // Đảm bảo quantity dương
+  
+  if (type === 'OUT') {
+    // Validate xuất kho
+    const availableQuantity = stockLevel.quantity - stockLevel.reservedQuantity;
+    if (actualQuantity > availableQuantity) {
+      throw new Error(`Insufficient stock. Available: ${availableQuantity}, Requested: ${actualQuantity}`);
+    }
+    
+    // Trừ số lượng
+    stockLevel.quantity -= actualQuantity;
+  } else {
+    // Nhập kho - cộng số lượng
+    stockLevel.quantity += actualQuantity;
+    stockLevel.lastRestockedAt = new Date();
+  }
+  
   await stockLevel.save();
 
   // Cập nhật tổng stock vào Product (bypass validation)
@@ -52,15 +72,20 @@ async function createStockEntry(data) {
   );
 
   // Tạo stock movement record
+  const movementType = type === 'OUT' ? 'OUT' : 'IN';
+  const movementNotes = type === 'OUT' 
+    ? `Stock removed: ${actualQuantity} units` 
+    : `Stock entry: Added ${actualQuantity} units`;
+  
   const movement = await StockMovement.create({
     productId,
     warehouseId,
-    type: 'IN',
-    quantity,
+    type: movementType,
+    quantity: actualQuantity,
     reason,
-    referenceType: 'PURCHASE',
+    referenceType: type === 'OUT' ? 'SALE' : 'PURCHASE',
     createdBy,
-    notes: `Stock entry: Added ${quantity} units`
+    notes: movementNotes
   });
 
   return {

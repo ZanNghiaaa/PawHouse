@@ -3,12 +3,12 @@ const { Warehouse } = require('../models');
 
 const stockController = {
   /**
-   * Tạo stock entry (nhập kho)
+   * Tạo stock entry (nhập/xuất kho)
    * POST /api/stock/entry
    */
   async createEntry(req, res, next) {
     try {
-      const { productId, warehouseId, quantity, reason } = req.body;
+      const { productId, warehouseId, quantity, type = 'IN', reason } = req.body;
 
       if (!productId || !warehouseId || !quantity) {
         return res.status(400).json({ 
@@ -21,17 +21,24 @@ const stockController = {
           error: 'Quantity phải lớn hơn 0' 
         });
       }
+      
+      if (type && !['IN', 'OUT'].includes(type)) {
+        return res.status(400).json({ 
+          error: 'Type phải là IN hoặc OUT' 
+        });
+      }
 
       const result = await stockService.createStockEntry({
         productId,
         warehouseId,
         quantity: Number(quantity),
+        type,
         reason,
         createdBy: req.user.userId
       });
 
       res.status(201).json({
-        message: 'Tạo stock entry thành công',
+        message: type === 'OUT' ? 'Xuất kho thành công' : 'Nhập kho thành công',
         ...result
       });
     } catch (error) {
@@ -43,6 +50,12 @@ const stockController = {
       }
       if (error.message === 'Warehouse is not active') {
         return res.status(400).json({ error: 'Kho không hoạt động' });
+      }
+      if (error.message === 'Cannot remove stock from empty warehouse') {
+        return res.status(400).json({ error: 'Không thể xuất hàng từ kho trống' });
+      }
+      if (error.message.includes('Insufficient stock')) {
+        return res.status(400).json({ error: error.message });
       }
       next(error);
     }
