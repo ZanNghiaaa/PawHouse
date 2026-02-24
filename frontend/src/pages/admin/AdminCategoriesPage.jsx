@@ -2,6 +2,8 @@ import { useState, useEffect } from "react";
 import { AdminLayout } from "../../components/admin";
 import CategoryTable from "../../components/admin/CategoryTable";
 import CategoryForm from "../../components/admin/CategoryForm";
+import DeleteCategoryModal from "../../components/admin/DeleteCategoryModal";
+import Toast from "../../components/layout/Toast";
 import { categoryApi } from "../../services/api";
 
 export default function AdminCategoriesPage() {
@@ -12,10 +14,21 @@ export default function AdminCategoriesPage() {
   const [error, setError] = useState(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [filterStatus, setFilterStatus] = useState("");
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [categoryToDelete, setCategoryToDelete] = useState(null);
+  const [toasts, setToasts] = useState([]);
 
   useEffect(() => {
     loadCategories();
   }, []);
+
+  const addToast = (message, type = "success") => {
+    const id = Date.now();
+    setToasts((prev) => [...prev, { id, message, type }]);
+    setTimeout(() => {
+      setToasts((prev) => prev.filter((toast) => toast.id !== id));
+    }, 3000);
+  };
 
   const loadCategories = async () => {
     try {
@@ -40,15 +53,29 @@ export default function AdminCategoriesPage() {
     setShowForm(true);
   };
 
-  const handleDelete = async (categoryId) => {
-    if (!confirm("Bạn có chắc chắn muốn xóa danh mục này?")) return;
+  const handleDeleteClick = (category) => {
+    setCategoryToDelete(category);
+    setShowDeleteModal(true);
+  };
 
+  const handleDeleteConfirm = async (categoryId) => {
     try {
       await categoryApi.delete(categoryId);
       setCategories(categories.filter((c) => c._id !== categoryId));
+      setShowDeleteModal(false);
+      setCategoryToDelete(null);
+      addToast("✅ Xóa danh mục thành công!", "success");
     } catch (err) {
-      alert("Lỗi khi xóa danh mục: " + err.message);
+      const errorMessage =
+        err.response?.data?.error || err.message || "Lỗi khi xóa danh mục";
+      addToast(`❌ ${errorMessage}`, "error");
+      throw err; // Re-throw to let modal handle the error
     }
+  };
+
+  const handleDeleteCancel = () => {
+    setShowDeleteModal(false);
+    setCategoryToDelete(null);
   };
 
   const handleFormSubmit = async (formData) => {
@@ -57,8 +84,8 @@ export default function AdminCategoriesPage() {
         const updated = await categoryApi.update(editingCategory._id, formData);
         setCategories(
           categories.map((c) =>
-            c._id === editingCategory._id ? updated.category || updated : c
-          )
+            c._id === editingCategory._id ? updated.category || updated : c,
+          ),
         );
       } else {
         const created = await categoryApi.create(formData);
@@ -82,26 +109,38 @@ export default function AdminCategoriesPage() {
       const category = categories.find((c) => c._id === categoryId);
       if (!category) return;
 
-      const updated = await categoryApi.update(categoryId, {
-        ...category,
-        parentId: category.parentId?._id || category.parentId || null,
+      const parentId = category.parentId?._id || category.parentId;
+      const updateData = {
+        name: category.name,
+        slug: category.slug,
+        description: category.description,
         isActive: !currentStatus,
-      });
+      };
+
+      // Only include parentId if it exists
+      if (parentId) {
+        updateData.parentId = parentId;
+      }
+
+      const updated = await categoryApi.update(categoryId, updateData);
 
       setCategories(
         categories.map((c) =>
-          c._id === categoryId ? updated.category || updated : c
-        )
+          c._id === categoryId ? updated.category || updated : c,
+        ),
       );
+      addToast("✅ Cập nhật trạng thái thành công!", "success");
     } catch (err) {
-      alert("Lỗi khi cập nhật trạng thái: " + err.message);
+      addToast(`❌ Lỗi khi cập nhật trạng thái: ${err.message}`, "error");
     }
   };
 
   const filteredCategories = categories.filter((category) => {
     const matchesSearch =
       category.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      category.slug.toLowerCase().includes(searchTerm.toLowerCase());
+      category.slug.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (category.description &&
+        category.description.toLowerCase().includes(searchTerm.toLowerCase()));
 
     const matchesStatus =
       filterStatus === "" ||
@@ -165,9 +204,18 @@ export default function AdminCategoriesPage() {
                   type="text"
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  placeholder="Tìm kiếm theo tên hoặc slug..."
-                  className="w-full pl-12 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                  placeholder="Tìm kiếm theo tên, slug hoặc mô tả..."
+                  className="w-full pl-12 pr-12 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
                 />
+                {searchTerm && (
+                  <button
+                    onClick={() => setSearchTerm("")}
+                    className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition"
+                    title="Xóa tìm kiếm"
+                  >
+                    ✕
+                  </button>
+                )}
               </div>
             </div>
             <div>
@@ -182,6 +230,26 @@ export default function AdminCategoriesPage() {
               </select>
             </div>
           </div>
+
+          {/* Search Results Info */}
+          {(searchTerm || filterStatus) && (
+            <div className="mt-3 pt-3 border-t border-gray-200">
+              <p className="text-sm text-gray-600">
+                Tìm thấy{" "}
+                <span className="font-semibold text-orange-600">
+                  {filteredCategories.length}
+                </span>{" "}
+                kết quả
+                {searchTerm && (
+                  <span>
+                    {" "}
+                    cho từ khóa{" "}
+                    <span className="font-semibold">"{searchTerm}"</span>
+                  </span>
+                )}
+              </p>
+            </div>
+          )}
         </div>
 
         {/* Stats */}
@@ -222,12 +290,39 @@ export default function AdminCategoriesPage() {
         </div>
 
         {/* Table */}
-        <CategoryTable
-          categories={filteredCategories}
-          onEdit={handleEdit}
-          onDelete={handleDelete}
-          onToggleStatus={handleToggleStatus}
-        />
+        {filteredCategories.length === 0 ? (
+          <div className="bg-white rounded-lg shadow-md p-12">
+            <div className="text-center">
+              <div className="text-6xl mb-4">🔍</div>
+              <h3 className="text-xl font-semibold text-gray-900 mb-2">
+                Không tìm thấy kết quả
+              </h3>
+              <p className="text-gray-600 mb-4">
+                {searchTerm || filterStatus
+                  ? "Không có danh mục nào phù hợp với điều kiện tìm kiếm"
+                  : "Chưa có danh mục nào"}
+              </p>
+              {(searchTerm || filterStatus) && (
+                <button
+                  onClick={() => {
+                    setSearchTerm("");
+                    setFilterStatus("");
+                  }}
+                  className="px-6 py-2 bg-orange-500 text-white rounded-lg hover:bg-orange-600 transition"
+                >
+                  Xóa bộ lọc
+                </button>
+              )}
+            </div>
+          </div>
+        ) : (
+          <CategoryTable
+            categories={filteredCategories}
+            onEdit={handleEdit}
+            onDelete={handleDeleteClick}
+            onToggleStatus={handleToggleStatus}
+          />
+        )}
 
         {/* Form Modal */}
         {showForm && (
@@ -238,6 +333,27 @@ export default function AdminCategoriesPage() {
             onCancel={handleFormCancel}
           />
         )}
+
+        {/* Delete Modal */}
+        {showDeleteModal && categoryToDelete && (
+          <DeleteCategoryModal
+            category={categoryToDelete}
+            onConfirm={handleDeleteConfirm}
+            onCancel={handleDeleteCancel}
+          />
+        )}
+
+        {/* Toast Notifications */}
+        {toasts.map((toast) => (
+          <Toast
+            key={toast.id}
+            message={toast.message}
+            type={toast.type}
+            onClose={() =>
+              setToasts((prev) => prev.filter((t) => t.id !== toast.id))
+            }
+          />
+        ))}
       </div>
     </AdminLayout>
   );

@@ -1,3 +1,5 @@
+import { Link } from "react-router-dom";
+
 export default function CategoryTable({
   categories,
   onEdit,
@@ -99,6 +101,13 @@ export default function CategoryTable({
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                   <div className="flex items-center justify-end gap-2">
+                    <Link
+                      to={`/quan-tri/danh-muc/${category._id}`}
+                      className="text-blue-600 hover:text-blue-900 transition-colors"
+                      title="Xem chi tiết"
+                    >
+                      👁️
+                    </Link>
                     <button
                       onClick={() => onEdit(category)}
                       className="text-orange-600 hover:text-orange-900 transition-colors"
@@ -107,7 +116,7 @@ export default function CategoryTable({
                       ✏️
                     </button>
                     <button
-                      onClick={() => onDelete(category._id)}
+                      onClick={() => onDelete(category)}
                       className="text-red-600 hover:text-red-900 transition-colors"
                       title="Xóa"
                     >

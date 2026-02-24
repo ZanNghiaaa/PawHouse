@@ -75,10 +75,19 @@ export default function CategoryForm({
 
     setLoading(true);
     try {
-      await onSubmit({
-        ...formData,
-        parentId: formData.parentId || null,
-      });
+      const submitData = {
+        name: formData.name,
+        slug: formData.slug,
+        description: formData.description,
+        isActive: formData.isActive,
+      };
+
+      // Only include parentId if it has a value
+      if (formData.parentId) {
+        submitData.parentId = formData.parentId;
+      }
+
+      await onSubmit(submitData);
     } catch (error) {
       setErrors({ submit: error.message });
     } finally {
@@ -215,8 +224,8 @@ export default function CategoryForm({
               {loading
                 ? "⏳ Đang lưu..."
                 : category
-                ? "💾 Cập nhật"
-                : "➕ Thêm mới"}
+                  ? "💾 Cập nhật"
+                  : "➕ Thêm mới"}
             </button>
           </div>
         </form>

@@ -1,4 +1,4 @@
-const { Category } = require('../models');
+const { Category } = require("../models");
 
 const categoryController = {
   // Get all categories
@@ -84,6 +84,9 @@ const categoryController = {
     try {
       const { parentId, name, slug, description, isActive } = req.body;
 
+      console.log("[CATEGORY UPDATE] Request body:", req.body);
+      console.log("[CATEGORY UPDATE] Category ID:", req.params.id);
+
       // Check if user is admin
       if (!req.user.roles?.includes("admin")) {
         return res.status(403).json({ error: "Không có quyền thực hiện" });
@@ -110,6 +113,7 @@ const categoryController = {
         return res.status(404).json({ error: "Không tìm thấy danh mục" });
       }
 
+      console.log("[CATEGORY UPDATE] Success:", category.name);
       res.json({ category });
     } catch (error) {
       console.error("Error updating category:", error);
@@ -136,13 +140,31 @@ const categoryController = {
       });
       if (childCategories > 0) {
         return res.status(400).json({
-          error: "Không thể xóa danh mục có danh mục con",
+          error: `Không thể xóa danh mục có ${childCategories} danh mục con. Vui lòng xóa các danh mục con trước.`,
+        });
+      }
+
+      // Check if category has products
+      const { Product } = require("../models");
+      const productsCount = await Product.countDocuments({
+        categoryIds: req.params.id,
+      });
+
+      if (productsCount > 0) {
+        return res.status(400).json({
+          error: `Không thể xóa danh mục có ${productsCount} sản phẩm. Vui lòng di chuyển hoặc xóa các sản phẩm trước.`,
         });
       }
 
       await Category.findByIdAndDelete(req.params.id);
 
-      res.json({ message: "Xóa danh mục thành công" });
+      res.json({
+        message: "Xóa danh mục thành công",
+        deletedCategory: {
+          id: category._id,
+          name: category.name,
+        },
+      });
     } catch (error) {
       console.error("Error deleting category:", error);
       res.status(500).json({ error: "Lỗi khi xóa danh mục" });
