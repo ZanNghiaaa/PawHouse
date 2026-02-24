@@ -39,11 +39,11 @@ export default function OrderPage() {
       });
 
       if (response.success) {
-        setOrders(response.orders || []);
+        setOrders(response.data?.orders || []);
         setPagination((prev) => ({
           ...prev,
-          total: response.total || 0,
-          totalPages: response.totalPages || 0,
+          total: response.data?.total || 0,
+          totalPages: response.data?.totalPages || 0,
         }));
       }
     } catch (err) {

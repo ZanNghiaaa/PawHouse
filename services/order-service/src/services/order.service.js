@@ -80,14 +80,14 @@ exports.createOrder = async (userId, { items, addressInfo, paymentMethod, note, 
 };
 
 /**
- * Get orders for a specific user with optional filters.
+ * Get orders for a specific user with optional filters (includes payment info).
  * @param {string} userId
  * @param {{ status?, page?, limit? }} filters
  */
 exports.getMyOrders = async (userId, filters = {}) => {
   const { status, page = 1, limit = 10 } = filters;
   const query = { userId };
-  if (status) query.status = status;
+  if (status && status !== 'all') query.status = status;
 
   const skip = (page - 1) * limit;
   const [orders, total] = await Promise.all([
@@ -95,17 +95,27 @@ exports.getMyOrders = async (userId, filters = {}) => {
     Order.countDocuments(query)
   ]);
 
-  return { orders, total, page: Number(page), limit: Number(limit) };
+  // Attach payment info to each order
+  const payments = await Payment.find({ orderId: { $in: orders.map(o => o._id) } });
+  const paymentMap = {};
+  payments.forEach(p => { paymentMap[p.orderId.toString()] = p; });
+  const ordersWithPayment = orders.map(o => ({
+    ...o.toObject(),
+    payment: paymentMap[o._id.toString()] || null
+  }));
+
+  const totalPages = Math.ceil(total / Number(limit));
+  return { orders: ordersWithPayment, total, page: Number(page), limit: Number(limit), totalPages };
 };
 
 /**
- * Get all orders (admin) with optional filters and pagination.
+ * Get all orders (admin) with optional filters and pagination (includes payment info).
  */
 exports.getAllOrders = async (filters = {}, pagination = {}) => {
   const { status, userId } = filters;
   const { page = 1, limit = 20 } = pagination;
   const query = {};
-  if (status) query.status = status;
+  if (status && status !== 'all') query.status = status;
   if (userId) query.userId = userId;
 
   const skip = (page - 1) * limit;
@@ -114,7 +124,17 @@ exports.getAllOrders = async (filters = {}, pagination = {}) => {
     Order.countDocuments(query)
   ]);
 
-  return { orders, total, page: Number(page), limit: Number(limit) };
+  // Attach payment info to each order
+  const payments = await Payment.find({ orderId: { $in: orders.map(o => o._id) } });
+  const paymentMap = {};
+  payments.forEach(p => { paymentMap[p.orderId.toString()] = p; });
+  const ordersWithPayment = orders.map(o => ({
+    ...o.toObject(),
+    payment: paymentMap[o._id.toString()] || null
+  }));
+
+  const totalPages = Math.ceil(total / Number(limit));
+  return { orders: ordersWithPayment, total, page: Number(page), limit: Number(limit), totalPages };
 };
 
 /**
@@ -129,6 +149,7 @@ exports.getOrderById = async (orderId) => {
 
 /**
  * Update the status of an order (admin/staff).
+ * Tự động mark payment = paid khi đơn hoàn thành.
  */
 exports.updateOrderStatus = async (orderId, status, updatedBy) => {
   const order = await Order.findById(orderId);
@@ -137,7 +158,17 @@ exports.updateOrderStatus = async (orderId, status, updatedBy) => {
   order.statusHistory.push({ from: order.status, to: status, changedBy: updatedBy });
   order.status = status;
   await order.save();
-  return order;
+
+  // Khi giao hàng thành công → tự động xác nhận đã thu tiền COD
+  if (status === 'completed') {
+    await Payment.updateMany(
+      { orderId: order._id, status: 'pending' },
+      { status: 'paid', paidAt: new Date() }
+    );
+  }
+
+  const payment = await Payment.findOne({ orderId: order._id });
+  return { ...order.toObject(), payment: payment || null };
 };
 
 /**
