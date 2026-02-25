@@ -176,9 +176,31 @@ async function getProductTotalStock(productId) {
   };
 }
 
+/**
+ * Xóa stock movement record
+ * Note: Chỉ xóa lịch sử giao dịch, KHÔNG ảnh hưởng đến stock level hiện tại
+ */
+async function deleteStockMovement(movementId) {
+  // Tìm movement
+  const movement = await StockMovement.findById(movementId);
+  
+  if (!movement) {
+    throw new Error('Stock movement not found');
+  }
+
+  // Xóa movement record (chỉ xóa lịch sử, không ảnh hưởng stock level)
+  await StockMovement.findByIdAndDelete(movementId);
+
+  return {
+    message: 'Stock movement deleted successfully',
+    deletedMovement: movement
+  };
+}
+
 module.exports = {
   createStockEntry,
   getStockLevels,
   getStockMovements,
-  getProductTotalStock
+  getProductTotalStock,
+  deleteStockMovement
 };

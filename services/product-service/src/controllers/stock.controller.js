@@ -194,6 +194,28 @@ const stockController = {
     } catch (error) {
       next(error);
     }
+  },
+
+  /**
+   * Xóa stock movement record
+   * DELETE /api/stock/movements/:id
+   */
+  async deleteMovement(req, res, next) {
+    try {
+      const { id } = req.params;
+
+      const result = await stockService.deleteStockMovement(id);
+
+      res.json({
+        message: 'Xóa bản ghi thành công',
+        ...result
+      });
+    } catch (error) {
+      if (error.message === 'Stock movement not found') {
+        return res.status(404).json({ error: 'Không tìm thấy bản ghi xuất nhập kho' });
+      }
+      next(error);
+    }
   }
 };
 

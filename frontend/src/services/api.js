@@ -198,6 +198,7 @@ export const stockApi = {
   
   // Stock movements
   getMovements: (params) => api.get("/stock/movements", { params }),
+  deleteMovement: (id) => api.delete(`/stock/movements/${id}`),
   
   // Product stock
   getProductStock: (productId) => api.get(`/stock/product/${productId}`),
