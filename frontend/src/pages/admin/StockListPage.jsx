@@ -92,11 +92,56 @@ export default function StockListPage() {
     return productName.includes(searchLower) || sku.includes(searchLower);
   });
 
+  // Group stock levels by product (aggregate same products from different warehouses)
+  const groupedStockLevels = filteredStockLevels.reduce((acc, item) => {
+    const productId = item.productId?._id;
+    if (!productId) return acc;
+
+    if (!acc[productId]) {
+      // First occurrence of this product
+      acc[productId] = {
+        _id: item._id,
+        productId: item.productId,
+        quantity: 0,
+        reservedQuantity: 0,
+        availableQuantity: 0,
+        warehouses: [],
+        lastRestockedAt: item.lastRestockedAt
+      };
+    }
+
+    // Aggregate quantities
+    acc[productId].quantity += item.quantity || 0;
+    acc[productId].reservedQuantity += item.reservedQuantity || 0;
+    acc[productId].availableQuantity += item.availableQuantity || 0;
+    
+    // Collect warehouse info
+    if (item.warehouseId) {
+      acc[productId].warehouses.push({
+        _id: item.warehouseId._id,
+        name: item.warehouseId.name,
+        code: item.warehouseId.code,
+        quantity: item.quantity || 0,
+        availableQuantity: item.availableQuantity || 0
+      });
+    }
+
+    // Keep the latest restock date
+    if (item.lastRestockedAt && (!acc[productId].lastRestockedAt || new Date(item.lastRestockedAt) > new Date(acc[productId].lastRestockedAt))) {
+      acc[productId].lastRestockedAt = item.lastRestockedAt;
+    }
+
+    return acc;
+  }, {});
+
+  // Convert grouped object to array
+  const aggregatedStockLevels = Object.values(groupedStockLevels);
+
   // Calculate total stock
-  const totalStock = filteredStockLevels.reduce((sum, item) => sum + (item.quantity || 0), 0);
+  const totalStock = aggregatedStockLevels.reduce((sum, item) => sum + (item.quantity || 0), 0);
 
   // Count unique products
-  const uniqueProducts = new Set(filteredStockLevels.map(item => item.productId?._id)).size;
+  const uniqueProducts = aggregatedStockLevels.length;
 
   if (loading) {
     return (
@@ -141,6 +186,15 @@ export default function StockListPage() {
               </div>
             </div>
             <div className="flex gap-3">
+              <Link
+                to="/quan-tri/lich-su-xuat-nhap-kho"
+                className="inline-flex items-center gap-2 px-6 py-3 border-2 border-blue-600 rounded-xl shadow-lg text-sm font-semibold text-blue-600 bg-white hover:bg-blue-50 transition-all transform hover:-translate-y-0.5"
+              >
+                <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                </svg>
+                Lịch sử
+              </Link>
               <Link
                 to="/quan-tri/nhap-kho"
                 className="inline-flex items-center gap-2 px-6 py-3 border border-transparent rounded-xl shadow-lg text-sm font-semibold text-white bg-gradient-to-r from-orange-600 to-orange-500 hover:from-orange-700 hover:to-orange-600 transition-all transform hover:-translate-y-0.5"
@@ -293,14 +347,14 @@ export default function StockListPage() {
                 </tr>
               </thead>
               <tbody className="bg-white divide-y divide-gray-200">
-                {filteredStockLevels.length === 0 ? (
+                {aggregatedStockLevels.length === 0 ? (
                   <tr>
                     <td colSpan="8" className="px-6 py-8 text-center text-gray-500">
                       Không có dữ liệu tồn kho
                     </td>
                   </tr>
                 ) : (
-                  filteredStockLevels.map((item) => (
+                  aggregatedStockLevels.map((item) => (
                     <tr key={item._id} className="hover:bg-gray-50">
                       <td className="px-6 py-4 whitespace-nowrap">
                         <div className="flex items-center">
@@ -329,10 +383,35 @@ export default function StockListPage() {
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {item.productId?.sku || 'N/A'}
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        <div className="text-sm text-gray-900">{item.warehouseId?.name || 'N/A'}</div>
-                        <div className="text-sm text-gray-500">
-                          {item.warehouseId?.address?.city}, {item.warehouseId?.address?.state}
+                      <td className="px-6 py-4">
+                        <div className="text-sm text-gray-900">
+                          {item.warehouses.length === 1 ? (
+                            // Single warehouse
+                            <div>
+                              <div className="font-medium">{item.warehouses[0].name}</div>
+                              <div className="text-gray-500 text-xs">{item.warehouses[0].code}</div>
+                            </div>
+                          ) : (
+                            // Multiple warehouses - show count and tooltip
+                            <div className="group relative">
+                              <div className="font-medium text-blue-600 cursor-help flex items-center gap-1">
+                                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                                </svg>
+                                {item.warehouses.length} kho
+                              </div>
+                              {/* Tooltip */}
+                              <div className="absolute hidden group-hover:block z-10 w-64 p-3 bg-gray-900 text-white text-xs rounded-lg shadow-lg left-0 top-8">
+                                <div className="font-semibold mb-2">Phân bố tồn kho:</div>
+                                {item.warehouses.map((wh, idx) => (
+                                  <div key={idx} className="flex justify-between py-1 border-b border-gray-700 last:border-0">
+                                    <span>{wh.name} ({wh.code})</span>
+                                    <span className="font-medium">{wh.quantity} sp</span>
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                          )}
                         </div>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
