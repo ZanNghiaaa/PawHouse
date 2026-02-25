@@ -11,6 +11,7 @@ router.use(authenticate);
 router.post('/entry', stockController.createEntry);
 router.get('/levels', stockController.getStockLevels);
 router.get('/movements', stockController.getMovements);
+router.delete('/movements/:id', stockController.deleteMovement);
 router.get('/product/:productId', stockController.getProductStock);
 
 // Warehouses

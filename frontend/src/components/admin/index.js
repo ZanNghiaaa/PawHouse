@@ -10,3 +10,4 @@ export { default as CategoryTable } from "./CategoryTable";
 export { default as CategoryForm } from "./CategoryForm";
 export { default as DeleteCategoryModal } from "./DeleteCategoryModal";
 export { default as UpdateStockModal } from "./UpdateStockModal";
+export { default as DeleteStockRecordModal } from "./DeleteStockRecordModal";

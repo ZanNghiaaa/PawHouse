@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { stockApi } from '../../services/api';
-import { UpdateStockModal } from '../../components/admin';
+import { UpdateStockModal, DeleteStockRecordModal } from '../../components/admin';
 
 export default function StockDetailPage() {
   const { productId } = useParams();
@@ -12,6 +12,8 @@ export default function StockDetailPage() {
   const [movements, setMovements] = useState([]);
   const [movementsLoading, setMovementsLoading] = useState(false);
   const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [selectedMovement, setSelectedMovement] = useState(null);
   const [pagination, setPagination] = useState({
     page: 1,
     limit: 10,
@@ -61,6 +63,17 @@ export default function StockDetailPage() {
 
   const handleUpdateSuccess = () => {
     // Reload data after successful update
+    loadStockDetail();
+    loadMovements(pagination.page);
+  };
+
+  const handleDeleteClick = (movement) => {
+    setSelectedMovement(movement);
+    setIsDeleteModalOpen(true);
+  };
+
+  const handleDeleteSuccess = () => {
+    // Reload data after successful delete
     loadStockDetail();
     loadMovements(pagination.page);
   };
@@ -293,6 +306,9 @@ export default function StockDetailPage() {
                       <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Lý do
                       </th>
+                      <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Thao tác
+                      </th>
                     </tr>
                   </thead>
                   <tbody className="bg-white divide-y divide-gray-200">
@@ -316,6 +332,18 @@ export default function StockDetailPage() {
                         </td>
                         <td className="px-6 py-4 text-sm text-gray-500">
                           {movement.reason || '-'}
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                          <button
+                            onClick={() => handleDeleteClick(movement)}
+                            className="text-red-600 hover:text-red-900 hover:bg-red-50 px-3 py-1 rounded-lg transition-all inline-flex items-center gap-1"
+                            title="Xóa bản ghi"
+                          >
+                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                            </svg>
+                            <span>Xóa</span>
+                          </button>
                         </td>
                       </tr>
                     ))}
@@ -364,6 +392,17 @@ export default function StockDetailPage() {
           onClose={() => setIsUpdateModalOpen(false)}
           productId={productId}
           onSuccess={handleUpdateSuccess}
+        />
+
+        {/* Delete Stock Record Modal */}
+        <DeleteStockRecordModal
+          isOpen={isDeleteModalOpen}
+          onClose={() => {
+            setIsDeleteModalOpen(false);
+            setSelectedMovement(null);
+          }}
+          movement={selectedMovement}
+          onSuccess={handleDeleteSuccess}
         />
       </div>
     </div>
