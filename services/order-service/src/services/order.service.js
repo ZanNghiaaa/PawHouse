@@ -112,11 +112,19 @@ exports.getMyOrders = async (userId, filters = {}) => {
  * Get all orders (admin) with optional filters and pagination (includes payment info).
  */
 exports.getAllOrders = async (filters = {}, pagination = {}) => {
-  const { status, userId } = filters;
+  const { status, userId, search } = filters;
   const { page = 1, limit = 20 } = pagination;
   const query = {};
   if (status && status !== 'all') query.status = status;
   if (userId) query.userId = userId;
+  if (search && search.trim()) {
+    const regex = new RegExp(search.trim(), 'i');
+    query.$or = [
+      { orderCode: regex },
+      { 'addressSnapshot.fullName': regex },
+      { 'addressSnapshot.phone': regex }
+    ];
+  }
 
   const skip = (page - 1) * limit;
   const [orders, total] = await Promise.all([
@@ -148,12 +156,33 @@ exports.getOrderById = async (orderId) => {
 };
 
 /**
+ * Luồng chuyển trạng thái hợp lệ.
+ */
+const VALID_TRANSITIONS = {
+  pending:   ['confirmed', 'cancelled'],
+  confirmed: ['packing', 'cancelled'],
+  packing:   ['shipping', 'cancelled'],
+  shipping:  ['completed'],
+  completed: ['refunded'],
+  cancelled: [],
+  refunded:  []
+};
+
+/**
  * Update the status of an order (admin/staff).
  * Tự động mark payment = paid khi đơn hoàn thành.
  */
 exports.updateOrderStatus = async (orderId, status, updatedBy) => {
   const order = await Order.findById(orderId);
   if (!order) throw Object.assign(new Error('Không tìm thấy đơn hàng'), { status: 404 });
+
+  const allowed = VALID_TRANSITIONS[order.status] || [];
+  if (!allowed.includes(status)) {
+    throw Object.assign(
+      new Error(`Không thể chuyển từ "${order.status}" sang "${status}"`),
+      { status: 400 }
+    );
+  }
 
   order.statusHistory.push({ from: order.status, to: status, changedBy: updatedBy });
   order.status = status;
