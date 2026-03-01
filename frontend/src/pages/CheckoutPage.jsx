@@ -103,6 +103,19 @@ export default function CheckoutPage() {
       const response = await orderApi.createOrder(orderData);
 
       if (response.success) {
+        // Xóa các sản phẩm đã đặt hàng khỏi giỏ hàng
+        try {
+          for (const item of cartItems) {
+            const productId = item.product_id?._id || item.product_id;
+            if (productId) {
+              await cartApi.removeItem(productId);
+            }
+          }
+        } catch (cartErr) {
+          // Không block flow nếu xóa cart lỗi
+          console.warn("Could not remove items from cart:", cartErr);
+        }
+
         setToast({
           type: "success",
           title: "Thành công!",
