@@ -41,6 +41,29 @@ app.get('/api/test', async (req, res) => {
   }
 });
 
+// Internal service endpoint — called by order-service to deduct stock after order creation
+app.post('/api/internal/deduct-stock', async (req, res) => {
+  try {
+    const Product = require('./models/Product');
+    const { items } = req.body; // [{ productId, quantity }]
+    if (!Array.isArray(items) || items.length === 0) {
+      return res.status(400).json({ success: false, error: 'items array is required' });
+    }
+    for (const item of items) {
+      if (item.productId && item.quantity > 0) {
+        await Product.findByIdAndUpdate(
+          item.productId,
+          { $inc: { stock: -Math.abs(item.quantity) } }
+        );
+      }
+    }
+    res.json({ success: true, message: 'Stock deducted' });
+  } catch (err) {
+    console.error('[Internal] deduct-stock error:', err.message);
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
 // Error handler
 app.use(errorHandler);
 

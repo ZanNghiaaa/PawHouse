@@ -1,5 +1,6 @@
 const Order = require('../models/Order');
 const Payment = require('../models/Payment');
+const axios = require('axios');
 
 /**
  * Generate a unique order code: ORD + base36 timestamp + 4 random chars
@@ -22,9 +23,11 @@ exports.createOrder = async (userId, { items, addressInfo, paymentMethod, note, 
     const quantity = Number(item.quantity) || 1;
     return {
       variationId: item.variationId || item.variation_id || item.product_id,
+      productId: item.productId || null,
       sku: item.sku || '',
       productName: item.productName || item.name || 'Sản phẩm',
       variationName: item.variationName || item.name || '',
+      image: item.image || '',
       unitPrice,
       quantity,
       lineTotal: unitPrice * quantity
@@ -65,6 +68,19 @@ exports.createOrder = async (userId, { items, addressInfo, paymentMethod, note, 
   });
 
   await order.save();
+
+  // Deduct stock in product service after order is saved
+  try {
+    const productServiceUrl = process.env.PRODUCT_SERVICE_URL || 'http://localhost:5002';
+    const deductItems = orderItems
+      .filter(item => item.productId)
+      .map(item => ({ productId: item.productId.toString(), quantity: item.quantity }));
+    if (deductItems.length > 0) {
+      await axios.post(`${productServiceUrl}/api/internal/deduct-stock`, { items: deductItems });
+    }
+  } catch (stockErr) {
+    console.warn('[Order] Could not deduct stock (non-fatal):', stockErr.message);
+  }
 
   // Always create a COD payment record
   const payment = new Payment({

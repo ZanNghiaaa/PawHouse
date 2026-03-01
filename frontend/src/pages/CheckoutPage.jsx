@@ -79,9 +79,11 @@ export default function CheckoutPage() {
       const orderData = {
         items: cartItems.map(item => ({
           variationId: item.variation_id?._id || item.product_id?._id || item.product_id,
+          productId: item.product_id?._id || item.product_id || null,
           sku: item.product_id?.sku || '',
           productName: item.product_id?.name || item.variation_id?.name || 'Sản phẩm',
           variationName: item.variation_id?.name || '',
+          image: item.product_id?.images?.[0]?.url || item.variation_id?.image || '',
           unitPrice: item.variation_id?.price ?? item.product_id?.price ?? 0,
           quantity: item.quantity,
           lineTotal: (item.variation_id?.price ?? item.product_id?.price ?? 0) * item.quantity
