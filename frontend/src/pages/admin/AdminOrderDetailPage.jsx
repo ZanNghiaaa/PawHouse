@@ -1,0 +1,428 @@
+import { useState, useEffect } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+import { Package, ArrowLeft } from "lucide-react";
+import { AdminLayout } from "../../components/admin";
+import { orderApi } from "../../services/api";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { toast } from "react-toastify";
+
+export default function AdminOrderDetailPage() {
+  const navigate = useNavigate();
+  const { id } = useParams();
+  const [order, setOrder] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [updatingStatus, setUpdatingStatus] = useState(false);
+
+  useEffect(() => {
+    fetchOrderDetail();
+  }, [id]);
+
+  const fetchOrderDetail = async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      const response = await orderApi.getOrderDetail(id);
+      console.log("Order detail response:", response);
+
+      if (response.success || response.data) {
+        setOrder(response.data || response);
+      } else {
+        setError("Order not found");
+      }
+    } catch (err) {
+      console.error("Failed to fetch order detail:", err);
+      setError("Unable to load order details");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleStatusChange = async (newStatus) => {
+    if (!order) return;
+
+    try {
+      setUpdatingStatus(true);
+      await orderApi.updateOrderStatus(id, newStatus);
+      toast.success("Order status updated successfully");
+      setOrder({ ...order, status: newStatus });
+    } catch (error) {
+      console.error("Failed to update status:", error);
+      toast.error("Failed to update order status");
+    } finally {
+      setUpdatingStatus(false);
+    }
+  };
+
+  const formatDate = (date) => {
+    if (!date) return "-";
+    return new Date(date).toLocaleString("vi-VN");
+  };
+
+  const formatPrice = (price) => {
+    if (!price) return "0đ";
+    return new Intl.NumberFormat("vi-VN", {
+      style: "currency",
+      currency: "VND",
+    }).format(price);
+  };
+
+  const getStatusBadge = (status) => {
+    const statusMap = {
+      pending: { label: "Chờ xác nhận", color: "bg-yellow-100 text-yellow-700" },
+      confirmed: { label: "Đã xác nhận", color: "bg-blue-100 text-blue-700" },
+      packing: { label: "Đang đóng gói", color: "bg-purple-100 text-purple-700" },
+      shipping: { label: "Đang giao", color: "bg-indigo-100 text-indigo-700" },
+      completed: { label: "Hoàn thành", color: "bg-green-100 text-green-700" },
+      cancelled: { label: "Đã hủy", color: "bg-red-100 text-red-700" },
+      refunded: { label: "Đã hoàn tiền", color: "bg-gray-100 text-gray-700" },
+    };
+
+    const info = statusMap[status] || { label: status, color: "bg-gray-100 text-gray-700" };
+    return <Badge className={info.color}>{info.label}</Badge>;
+  };
+
+  if (loading) {
+    return (
+      <AdminLayout>
+        <div className="flex items-center justify-center min-h-[400px]">
+          <p className="text-gray-500">Loading order details...</p>
+        </div>
+      </AdminLayout>
+    );
+  }
+
+  if (error || !order) {
+    return (
+      <AdminLayout>
+        <div className="space-y-6">
+          <Button
+            variant="ghost"
+            onClick={() => navigate("/quan-tri/don-hang")}
+            className="flex items-center gap-2 text-blue-600 hover:text-blue-700"
+          >
+            <ArrowLeft size={18} /> Back to Orders
+          </Button>
+
+          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-8 text-center">
+            <p className="text-gray-600 text-lg">
+              {error || "Order not found"}
+            </p>
+          </div>
+        </div>
+      </AdminLayout>
+    );
+  }
+
+  return (
+    <AdminLayout>
+      <div className="space-y-6">
+        {/* Header */}
+        <Button
+          variant="ghost"
+          onClick={() => navigate("/quan-tri/don-hang")}
+          className="flex items-center gap-2 text-blue-600 hover:text-blue-700"
+        >
+          <ArrowLeft size={18} /> Back to Orders
+        </Button>
+
+        <div className="flex items-center gap-2 mb-2">
+          <Package size={24} className="text-[#846551]" />
+          <h2 className="text-2xl font-bold text-[#2c2c2c]">
+            Order Details
+          </h2>
+        </div>
+
+        {/* Order Header */}
+        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
+            <div>
+              <p className="text-gray-500 text-sm mb-1">Order ID</p>
+              <p className="text-lg font-semibold text-gray-900">
+                {order.orderId || order._id}
+              </p>
+            </div>
+            <div>
+              <p className="text-gray-500 text-sm mb-1">Order Date</p>
+              <p className="text-lg font-semibold text-gray-900">
+                {formatDate(order.createdAt)}
+              </p>
+            </div>
+            <div>
+              <p className="text-gray-500 text-sm mb-1">Total Amount</p>
+              <p className="text-lg font-semibold text-gray-900">
+                {formatPrice(order.totalAmount || order.total)}
+              </p>
+            </div>
+            <div>
+              <p className="text-gray-500 text-sm mb-1">Status</p>
+              <div className="flex items-center gap-2">
+                {getStatusBadge(order.status)}
+              </div>
+            </div>
+          </div>
+
+          {/* Status Change */}
+          <div className="border-t pt-6">
+            <p className="text-gray-500 text-sm mb-2">Update Order Status</p>
+            <div className="flex items-center gap-4">
+              <Select
+                value={order.status}
+                onValueChange={handleStatusChange}
+                disabled={updatingStatus}
+              >
+                <SelectTrigger className="w-[200px] bg-white border-gray-200">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="pending">Chờ xác nhận</SelectItem>
+                  <SelectItem value="confirmed">Đã xác nhận</SelectItem>
+                  <SelectItem value="shipping">Đang giao</SelectItem>
+                  <SelectItem value="completed">Hoàn thành</SelectItem>
+                  <SelectItem value="refunded">Đã hoàn tiền</SelectItem>
+                </SelectContent>
+              </Select>
+              {updatingStatus && (
+                <span className="text-gray-500 text-sm">Updating...</span>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Customer Information */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {/* Customer Info */}
+          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+            <h3 className="text-lg font-bold text-gray-900 mb-4">
+              Customer Information
+            </h3>
+            <div className="space-y-3">
+              <div>
+                <p className="text-gray-500 text-sm">Name</p>
+                <p className="text-gray-900 font-medium">
+                  {order.customerName ||
+                    order.customer?.name ||
+                    order.addressSnapshot?.fullName ||
+                    "-"}
+                </p>
+              </div>
+              <div>
+                <p className="text-gray-500 text-sm">Email</p>
+                <p className="text-gray-900 font-medium">
+                  {order.customerEmail || order.customer?.email || "-"}
+                </p>
+              </div>
+              <div>
+                <p className="text-gray-500 text-sm">Phone</p>
+                <p className="text-gray-900 font-medium">
+                  {order.customerPhone ||
+                    order.shippingAddress?.phone ||
+                    order.addressSnapshot?.phone ||
+                    "-"}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Shipping Information */}
+          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+            <h3 className="text-lg font-bold text-gray-900 mb-4">
+              Shipping Address
+            </h3>
+            <div className="space-y-3">
+              <div>
+                <p className="text-gray-500 text-sm">Address</p>
+                <p className="text-gray-900 font-medium">
+                  {order.shippingAddress?.street ||
+                    order.shipAddress?.street ||
+                    order.addressSnapshot?.addressLine ||
+                    "-"}
+                </p>
+              </div>
+              <div>
+                <p className="text-gray-500 text-sm">City/Province</p>
+                <p className="text-gray-900 font-medium">
+                  {order.shippingAddress?.city ||
+                    order.shipAddress?.city ||
+                    order.addressSnapshot?.city ||
+                    "-"}
+                </p>
+              </div>
+              <div>
+                <p className="text-gray-500 text-sm">District</p>
+                <p className="text-gray-900 font-medium">
+                  {order.shippingAddress?.district ||
+                    order.shipAddress?.district ||
+                    order.addressSnapshot?.district ||
+                    "-"}
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Order Items */}
+        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+          <h3 className="text-lg font-bold text-gray-900 mb-4">
+            Order Items ({order.items?.length || 0})
+          </h3>
+          <div className="overflow-x-auto">
+            <table className="w-full">
+              <thead>
+                <tr className="border-b">
+                  <th className="text-left py-3 px-4 text-gray-500 font-semibold text-sm">
+                    Product Name
+                  </th>
+                  <th className="text-left py-3 px-4 text-gray-500 font-semibold text-sm">
+                    SKU
+                  </th>
+                  <th className="text-center py-3 px-4 text-gray-500 font-semibold text-sm">
+                    Quantity
+                  </th>
+                  <th className="text-right py-3 px-4 text-gray-500 font-semibold text-sm">
+                    Unit Price
+                  </th>
+                  <th className="text-right py-3 px-4 text-gray-500 font-semibold text-sm">
+                    Total
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {order.items && order.items.length > 0 ? (
+                  order.items.map((item, index) => (
+                    <tr key={index} className="border-b hover:bg-gray-50">
+                      <td className="py-3 px-4 text-gray-900 font-medium">
+                        {item.productName ||
+                          item.product?.name ||
+                          item.name ||
+                          "-"}
+                      </td>
+                      <td className="py-3 px-4 text-gray-600">
+                        {item.sku || item.product?.sku || "-"}
+                      </td>
+                      <td className="py-3 px-4 text-center text-gray-900">
+                        {item.quantity}
+                      </td>
+                      <td className="py-3 px-4 text-right text-gray-900">
+                        {formatPrice(item.price || item.unitPrice)}
+                      </td>
+                      <td className="py-3 px-4 text-right text-gray-900 font-semibold">
+                        {formatPrice(
+                          (item.price || item.unitPrice) * item.quantity
+                        )}
+                      </td>
+                    </tr>
+                  ))
+                ) : (
+                  <tr>
+                    <td
+                      colSpan="5"
+                      className="py-8 text-center text-gray-500"
+                    >
+                      No items in this order
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        {/* Order Summary */}
+        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+          <h3 className="text-lg font-bold text-gray-900 mb-4">
+            Order Summary
+          </h3>
+          <div className="space-y-3 border-t pt-4">
+            <div className="flex justify-between">
+              <span className="text-gray-600">Subtotal:</span>
+              <span className="text-gray-900 font-medium">
+                {formatPrice(order.subtotal || order.totalAmount)}
+              </span>
+            </div>
+            {order.shippingCost && order.shippingCost > 0 && (
+              <div className="flex justify-between">
+                <span className="text-gray-600">Shipping Cost:</span>
+                <span className="text-gray-900 font-medium">
+                  {formatPrice(order.shippingCost)}
+                </span>
+              </div>
+            )}
+            {order.taxAmount && order.taxAmount > 0 && (
+              <div className="flex justify-between">
+                <span className="text-gray-600">Tax:</span>
+                <span className="text-gray-900 font-medium">
+                  {formatPrice(order.taxAmount)}
+                </span>
+              </div>
+            )}
+            {order.discountAmount && order.discountAmount > 0 && (
+              <div className="flex justify-between">
+                <span className="text-gray-600">Discount:</span>
+                <span className="text-red-600 font-medium">
+                  -{formatPrice(order.discountAmount)}
+                </span>
+              </div>
+            )}
+            <div className="border-t pt-3 flex justify-between">
+              <span className="text-gray-900 font-bold">Total:</span>
+              <span className="text-lg font-bold text-gray-900">
+                {formatPrice(order.totalAmount || order.total)}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        {/* Payment Information */}
+        {order.paymentInfo && (
+          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+            <h3 className="text-lg font-bold text-gray-900 mb-4">
+              Payment Information
+            </h3>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div>
+                <p className="text-gray-500 text-sm">Payment Method</p>
+                <p className="text-gray-900 font-medium">
+                  {order.paymentInfo.method ||
+                    order.paymentMethod ||
+                    "-"}
+                </p>
+              </div>
+              <div>
+                <p className="text-gray-500 text-sm">Payment Status</p>
+                <Badge
+                  className={
+                    order.paymentInfo.status === "paid" ||
+                    order.paymentStatus === "paid"
+                      ? "bg-green-100 text-green-700"
+                      : "bg-yellow-100 text-yellow-700"
+                  }
+                >
+                  {order.paymentInfo.status ||
+                    order.paymentStatus ||
+                    "-"}
+                </Badge>
+              </div>
+              <div>
+                <p className="text-gray-500 text-sm">Transaction ID</p>
+                <p className="text-gray-900 font-medium text-sm break-all">
+                  {order.paymentInfo.transactionId ||
+                    order.transactionId ||
+                    "-"}
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </AdminLayout>
+  );
+}

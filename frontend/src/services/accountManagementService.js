@@ -29,3 +29,7 @@ export const banUnbanAccount = async (accountId, status) => {
     return api.put(`${ACCOUNT_MANAGEMENT_BASE}/accounts/${accountId}/ban`, { status });
 };
 
+export const deleteAccount = async (accountId) => {
+    return api.delete(`${ACCOUNT_MANAGEMENT_BASE}/accounts/${accountId}`);
+};
+

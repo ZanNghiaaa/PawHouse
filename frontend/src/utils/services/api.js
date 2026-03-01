@@ -153,11 +153,11 @@ export const orderApi = {
   // Admin only
   getAllOrders: (params) => {
     const queryParams = new URLSearchParams(params).toString();
-    return api.get(`/orders/admin/all${queryParams ? `?${queryParams}` : ''}`);
+    return api.get(`/orders${queryParams ? `?${queryParams}` : ''}`);
   },
   searchOrders: (params) => {
     const queryParams = new URLSearchParams(params).toString();
-    return api.get(`/orders/admin/search${queryParams ? `?${queryParams}` : ''}`);
+    return api.get(`/orders/search${queryParams ? `?${queryParams}` : ''}`);
   },
   updateOrderStatus: (id, status) => api.patch(`/orders/${id}/status`, { status }),
   filterOrders: (params) => {

@@ -1,4 +1,4 @@
-import { Eye, UserCog } from 'lucide-react';
+import { Eye, UserCog, Trash2 } from 'lucide-react';
 import {
     Table,
     TableBody,
@@ -17,7 +17,7 @@ import {
     TooltipTrigger,
 } from '@/components/ui/tooltip';
 
-const AccountTable = ({ accounts, onViewDetail, onAssignRole, onBanUnban }) => {
+const AccountTable = ({ accounts, onViewDetail, onAssignRole, onBanUnban, onDelete }) => {
     if (accounts.length === 0) {
         return (
             <div className="py-20 text-center text-gray-400">
@@ -141,21 +141,20 @@ const AccountTable = ({ accounts, onViewDetail, onAssignRole, onBanUnban }) => {
                                                 <p>{account.is_deleted ? 'Cannot assign roles to deleted users' : 'Assign Role'}</p>
                                             </TooltipContent>
                                         </Tooltip>
-                                        {/* UPDATED: Ban/Unban - Disabled + Tooltip for deleted */}
+                                        {/* Delete Button */}
                                         <Tooltip>
                                             <TooltipTrigger asChild>
                                                 <Button
                                                     variant="ghost"
                                                     size="sm"
-                                                    onClick={() => !account.is_deleted && onBanUnban(account)}  // NEW: Conditional onClick
-                                                    disabled={account.is_deleted}  // NEW: Disable for deleted
-                                                    className={`min-w-[80px] ${account.is_deleted ? 'opacity-50 cursor-not-allowed' : (account.status === AccountStatus.ACTIVE ? 'text-red-600 hover:text-red-700' : 'text-green-600 hover:text-green-700')}`}  // UPDATED: Conditional class
+                                                    onClick={() => onDelete(account)}
+                                                    className="text-red-600 hover:text-red-700"
                                                 >
-                                                    {account.is_deleted ? 'N/A' : (account.status === AccountStatus.ACTIVE ? 'Ban' : 'Unban')}
+                                                    <Trash2 className="w-4 h-4" />
                                                 </Button>
                                             </TooltipTrigger>
                                             <TooltipContent>
-                                                <p>{account.is_deleted ? 'Ban/unban not available for deleted users' : (account.status === AccountStatus.ACTIVE ? 'Ban Account' : 'Unban Account')}</p>
+                                                <p>Delete Account</p>
                                             </TooltipContent>
                                         </Tooltip>
                                     </div>
