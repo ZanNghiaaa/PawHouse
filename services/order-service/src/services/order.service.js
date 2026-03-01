@@ -1,6 +1,26 @@
 const Order = require('../models/Order');
 const Payment = require('../models/Payment');
 const axios = require('axios');
+const emailService = require('./email.service');
+const mongoose = require('mongoose');
+
+/**
+ * Look up a user's email from the shared DB by userId.
+ * Used as fallback when addressSnapshot.email is not stored (legacy orders).
+ */
+async function getUserEmail(userId) {
+  try {
+    const user = await mongoose.connection.db
+      .collection('users')
+      .findOne(
+        { _id: new mongoose.Types.ObjectId(userId.toString()) },
+        { projection: { email: 1 } }
+      );
+    return user?.email || null;
+  } catch {
+    return null;
+  }
+}
 
 /**
  * Generate a unique order code: ORD + base36 timestamp + 4 random chars
@@ -44,6 +64,7 @@ exports.createOrder = async (userId, { items, addressInfo, paymentMethod, note, 
   const addressSnapshot = {
     fullName: addressInfo.fullName || addressInfo.name || '',
     phone: addressInfo.phone || '',
+    email: addressInfo.email || '',
     city: addressInfo.city || addressInfo.province || '',
     district: addressInfo.district || '',
     ward: addressInfo.ward || '',
@@ -91,6 +112,14 @@ exports.createOrder = async (userId, { items, addressInfo, paymentMethod, note, 
   });
 
   await payment.save();
+
+  // Send confirmation email (non-blocking)
+  const toEmail = addressSnapshot.email || await getUserEmail(userId).catch(() => null);
+  if (toEmail) {
+    emailService.sendOrderConfirmation(order.toObject(), toEmail).catch(err =>
+      console.warn('[Order] Email confirmation failed (non-fatal):', err.message)
+    );
+  }
 
   return { order, payment };
 };
@@ -221,6 +250,16 @@ exports.updateOrderStatus = async (orderId, status, updatedBy) => {
   }
 
   const payment = await Payment.findOne({ orderId: order._id });
+
+  // Send status update email (non-blocking)
+  // Use addressSnapshot.email first; fall back to user account email for legacy orders
+  const toEmail = order.addressSnapshot?.email || await getUserEmail(order.userId).catch(() => null);
+  if (toEmail) {
+    emailService.sendOrderStatusUpdate(order.toObject(), toEmail).catch(err =>
+      console.warn('[Order] Email status update failed (non-fatal):', err.message)
+    );
+  }
+
   return { ...order.toObject(), payment: payment || null };
 };
 
@@ -242,6 +281,14 @@ exports.cancelOrder = async (orderId, userId) => {
 
   // Mark payment as failed if pending
   await Payment.updateMany({ orderId: order._id, status: 'pending' }, { status: 'failed' });
+
+  // Send cancellation email (non-blocking)
+  const toEmail = order.addressSnapshot?.email || await getUserEmail(order.userId).catch(() => null);
+  if (toEmail) {
+    emailService.sendOrderStatusUpdate(order.toObject(), toEmail).catch(err =>
+      console.warn('[Order] Cancel email failed (non-fatal):', err.message)
+    );
+  }
 
   return order;
 };

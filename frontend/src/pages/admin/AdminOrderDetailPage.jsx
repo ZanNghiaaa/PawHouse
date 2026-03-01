@@ -223,7 +223,10 @@ export default function AdminOrderDetailPage() {
               <div>
                 <p className="text-gray-500 text-sm">Email</p>
                 <p className="text-gray-900 font-medium">
-                  {order.customerEmail || order.customer?.email || "-"}
+                  {order.customerEmail ||
+                    order.customer?.email ||
+                    order.addressSnapshot?.email ||
+                    "-"}
                 </p>
               </div>
               <div>
