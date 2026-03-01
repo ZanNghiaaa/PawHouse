@@ -11,6 +11,8 @@ export default function OrderPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [statusFilter, setStatusFilter] = useState("all");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [searchInput, setSearchInput] = useState("");
   const [pagination, setPagination] = useState({
     page: 1,
     limit: 10,
@@ -26,7 +28,19 @@ export default function OrderPage() {
       return;
     }
     fetchOrders();
-  }, [navigate, statusFilter, pagination.page]);
+  }, [navigate, statusFilter, searchQuery, pagination.page]);
+
+  const handleSearch = (e) => {
+    e.preventDefault();
+    setSearchQuery(searchInput.trim());
+    setPagination((prev) => ({ ...prev, page: 1 }));
+  };
+
+  const handleClearSearch = () => {
+    setSearchInput("");
+    setSearchQuery("");
+    setPagination((prev) => ({ ...prev, page: 1 }));
+  };
 
   const fetchOrders = async () => {
     try {
@@ -36,6 +50,7 @@ export default function OrderPage() {
         page: pagination.page,
         limit: pagination.limit,
         status: statusFilter,
+        search: searchQuery || undefined,
       });
 
       if (response.success) {
@@ -113,6 +128,33 @@ export default function OrderPage() {
               : "Bạn chưa có đơn hàng nào"}
           </p>
         </div>
+
+        {/* Search Bar */}
+        <form onSubmit={handleSearch} className="mb-6 flex gap-2">
+          <div className="relative flex-1">
+            <input
+              type="text"
+              value={searchInput}
+              onChange={(e) => setSearchInput(e.target.value)}
+              placeholder="Tìm theo mã đơn hoặc tên sản phẩm..."
+              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#846551] focus:border-transparent bg-white text-sm"
+            />
+            <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+            {searchInput && (
+              <button type="button" onClick={handleClearSearch} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
+                ✕
+              </button>
+            )}
+          </div>
+          <button
+            type="submit"
+            className="px-4 py-2 bg-[#846551] text-white rounded-lg hover:bg-[#6d5041] transition text-sm font-medium"
+          >
+            Tìm kiếm
+          </button>
+        </form>
 
         {/* Status Filter */}
         <div className="mb-6 flex gap-2 flex-wrap">
