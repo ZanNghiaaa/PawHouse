@@ -1,5 +1,6 @@
 const Order = require('../models/Order');
 const Payment = require('../models/Payment');
+const axios = require('axios');
 
 /**
  * Generate a unique order code: ORD + base36 timestamp + 4 random chars
@@ -22,9 +23,11 @@ exports.createOrder = async (userId, { items, addressInfo, paymentMethod, note, 
     const quantity = Number(item.quantity) || 1;
     return {
       variationId: item.variationId || item.variation_id || item.product_id,
+      productId: item.productId || null,
       sku: item.sku || '',
       productName: item.productName || item.name || 'Sản phẩm',
       variationName: item.variationName || item.name || '',
+      image: item.image || '',
       unitPrice,
       quantity,
       lineTotal: unitPrice * quantity
@@ -65,6 +68,19 @@ exports.createOrder = async (userId, { items, addressInfo, paymentMethod, note, 
   });
 
   await order.save();
+
+  // Deduct stock in product service after order is saved
+  try {
+    const productServiceUrl = process.env.PRODUCT_SERVICE_URL || 'http://localhost:5002';
+    const deductItems = orderItems
+      .filter(item => item.productId)
+      .map(item => ({ productId: item.productId.toString(), quantity: item.quantity }));
+    if (deductItems.length > 0) {
+      await axios.post(`${productServiceUrl}/api/internal/deduct-stock`, { items: deductItems });
+    }
+  } catch (stockErr) {
+    console.warn('[Order] Could not deduct stock (non-fatal):', stockErr.message);
+  }
 
   // Always create a COD payment record
   const payment = new Payment({
@@ -112,11 +128,19 @@ exports.getMyOrders = async (userId, filters = {}) => {
  * Get all orders (admin) with optional filters and pagination (includes payment info).
  */
 exports.getAllOrders = async (filters = {}, pagination = {}) => {
-  const { status, userId } = filters;
+  const { status, userId, search } = filters;
   const { page = 1, limit = 20 } = pagination;
   const query = {};
   if (status && status !== 'all') query.status = status;
   if (userId) query.userId = userId;
+  if (search && search.trim()) {
+    const regex = new RegExp(search.trim(), 'i');
+    query.$or = [
+      { orderCode: regex },
+      { 'addressSnapshot.fullName': regex },
+      { 'addressSnapshot.phone': regex }
+    ];
+  }
 
   const skip = (page - 1) * limit;
   const [orders, total] = await Promise.all([
@@ -148,12 +172,33 @@ exports.getOrderById = async (orderId) => {
 };
 
 /**
+ * Luồng chuyển trạng thái hợp lệ.
+ */
+const VALID_TRANSITIONS = {
+  pending:   ['confirmed', 'cancelled'],
+  confirmed: ['packing', 'cancelled'],
+  packing:   ['shipping', 'cancelled'],
+  shipping:  ['completed'],
+  completed: ['refunded'],
+  cancelled: [],
+  refunded:  []
+};
+
+/**
  * Update the status of an order (admin/staff).
  * Tự động mark payment = paid khi đơn hoàn thành.
  */
 exports.updateOrderStatus = async (orderId, status, updatedBy) => {
   const order = await Order.findById(orderId);
   if (!order) throw Object.assign(new Error('Không tìm thấy đơn hàng'), { status: 404 });
+
+  const allowed = VALID_TRANSITIONS[order.status] || [];
+  if (!allowed.includes(status)) {
+    throw Object.assign(
+      new Error(`Không thể chuyển từ "${order.status}" sang "${status}"`),
+      { status: 400 }
+    );
+  }
 
   order.statusHistory.push({ from: order.status, to: status, changedBy: updatedBy });
   order.status = status;

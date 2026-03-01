@@ -48,8 +48,8 @@ exports.getMyOrders = async (req, res, next) => {
 
 exports.getAllOrders = async (req, res, next) => {
   try {
-    const { status, userId, page, limit } = req.query;
-    const result = await orderService.getAllOrders({ status, userId }, { page, limit });
+    const { status, userId, search, page, limit } = req.query;
+    const result = await orderService.getAllOrders({ status, userId, search }, { page, limit });
     return res.json({ success: true, data: result });
   } catch (error) {
     next(error);
@@ -58,8 +58,8 @@ exports.getAllOrders = async (req, res, next) => {
 
 exports.searchOrders = async (req, res, next) => {
   try {
-    const { status, userId, page, limit } = req.query;
-    const result = await orderService.getAllOrders({ status, userId }, { page, limit });
+    const { status, userId, search, page, limit } = req.query;
+    const result = await orderService.getAllOrders({ status, userId, search }, { page, limit });
     return res.json({ success: true, data: result });
   } catch (error) {
     next(error);

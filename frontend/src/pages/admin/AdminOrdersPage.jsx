@@ -74,12 +74,14 @@ export default function AdminOrdersPage() {
   };
 
   const formatDate = (date) => {
-    if (!date) return "-";
+    if (!date) return { date: "-", time: "" };
     const d = new Date(date);
     const day = String(d.getDate()).padStart(2, "0");
     const month = String(d.getMonth() + 1).padStart(2, "0");
     const year = d.getFullYear();
-    return `${day}/${month}/${year}`;
+    const hours = String(d.getHours()).padStart(2, "0");
+    const minutes = String(d.getMinutes()).padStart(2, "0");
+    return { date: `${day}/${month}/${year}`, time: `${hours}:${minutes}` };
   };
 
   const formatPrice = (price) => {
@@ -220,7 +222,7 @@ export default function AdminOrdersPage() {
                       </TableCell>
                       <TableCell>{getStatusBadge(order.status)}</TableCell>
                       <TableCell className="text-gray-600">
-                        {formatDate(order.createdAt)}
+                        {(() => { const f = formatDate(order.createdAt); return (<><div>{f.date}</div><div className="text-xs text-gray-400">{f.time}</div></>); })()}
                       </TableCell>
                       <TableCell className="text-center">
                         <Button

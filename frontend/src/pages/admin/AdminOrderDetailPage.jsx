@@ -52,11 +52,12 @@ export default function AdminOrderDetailPage() {
     try {
       setUpdatingStatus(true);
       await orderApi.updateOrderStatus(id, newStatus);
-      toast.success("Order status updated successfully");
-      setOrder({ ...order, status: newStatus });
+      toast.success("Cập nhật trạng thái đơn hàng thành công");
+      // Refresh toàn bộ order để statusHistory được cập nhật
+      await fetchOrderDetail();
     } catch (error) {
       console.error("Failed to update status:", error);
-      toast.error("Failed to update order status");
+      toast.error(error.message || "Không thể cập nhật trạng thái đơn hàng");
     } finally {
       setUpdatingStatus(false);
     }
@@ -177,7 +178,7 @@ export default function AdminOrderDetailPage() {
               <Select
                 value={order.status}
                 onValueChange={handleStatusChange}
-                disabled={updatingStatus}
+                disabled={updatingStatus || ['cancelled', 'refunded'].includes(order.status)}
               >
                 <SelectTrigger className="w-[200px] bg-white border-gray-200">
                   <SelectValue />
@@ -185,11 +186,16 @@ export default function AdminOrderDetailPage() {
                 <SelectContent>
                   <SelectItem value="pending">Chờ xác nhận</SelectItem>
                   <SelectItem value="confirmed">Đã xác nhận</SelectItem>
+                  <SelectItem value="packing">Đang đóng gói</SelectItem>
                   <SelectItem value="shipping">Đang giao</SelectItem>
                   <SelectItem value="completed">Hoàn thành</SelectItem>
+                  <SelectItem value="cancelled">Đã hủy</SelectItem>
                   <SelectItem value="refunded">Đã hoàn tiền</SelectItem>
                 </SelectContent>
               </Select>
+              {['cancelled', 'refunded'].includes(order.status) && (
+                <span className="text-sm text-gray-400 italic">Đơn hàng đã kết thúc, không thể thay đổi trạng thái</span>
+              )}
               {updatingStatus && (
                 <span className="text-gray-500 text-sm">Updating...</span>
               )}
@@ -382,42 +388,64 @@ export default function AdminOrderDetailPage() {
         </div>
 
         {/* Payment Information */}
-        {order.paymentInfo && (
+        {order.payment && (
           <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
             <h3 className="text-lg font-bold text-gray-900 mb-4">
-              Payment Information
+              Thông tin thanh toán
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               <div>
-                <p className="text-gray-500 text-sm">Payment Method</p>
-                <p className="text-gray-900 font-medium">
-                  {order.paymentInfo.method ||
-                    order.paymentMethod ||
-                    "-"}
+                <p className="text-gray-500 text-sm">Phương thức</p>
+                <p className="text-gray-900 font-medium capitalize">
+                  {order.payment.method === 'cash' ? 'Tiền mặt (COD)' : order.payment.method || '-'}
                 </p>
               </div>
               <div>
-                <p className="text-gray-500 text-sm">Payment Status</p>
-                <Badge
-                  className={
-                    order.paymentInfo.status === "paid" ||
-                    order.paymentStatus === "paid"
-                      ? "bg-green-100 text-green-700"
-                      : "bg-yellow-100 text-yellow-700"
-                  }
-                >
-                  {order.paymentInfo.status ||
-                    order.paymentStatus ||
-                    "-"}
+                <p className="text-gray-500 text-sm">Trạng thái thanh toán</p>
+                <Badge className={order.payment.status === 'paid' ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'}>
+                  {order.payment.status === 'paid' ? 'Đã thanh toán' : 'Chờ thanh toán'}
                 </Badge>
               </div>
               <div>
-                <p className="text-gray-500 text-sm">Transaction ID</p>
-                <p className="text-gray-900 font-medium text-sm break-all">
-                  {order.paymentInfo.transactionId ||
-                    order.transactionId ||
-                    "-"}
-                </p>
+                <p className="text-gray-500 text-sm">Số tiền</p>
+                <p className="text-gray-900 font-medium">{formatPrice(order.payment.amount)}</p>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Status History */}
+        {order.statusHistory && order.statusHistory.length > 0 && (
+          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+            <h3 className="text-lg font-bold text-gray-900 mb-4">Lịch sử trạng thái</h3>
+            <div className="relative">
+              <div className="absolute left-4 top-0 bottom-0 w-0.5 bg-gray-200"></div>
+              <div className="space-y-4">
+                {[...order.statusHistory].reverse().map((history, index) => {
+                  const statusLabels = {
+                    pending: 'Chờ xác nhận', confirmed: 'Đã xác nhận', packing: 'Đang đóng gói',
+                    shipping: 'Đang giao', completed: 'Hoàn thành', cancelled: 'Đã hủy', refunded: 'Đã hoàn tiền'
+                  };
+                  const statusColors = {
+                    pending: 'bg-yellow-400', confirmed: 'bg-blue-400', packing: 'bg-purple-400',
+                    shipping: 'bg-indigo-400', completed: 'bg-green-500', cancelled: 'bg-red-400', refunded: 'bg-gray-400'
+                  };
+                  return (
+                    <div key={index} className="flex items-start gap-4 pl-10 relative">
+                      <div className={`absolute left-2.5 w-3 h-3 rounded-full mt-1.5 ${statusColors[history.to] || 'bg-gray-400'}`}></div>
+                      <div className="flex-1">
+                        <p className="text-sm font-semibold text-gray-900">
+                          {statusLabels[history.to] || history.to}
+                          {history.from && (
+                            <span className="text-gray-400 font-normal ml-2 text-xs">(từ: {statusLabels[history.from] || history.from})</span>
+                          )}
+                        </p>
+                        {history.note && <p className="text-xs text-gray-500 mt-0.5">{history.note}</p>}
+                        <p className="text-xs text-gray-400 mt-0.5">{formatDate(history.at)}</p>
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
             </div>
           </div>

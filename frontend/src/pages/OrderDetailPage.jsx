@@ -2,7 +2,7 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate, useParams, Link } from "react-router-dom";
 import { Header, Footer } from "../components/layout";
-import { orderApi } from "../services/api";
+import { orderApi, productApi } from "../services/api";
 import { STORAGE_KEYS } from "../utils/constants";
 
 export default function OrderDetailPage() {
@@ -11,6 +11,7 @@ export default function OrderDetailPage() {
   const [order, setOrder] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [productImages, setProductImages] = useState({});
 
   useEffect(() => {
     const token = localStorage.getItem(STORAGE_KEYS.TOKEN);
@@ -30,6 +31,30 @@ export default function OrderDetailPage() {
 
       if (response.success) {
         setOrder(response.data);
+        // Fetch product images from product-service (order-service can't join across services)
+        const items = response.data?.items || [];
+        const idsToFetch = [...new Set(
+          items
+            .filter(item => !item.image)
+            .map(item => item.productId || item.variationId)
+            .filter(Boolean)
+            .map(id => id.toString())
+        )];
+        if (idsToFetch.length > 0) {
+          const results = await Promise.allSettled(
+            idsToFetch.map(pid => productApi.getById(pid))
+          );
+          const imgMap = {};
+          results.forEach((res, idx) => {
+            if (res.status === 'fulfilled') {
+              const p = res.value?.product;
+              if (p?.images?.[0]?.url) {
+                imgMap[idsToFetch[idx]] = p.images[0].url;
+              }
+            }
+          });
+          setProductImages(imgMap);
+        }
       } else {
         setError("Không tìm thấy đơn hàng");
       }
@@ -203,8 +228,8 @@ export default function OrderDetailPage() {
                     >
                       <img
                         src={
-                          variation?.image ||
-                          product?.images?.[0]?.url ||
+                          item.image ||
+                          productImages[(item.productId || item.variationId)?.toString()] ||
                           "/placeholder.png"
                         }
                         alt={item.productName || "Sản phẩm"}
