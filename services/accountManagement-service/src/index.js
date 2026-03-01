@@ -39,6 +39,7 @@ async function start() {
   GET  /api/admin/account-management/accounts/:id    - Get account details
   PUT  /api/admin/account-management/accounts/:id/role - Assign role
   PUT  /api/admin/account-management/accounts/:id/ban  - Ban/unban account
+  DELETE /api/admin/account-management/accounts/:id    - Delete account (soft)
 ========================================
       `);
     });

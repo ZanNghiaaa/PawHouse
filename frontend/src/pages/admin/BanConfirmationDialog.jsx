@@ -15,9 +15,14 @@ const BanConfirmationDialog = ({ account, onClose, onConfirm }) => {
     if (!account) return null;
 
     const isBanning = account.status === AccountStatus.ACTIVE;
+    const handleOpenChange = (isOpen) => {
+        if (!isOpen) {
+            onClose();
+        }
+    };
 
     return (
-        <AlertDialog open={!!account} onOpenChange={onClose}>
+        <AlertDialog open={!!account} onOpenChange={handleOpenChange}>
             <AlertDialogContent>
                 <AlertDialogHeader>
                     <div className="flex items-center gap-3 mb-2">
@@ -52,7 +57,7 @@ const BanConfirmationDialog = ({ account, onClose, onConfirm }) => {
                     </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
-                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                    <AlertDialogCancel onClick={onClose}>Cancel</AlertDialogCancel>
                     <AlertDialogAction
                         onClick={onConfirm}
                         className={

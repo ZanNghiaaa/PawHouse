@@ -34,13 +34,10 @@ const getUserRole = (user) => {
 
 // Helper to determine status from user object (handling mixed schemas)
 const getUserStatus = (user) => {
-    if (user.status) {
-        if (user.status === 'deleted') return 'inactive';
-        return user.status; // active, banned
-    }
-    // Fallback for legacy
-    if (user.is_deleted) return 'inactive';
-    if (user.is_banned) return 'banned';
+    // Deleted has highest priority (support both new + legacy schema)
+    if (user.status === 'deleted' || user.is_deleted) return 'inactive';
+    if (user.status === 'banned' || user.is_banned) return 'banned';
+    if (user.status === 'active') return 'active';
     return 'active';
 };
 
@@ -49,7 +46,16 @@ const getAccountsService = async (query = {}) => {
     const skip = (parseInt(page) - 1) * parseInt(limit);
 
     // Build filter
-    const filter = {};
+    const filter = {
+        $and: [
+            {
+                $or: [
+                    { status: { $ne: 'deleted' } },
+                    { status: { $exists: false }, is_deleted: { $ne: true } }
+                ]
+            }
+        ]
+    };
     const searchConditions = [];
     const roleConditions = [];
 
@@ -79,32 +85,48 @@ const getAccountsService = async (query = {}) => {
         );
     }
 
-    // Combine conditions
-    if (searchConditions.length > 0 && roleConditions.length > 0) {
-        filter.$and = [
-            { $or: searchConditions },
-            { $or: roleConditions }
-        ];
-    } else if (searchConditions.length > 0) {
-        filter.$or = searchConditions;
-    } else if (roleConditions.length > 0) {
-        filter.$or = roleConditions;
+    // Combine conditions with base filter
+    if (searchConditions.length > 0) {
+        filter.$and.push({ $or: searchConditions });
+    }
+
+    if (roleConditions.length > 0) {
+        filter.$and.push({ $or: roleConditions });
     }
 
     if (status && status !== "all") {
         if (status === "active") {
-            // Check status field OR legacy fields if status is missing
-            filter.$or = [
-                { status: "active" },
-                { status: { $exists: false }, is_banned: false, is_deleted: false }
-            ];
-            // If explicit status field is used in backend, we should prioritize it.
-            // Simplified:
-            filter.status = "active";
+            filter.$and.push({
+                $or: [
+                    { status: "active" },
+                    { status: { $exists: false }, is_banned: false, is_deleted: { $ne: true } }
+                ]
+            });
         } else if (status === "banned") {
-            filter.status = "banned";
+            filter.$and.push({
+                $or: [
+                    { status: "banned" },
+                    { status: { $exists: false }, is_banned: true, is_deleted: { $ne: true } }
+                ]
+            });
         } else if (status === "inactive") {
-            filter.status = "deleted";
+            // Override base default to show soft-deleted accounts only
+            filter.$and = [
+                {
+                    $or: [
+                        { status: "deleted" },
+                        { is_deleted: true }
+                    ]
+                }
+            ];
+
+            if (searchConditions.length > 0) {
+                filter.$and.push({ $or: searchConditions });
+            }
+
+            if (roleConditions.length > 0) {
+                filter.$and.push({ $or: roleConditions });
+            }
         }
     }
 
@@ -273,9 +295,44 @@ const updateBanStatusService = async (userId, banStatus) => {
     };
 };
 
+// Soft-delete an account by marking it deleted and bumping token version to invalidate sessions
+const deleteAccountService = async (userId) => {
+    if (!mongoose.Types.ObjectId.isValid(userId)) {
+        throw new Error("Invalid user ID format!");
+    }
+
+    // Use findOne first to grab current tokenVersion, then update
+    const existingUser = await User.findById(userId).select("tokenVersion status is_deleted");
+    if (!existingUser) {
+        throw new Error("Account not found!");
+    }
+
+    const updatedUser = await User.findOneAndUpdate(
+        { _id: userId },
+        {
+            status: 'deleted',
+            is_deleted: true,
+            is_banned: false,
+            tokenVersion: (existingUser.tokenVersion || 0) + 1,
+        },
+        { new: true }
+    ).select("email profile roles role status is_banned is_deleted createdAt");
+
+    return {
+        id: updatedUser._id.toString(),
+        name: getUserName(updatedUser),
+        email: updatedUser.email,
+        role: getUserRole(updatedUser),
+        status: getUserStatus(updatedUser),
+        is_deleted: updatedUser.status === 'deleted' || updatedUser.is_deleted,
+        createdAt: updatedUser.createdAt,
+    };
+};
+
 module.exports = {
     getAccountsService,
     getAccountDetailService,
     updateRoleService,
     updateBanStatusService,
+    deleteAccountService,
 };

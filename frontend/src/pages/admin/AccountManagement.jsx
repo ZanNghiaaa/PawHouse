@@ -6,8 +6,9 @@ import { AccountTable } from './AccountTable';
 import { AccountDetailDialog } from './AccountDetailDialog';
 import { AssignRoleDialog } from './AssignRoleDialog';
 import { BanConfirmationDialog } from './BanConfirmationDialog';
+import { DeleteAccountDialog } from './DeleteAccountDialog';
 import { AccountRole, AccountStatus } from './types/account';
-import { getAccounts, assignRole, banUnbanAccount } from '@/services/accountManagementService';
+import { getAccounts, assignRole, banUnbanAccount, deleteAccount } from '@/services/accountManagementService';
 import { toast } from "react-toastify";
 import Pagination from '@/components/layout/Pagination';
 import { debounce } from 'lodash';
@@ -22,6 +23,7 @@ const AccountManagement = () => {
     const [selectedAccount, setSelectedAccount] = useState(null);
     const [accountToAssignRole, setAccountToAssignRole] = useState(null);
     const [accountToBanUnban, setAccountToBanUnban] = useState(null);
+    const [accountToDelete, setAccountToDelete] = useState(null);
     const [isLoading, setIsLoading] = useState(false);
 
     const fetchAccounts = async () => {
@@ -106,6 +108,48 @@ const AccountManagement = () => {
         }
     };
 
+    const handleDeleteRequest = (account) => {
+        setAccountToDelete(account);
+    };
+
+    const handleDeleteConfirm = async () => {
+        if (accountToDelete) {
+            const deletedId = accountToDelete.id;
+            try {
+                await deleteAccount(deletedId);
+                toast.success("Account deleted successfully!");
+                setAccountToDelete(null);
+                setAccountsData((prev) => {
+                    const nextAccounts = prev.accounts.filter((item) => item.id !== deletedId);
+                    const totalItems = Math.max((prev.pagination?.totalItems || 0) - 1, 0);
+                    const totalPages = Math.max(Math.ceil(totalItems / 8), 1);
+
+                    return {
+                        accounts: nextAccounts,
+                        pagination: {
+                            ...prev.pagination,
+                            totalItems,
+                            totalPages,
+                        },
+                    };
+                });
+                fetchAccounts();  // Refresh list from server
+            } catch (error) {
+                if (error.status === 404) {
+                    toast.info("Account is already deleted or not found");
+                    setAccountToDelete(null);
+                    setAccountsData((prev) => ({
+                        ...prev,
+                        accounts: prev.accounts.filter((item) => item.id !== deletedId),
+                    }));
+                    fetchAccounts();
+                    return;
+                }
+                toast.error(error.message || "Failed to delete account");
+            }
+        }
+    };
+
     const { accounts, pagination } = accountsData;
 
     return (
@@ -171,6 +215,7 @@ const AccountManagement = () => {
                             onViewDetail={setSelectedAccount}
                             onAssignRole={setAccountToAssignRole}
                             onBanUnban={handleBanUnbanRequest}
+                            onDelete={handleDeleteRequest}
                         />
                     )}
                 </div>
@@ -190,6 +235,7 @@ const AccountManagement = () => {
                 <AccountDetailDialog
                     account={selectedAccount}
                     onClose={() => setSelectedAccount(null)}
+                    onBanUnban={handleBanUnbanRequest}
                 />
                 <AssignRoleDialog
                     account={accountToAssignRole}
@@ -200,6 +246,11 @@ const AccountManagement = () => {
                     account={accountToBanUnban}
                     onClose={() => setAccountToBanUnban(null)}
                     onConfirm={handleBanUnbanConfirm}
+                />
+                <DeleteAccountDialog
+                    account={accountToDelete}
+                    onClose={() => setAccountToDelete(null)}
+                    onConfirm={handleDeleteConfirm}
                 />
             </div>
         </AdminLayout>

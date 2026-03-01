@@ -7,10 +7,11 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { AccountStatus } from './types/account';
 import { Mail, User, Shield, Calendar, AlertCircle } from 'lucide-react';
 
-const AccountDetailDialog = ({ account, onClose }) => {
+const AccountDetailDialog = ({ account, onClose, onBanUnban }) => {
     if (!account) return null;
 
     const formatDate = (date) => {
@@ -144,6 +145,25 @@ const AccountDetailDialog = ({ account, onClose }) => {
                             <p className="text-gray-900">{formatDate(account.createdAt)}</p>
                         </div>
                     </div>
+                </div>
+
+                {/* Dialog Footer with Actions */}
+                <div className="border-t pt-4 flex gap-2 justify-end">
+                    <Button variant="outline" onClick={onClose}>
+                        Close
+                    </Button>
+                    {!account.is_deleted && (
+                        <Button
+                            onClick={() => onBanUnban(account)}
+                            className={
+                                account.status === AccountStatus.ACTIVE
+                                    ? 'bg-red-600 hover:bg-red-700'
+                                    : 'bg-green-600 hover:bg-green-700'
+                            }
+                        >
+                            {account.status === AccountStatus.ACTIVE ? 'Ban Account' : 'Unban Account'}
+                        </Button>
+                    )}
                 </div>
             </DialogContent>
         </Dialog>

@@ -338,9 +338,9 @@ function ProductCard({ product }) {
         {/* Categories */}
         {product.categoryIds && product.categoryIds.length > 0 && (
           <div className="flex flex-wrap gap-1 mb-3">
-            {product.categoryIds.slice(0, 2).map((cat) => (
+            {product.categoryIds.slice(0, 2).map((cat, idx) => (
               <span
-                key={cat._id}
+                key={cat._id || cat || idx}
                 className="inline-block px-2 py-1 bg-orange-50 text-orange-700 text-xs rounded-full"
               >
                 {cat.name}

@@ -4,6 +4,7 @@ const {
     getAccountDetail,
     assignRole,
     banUnbanAccount,
+    deleteAccount,
 } = require("../controllers/accountManagement.controller.js");
 const { authenticate } = require("../middlewares/auth.middleware.js");
 
@@ -34,5 +35,8 @@ router.put("/accounts/:id/role", assignRole);
 
 // PUT /api/admin/account-management/accounts/:id/ban - Ban/unban
 router.put("/accounts/:id/ban", banUnbanAccount);
+
+// DELETE /api/admin/account-management/accounts/:id - Delete (soft delete)
+router.delete("/accounts/:id", deleteAccount);
 
 module.exports = router;

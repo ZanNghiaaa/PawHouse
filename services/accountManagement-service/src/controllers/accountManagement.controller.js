@@ -3,6 +3,7 @@ const {
     getAccountDetailService,
     updateRoleService,
     updateBanStatusService,
+    deleteAccountService,
 } = require("../services/accountManagement.services.js");
 
 const getAccounts = async (req, res) => {
@@ -47,9 +48,21 @@ const banUnbanAccount = async (req, res) => {
     }
 };
 
+const deleteAccount = async (req, res) => {
+    try {
+        const data = await deleteAccountService(req.params.id);
+        res.status(200).json({ message: "Account deleted successfully", account: data });
+    } catch (error) {
+        console.error("Error in deleteAccount controller:", error);
+        const statusCode = error.message === "Account not found!" ? 404 : 400;
+        res.status(statusCode).json({ message: error.message });
+    }
+};
+
 module.exports = {
     getAccounts,
     getAccountDetail,
     assignRole,
     banUnbanAccount,
+    deleteAccount,
 };
