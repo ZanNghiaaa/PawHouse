@@ -2,9 +2,11 @@ const mongoose = require('mongoose');
 
 const orderItemSchema = new mongoose.Schema({
   variationId: { type: mongoose.Schema.Types.ObjectId, ref: 'ProductVariation', required: true },
+  productId: { type: mongoose.Schema.Types.ObjectId, ref: 'Product' },
   sku: { type: String },
   productName: { type: String, required: true },
   variationName: { type: String },
+  image: { type: String },
   unitPrice: { type: Number, required: true, min: 0 },
   quantity: { type: Number, required: true, min: 1 },
   lineTotal: { type: Number, required: true, min: 0 }
@@ -30,6 +32,7 @@ const orderSchema = new mongoose.Schema({
   addressSnapshot: {
     fullName: { type: String, required: true },
     phone: { type: String, required: true },
+    email: { type: String, default: '' },
     city: { type: String, default: '' },
     district: { type: String, default: '' },
     ward: { type: String, default: '' },

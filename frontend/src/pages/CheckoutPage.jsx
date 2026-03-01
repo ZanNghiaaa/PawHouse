@@ -95,6 +95,7 @@ export default function CheckoutPage() {
         addressInfo: {
           fullName: formData.name,
           phone: formData.phone,
+          email: formData.email || '',
           city: formData.city || '',
           district: formData.district || '',
           ward: formData.ward || '',
