@@ -38,8 +38,8 @@ exports.createOrder = async (req, res, next) => {
 exports.getMyOrders = async (req, res, next) => {
   try {
     const userId = req.user?.userId || req.user?.id || req.user?._id;
-    const { status, page, limit } = req.query;
-    const result = await orderService.getMyOrders(userId, { status, page, limit });
+    const { status, page, limit, search } = req.query;
+    const result = await orderService.getMyOrders(userId, { status, page, limit, search });
     return res.json({ success: true, data: result });
   } catch (error) {
     next(error);

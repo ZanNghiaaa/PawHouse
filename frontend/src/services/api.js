@@ -146,7 +146,8 @@ export const wishlistApi = {
 export const orderApi = {
   createOrder: (data) => api.post("/orders/create", data),
   getMyOrders: (params) => {
-    const queryParams = new URLSearchParams(params).toString();
+    const filtered = Object.fromEntries(Object.entries(params).filter(([, v]) => v !== undefined && v !== null && v !== ''));
+    const queryParams = new URLSearchParams(filtered).toString();
     return api.get(`/orders/my${queryParams ? `?${queryParams}` : ''}`);
   },
   getOrderDetail: (id) => api.get(`/orders/${id}`),

@@ -101,9 +101,17 @@ exports.createOrder = async (userId, { items, addressInfo, paymentMethod, note, 
  * @param {{ status?, page?, limit? }} filters
  */
 exports.getMyOrders = async (userId, filters = {}) => {
-  const { status, page = 1, limit = 10 } = filters;
+  const { status, page = 1, limit = 10, search } = filters;
   const query = { userId };
   if (status && status !== 'all') query.status = status;
+  if (search && search.trim()) {
+    const regex = new RegExp(search.trim(), 'i');
+    query.$or = [
+      { orderCode: regex },
+      { 'addressSnapshot.fullName': regex },
+      { 'items.productName': regex }
+    ];
+  }
 
   const skip = (page - 1) * limit;
   const [orders, total] = await Promise.all([
