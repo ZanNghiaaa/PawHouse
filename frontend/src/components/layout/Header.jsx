@@ -122,36 +122,23 @@ export default function Header() {
             >
               Cộng đồng
             </Link>
-            <a
-              href="#promotions"
-              className="font-medium text-gray-700 hover:text-orange-500 transition-colors"
-            >
-              Khuyến mãi
-            </a>
-            <a
-              href="#about"
+            <Link
+              to="/ve-chung-toi"
               className="font-medium text-gray-700 hover:text-orange-500 transition-colors"
             >
               Về chúng tôi
-            </a>
-            <a
-              href="#contact"
+            </Link>
+            <Link
+              to="/lien-he"
               className="font-medium text-gray-700 hover:text-orange-500 transition-colors"
             >
               Liên hệ
-            </a>
+            </Link>
           </nav>
 
           <div className="flex items-center gap-4">
             {user && (
               <>
-                <Link
-                  to="/wishlist"
-                  className="relative p-2 rounded-full hover:bg-orange-50 transition"
-                  title="Wishlist"
-                >
-                  <span className="text-2xl">❤️</span>
-                </Link>
                 <Link
                   to="/gio-hang"
                   className="relative p-2 rounded-full hover:bg-orange-50 transition"

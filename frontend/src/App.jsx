@@ -14,10 +14,11 @@ import {
   CreatePostPage,
   MyPostsPage,
   CartPage,
-  WishlistPage,
   CheckoutPage,
   OrderPage,
   OrderDetailPage,
+  AboutPage,
+  ContactPage,
   AdminDashboardPage,
   AdminProductsPage,
   AdminProductDetailPage,
@@ -73,8 +74,9 @@ export default function App() {
         <Route path="/tai-khoan" element={<ProfilePage />} />
         <Route path="/tai-khoan/chinh-sua" element={<EditProfilePage />} />
         <Route path="/doi-mat-khau" element={<ChangePasswordPage />} />
+        <Route path="/ve-chung-toi" element={<AboutPage />} />
+        <Route path="/lien-he" element={<ContactPage />} />
         <Route path="/gio-hang" element={<CartPage />} />
-        <Route path="/wishlist" element={<WishlistPage />} />
         <Route path="/checkout" element={<CheckoutPage />} />
         <Route path="/don-hang" element={<OrderPage />} />
         <Route path="/don-hang/:id" element={<OrderDetailPage />} />

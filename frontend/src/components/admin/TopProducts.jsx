@@ -1,48 +1,19 @@
-import { useState } from 'react'
+function formatCurrency(amount) {
+  return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(amount)
+}
 
-export default function TopProducts() {
-  const [products] = useState([
-    {
-      id: 1,
-      name: 'Royal Canin Mini Adult',
-      category: 'Thức ăn cho chó',
-      sold: 245,
-      revenue: '12.250.000đ',
-      image: 'https://images.unsplash.com/photo-1589924691995-400dc9ecc119?w=100&h=100&fit=crop'
-    },
-    {
-      id: 2,
-      name: 'Whiskas Kitten Ocean Fish',
-      category: 'Thức ăn cho mèo',
-      sold: 198,
-      revenue: '8.910.000đ',
-      image: 'https://images.unsplash.com/photo-1589883661923-6476cb0ae9f2?w=100&h=100&fit=crop'
-    },
-    {
-      id: 3,
-      name: 'Pedigree Adult Chicken',
-      category: 'Thức ăn cho chó',
-      sold: 176,
-      revenue: '7.040.000đ',
-      image: 'https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?w=100&h=100&fit=crop'
-    },
-    {
-      id: 4,
-      name: 'Me-O Adult Tuna',
-      category: 'Thức ăn cho mèo',
-      sold: 154,
-      revenue: '6.160.000đ',
-      image: 'https://images.unsplash.com/photo-1574158622682-e40e69881006?w=100&h=100&fit=crop'
-    },
-    {
-      id: 5,
-      name: 'Smart Heart Puppy',
-      category: 'Thức ăn cho chó',
-      sold: 132,
-      revenue: '5.280.000đ',
-      image: 'https://images.unsplash.com/photo-1601758228041-f3b2795255f1?w=100&h=100&fit=crop'
-    }
-  ])
+export default function TopProducts({ products = [], loading = false }) {
+
+  if (loading) {
+    return (
+      <div className="bg-white rounded-xl shadow-sm">
+        <div className="p-6 border-b">
+          <h2 className="text-xl font-bold text-gray-900">Sản phẩm bán chạy</h2>
+        </div>
+        <div className="p-12 text-center text-gray-400">Đang tải...</div>
+      </div>
+    )
+  }
 
   return (
     <div className="bg-white rounded-xl shadow-sm">
@@ -50,28 +21,38 @@ export default function TopProducts() {
         <h2 className="text-xl font-bold text-gray-900">Sản phẩm bán chạy</h2>
       </div>
 
-      <div className="p-6 space-y-4">
-        {products.map((product, index) => (
-          <div key={product.id} className="flex items-center gap-4 p-3 hover:bg-gray-50 rounded-lg transition-colors">
-            <div className="flex items-center justify-center w-8 h-8 rounded-full bg-gradient-to-r from-orange-500 to-amber-500 text-white font-bold text-sm">
-              {index + 1}
+      {products.length === 0 ? (
+        <div className="p-12 text-center text-gray-400">Chưa có dữ liệu bán hàng</div>
+      ) : (
+        <div className="p-6 space-y-4">
+          {products.map((product, index) => (
+            <div key={product._id || index} className="flex items-center gap-4 p-3 hover:bg-gray-50 rounded-lg transition-colors">
+              <div className="flex items-center justify-center w-8 h-8 rounded-full bg-gradient-to-r from-orange-500 to-amber-500 text-white font-bold text-sm shrink-0">
+                {index + 1}
+              </div>
+              {product.image ? (
+                <img
+                  src={product.image}
+                  alt={product._id}
+                  className="w-16 h-16 rounded-lg object-cover shrink-0"
+                  onError={(e) => { e.target.src = '/placeholder.png' }}
+                />
+              ) : (
+                <div className="w-16 h-16 rounded-lg bg-gray-100 flex items-center justify-center shrink-0">
+                  <span className="text-2xl">📦</span>
+                </div>
+              )}
+              <div className="flex-1 min-w-0">
+                <h3 className="font-semibold text-gray-900 truncate">{product._id}</h3>
+                <p className="text-sm text-gray-500">{product.totalSold} đã bán</p>
+              </div>
+              <div className="text-right shrink-0">
+                <div className="font-semibold text-gray-900">{formatCurrency(product.totalRevenue)}</div>
+              </div>
             </div>
-            <img
-              src={product.image}
-              alt={product.name}
-              className="w-16 h-16 rounded-lg object-cover"
-            />
-            <div className="flex-1">
-              <h3 className="font-semibold text-gray-900">{product.name}</h3>
-              <p className="text-sm text-gray-500">{product.category}</p>
-            </div>
-            <div className="text-right">
-              <div className="font-semibold text-gray-900">{product.revenue}</div>
-              <div className="text-sm text-gray-500">{product.sold} đã bán</div>
-            </div>
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      )}
     </div>
   )
 }

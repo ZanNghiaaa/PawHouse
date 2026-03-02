@@ -9,7 +9,7 @@ import Toast from "../components/layout/Toast";
 export default function CheckoutPage() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { promotion, selectedItemIds } = location.state || {};
+  const { selectedItemIds } = location.state || {};
 
   const [loading, setLoading] = useState(false);
   const [toast, setToast] = useState(null);
@@ -91,7 +91,6 @@ export default function CheckoutPage() {
         paymentMethod: 'cash',
         note: formData.note,
         shippingFee: shippingFee,
-        discountAmount: discount,
         addressInfo: {
           fullName: formData.name,
           phone: formData.phone,
@@ -150,13 +149,8 @@ export default function CheckoutPage() {
   };
 
   const subtotal = calculateSubtotal();
-  const discount = promotion
-    ? promotion.type === "percent"
-      ? (subtotal * promotion.promotion_value) / 100
-      : promotion.promotion_value
-    : 0;
   const shippingFee = 30000; // Default shipping fee
-  const finalTotal = subtotal - discount + shippingFee;
+  const finalTotal = subtotal + shippingFee;
 
   return (
     <div className="font-['Inter',sans-serif] bg-gray-50 min-h-screen">
@@ -339,12 +333,6 @@ export default function CheckoutPage() {
                   <span>Tạm tính:</span>
                   <span>{subtotal.toLocaleString("vi-VN")}₫</span>
                 </div>
-                {discount > 0 && (
-                  <div className="flex justify-between text-green-600">
-                    <span>Giảm giá:</span>
-                    <span>-{discount.toLocaleString("vi-VN")}₫</span>
-                  </div>
-                )}
                 <div className="flex justify-between text-gray-600">
                   <span>Phí vận chuyển:</span>
                   <span>{shippingFee.toLocaleString("vi-VN")}₫</span>

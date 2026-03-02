@@ -373,14 +373,6 @@ export default function AdminOrderDetailPage() {
                 </span>
               </div>
             )}
-            {order.discountAmount && order.discountAmount > 0 && (
-              <div className="flex justify-between">
-                <span className="text-gray-600">Discount:</span>
-                <span className="text-red-600 font-medium">
-                  -{formatPrice(order.discountAmount)}
-                </span>
-              </div>
-            )}
             <div className="border-t pt-3 flex justify-between">
               <span className="text-gray-900 font-bold">Total:</span>
               <span className="text-lg font-bold text-gray-900">

@@ -1,23 +1,23 @@
 const features = [
   {
     icon: '🚚',
-    title: 'Giao Hàng Nhanh',
-    description: 'Giao hàng nội ô trong 2 giờ'
+    title: 'Giao Hàng Toàn Quốc',
+    description: 'Giao hàng đến tận tay, đóng gói an toàn'
   },
   {
     icon: '✅',
     title: 'Chính Hãng 100%',
-    description: 'Cam kết hàng chính hãng'
+    description: 'Cam kết hàng chính hãng, nguồn gốc rõ ràng'
   },
   {
-    icon: '💰',
-    title: 'Giá Tốt Nhất',
-    description: 'Hoàn tiền nếu tìm thấy rẻ hơn'
+    icon: '💚',
+    title: 'An Toàn Cho Thú Cưng',
+    description: 'Sản phẩm được kiểm định an toàn cho thú cưng'
   },
   {
     icon: '🔄',
     title: 'Đổi Trả Dễ Dàng',
-    description: 'Đổi trả trong 7 ngày'
+    description: 'Đổi trả trong 7 ngày nếu sản phẩm lỗi'
   }
 ]
 

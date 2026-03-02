@@ -128,21 +128,6 @@ export const cartApi = {
   clearCart: () => api.delete("/cart/clear"),
 };
 
-export const wishlistApi = {
-  addToWishlist: (data) => api.post("/wishlist", data),
-  getWishlist: (params) => {
-    const queryParams = new URLSearchParams(params).toString();
-    return api.get(`/wishlist${queryParams ? `?${queryParams}` : ''}`);
-  },
-  removeItem: (id) => api.delete(`/wishlist/delete/${id}`),
-  clearWishlist: (groupId) => {
-    const queryParams = groupId ? `?group_id=${groupId}` : '';
-    return api.delete(`/wishlist/clear${queryParams}`);
-  },
-  moveToCart: (id) => api.patch(`/wishlist/${id}/move-to-cart`),
-  markAsPurchased: (id) => api.patch(`/wishlist/${id}/mask-as-purchased`),
-};
-
 export const orderApi = {
   createOrder: (data) => api.post("/orders/create", data),
   getMyOrders: (params) => {
@@ -155,6 +140,7 @@ export const orderApi = {
   markPaymentAsPaid: (orderId) => api.patch(`/payments/order/${orderId}/mark-paid`),
   getPaymentByOrder: (orderId) => api.get(`/payments/order/${orderId}`),
   // Admin only
+  getDashboardStats: () => api.get("/orders/dashboard-stats"),
   getAllOrders: (params) => {
     const queryParams = new URLSearchParams(params).toString();
     return api.get(`/orders${queryParams ? `?${queryParams}` : ''}`);

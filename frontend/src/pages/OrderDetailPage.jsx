@@ -344,14 +344,6 @@ export default function OrderDetailPage() {
                   <span>Tạm tính:</span>
                   <span>{(order.subtotal || 0).toLocaleString("vi-VN")}₫</span>
                 </div>
-                {order.discountAmount > 0 && (
-                  <div className="flex justify-between text-green-600">
-                    <span>Giảm giá:</span>
-                    <span>
-                      -{(order.discountAmount || 0).toLocaleString("vi-VN")}₫
-                    </span>
-                  </div>
-                )}
                 <div className="flex justify-between text-gray-600">
                   <span>Phí vận chuyển:</span>
                   <span>

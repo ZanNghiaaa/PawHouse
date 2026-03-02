@@ -229,7 +229,6 @@ AUTH_SERVICE_URL=http://localhost:5001
   user_id: ObjectId (UNIQUE),
   items: [ObjectId],           // References CartItems
   original_price: Number,
-  promotion_amount: Number,
   total_price: Number,
   status: String,              // 'active', 'abandoned', 'checked_out'
   created_at: Date,

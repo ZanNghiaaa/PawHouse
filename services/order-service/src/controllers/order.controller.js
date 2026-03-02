@@ -1,9 +1,18 @@
 const orderService = require('../services/order.service');
 
+exports.getDashboardStats = async (req, res, next) => {
+  try {
+    const stats = await orderService.getDashboardStats();
+    return res.json({ success: true, data: stats });
+  } catch (error) {
+    next(error);
+  }
+};
+
 exports.createOrder = async (req, res, next) => {
   try {
     const userId = req.user?.userId || req.user?.id || req.user?._id;
-    const { items, addressInfo, paymentMethod, note, shippingFee, discountAmount } = req.body;
+    const { items, addressInfo, paymentMethod, note, shippingFee } = req.body;
 
     // Validate required fields
     if (!items || !Array.isArray(items) || items.length === 0) {
@@ -18,8 +27,7 @@ exports.createOrder = async (req, res, next) => {
       addressInfo,
       paymentMethod,
       note,
-      shippingFee,
-      discountAmount
+      shippingFee
     });
 
     return res.status(201).json({

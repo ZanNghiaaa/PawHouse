@@ -1,13 +1,38 @@
-const categories = [
-  { name: 'Thức ăn chó', icon: '🐕', count: 150 },
-  { name: 'Thức ăn mèo', icon: '🐈', count: 120 },
-  { name: 'Snack & Bánh', icon: '🦴', count: 80 },
-  { name: 'Phụ kiện', icon: '🎀', count: 200 },
-  { name: 'Đồ chơi', icon: '🎾', count: 95 },
-  { name: 'Chăm sóc', icon: '🧴', count: 60 }
+import { useState, useEffect } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { categoryApi } from '../../services/api'
+
+const categoryIcons = [
+  '🐕', '🐈', '🐇', '🐹', '📦', '🧤', '🎖️', '🎾'
 ]
 
 export default function Categories() {
+  const [categories, setCategories] = useState([])
+  const [loading, setLoading] = useState(true)
+  const navigate = useNavigate()
+
+  useEffect(() => {
+    categoryApi.getAll()
+      .then((res) => {
+        const list = res.categories || res || []
+        setCategories(list.slice(0, 6))
+      })
+      .catch(() => setCategories([]))
+      .finally(() => setLoading(false))
+  }, [])
+
+  if (loading) {
+    return (
+      <section className="py-20 bg-gradient-to-b from-white to-orange-50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+          <div className="text-gray-400">Đang tải danh mục...</div>
+        </div>
+      </section>
+    )
+  }
+
+  if (categories.length === 0) return null
+
   return (
     <section className="py-20 bg-gradient-to-b from-white to-orange-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -21,15 +46,14 @@ export default function Categories() {
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
           {categories.map((category, index) => (
             <button
-              key={category.name}
+              key={category._id || category.id}
+              onClick={() => navigate(`/san-pham?category=${category._id || category.id}`)}
               className="group p-6 bg-white rounded-2xl shadow-md hover:shadow-xl hover:-translate-y-2 transition-all duration-300"
-              style={{ animationDelay: `${index * 50}ms` }}
             >
               <span className="text-4xl block mb-3 group-hover:scale-125 transition-transform duration-300">
-                {category.icon}
+                {category.icon || categoryIcons[index % categoryIcons.length]}
               </span>
-              <h3 className="font-semibold text-gray-900 mb-1">{category.name}</h3>
-              <p className="text-sm text-orange-500">{category.count} sản phẩm</p>
+              <h3 className="font-semibold text-gray-900 mb-1 text-sm">{category.name}</h3>
             </button>
           ))}
         </div>
@@ -37,3 +61,4 @@ export default function Categories() {
     </section>
   )
 }
+

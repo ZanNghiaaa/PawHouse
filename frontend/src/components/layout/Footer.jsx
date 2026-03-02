@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom'
+
 export default function Footer() {
   return (
     <footer className="bg-gray-900 text-white pt-16 pb-8">
@@ -8,7 +10,7 @@ export default function Footer() {
               <span className="text-3xl">🐾</span>
               <span className="text-2xl font-bold">PawHouse</span>
             </div>
-            <p className="text-gray-400 mb-4">Cửa hàng thức ăn thú cưng uy tín với đa dạng sản phẩm chất lượng cao.</p>
+            <p className="text-gray-400 mb-4">Nền tảng cung cấp sản phẩm thú cưng uy tín, chất lượng cao.</p>
             <div className="flex gap-4">
               {['📘', '📸', '🎵'].map((icon, i) => (
                 <a
@@ -25,37 +27,32 @@ export default function Footer() {
           <div>
             <h4 className="font-semibold mb-4">Liên Kết</h4>
             <ul className="space-y-2 text-gray-400">
-              {['Trang chủ', 'Sản phẩm', 'Khuyến mãi', 'Blog'].map((item) => (
-                <li key={item}>
-                  <a href="#" className="hover:text-orange-500 transition-colors">
-                    {item}
-                  </a>
-                </li>
-              ))}
+              <li><Link to="/" className="hover:text-orange-500 transition-colors">Trang chủ</Link></li>
+              <li><Link to="/san-pham" className="hover:text-orange-500 transition-colors">Sản phẩm</Link></li>
+              <li><Link to="/cong-dong" className="hover:text-orange-500 transition-colors">Cộng đồng</Link></li>
+              <li><Link to="/ve-chung-toi" className="hover:text-orange-500 transition-colors">Về chúng tôi</Link></li>
+              <li><Link to="/lien-he" className="hover:text-orange-500 transition-colors">Liên hệ</Link></li>
             </ul>
           </div>
 
           <div>
             <h4 className="font-semibold mb-4">Hỗ Trợ</h4>
             <ul className="space-y-2 text-gray-400">
-              {['Hướng dẫn mua hàng', 'Chính sách đổi trả', 'Vận chuyển', 'FAQs'].map((item) => (
-                <li key={item}>
-                  <a href="#" className="hover:text-orange-500 transition-colors">
-                    {item}
-                  </a>
-                </li>
-              ))}
+              <li><Link to="/don-hang" className="hover:text-orange-500 transition-colors">Tra cứu đơn hàng</Link></li>
+              <li><Link to="/lien-he" className="hover:text-orange-500 transition-colors">Chính sách đổi trả</Link></li>
+              <li><Link to="/lien-he" className="hover:text-orange-500 transition-colors">Liên hệ hỗ trợ</Link></li>
             </ul>
           </div>
 
           <div>
             <h4 className="font-semibold mb-4">Liên Hệ</h4>
             <ul className="space-y-2 text-gray-400">
-              <li className="flex items-center gap-2">
-                <span>📍</span> 123 Nguyễn Văn A, Q.1, TP.HCM
+              <li className="flex items-start gap-2">
+                <span className="mt-0.5">📍</span>
+                <span>Khu Công nghệ cao Hòa Lạc, Thạch Thất, Hà Nội</span>
               </li>
               <li className="flex items-center gap-2">
-                <span>📞</span> 1900 xxxx xx
+                <span>📞</span> 0909 123 456
               </li>
               <li className="flex items-center gap-2">
                 <span>✉️</span> support@pawhouse.vn
@@ -71,3 +68,4 @@ export default function Footer() {
     </footer>
   )
 }
+

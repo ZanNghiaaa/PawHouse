@@ -143,7 +143,6 @@ exports.clearAllCart = async (userId) => {
     await CartItem.deleteMany({ cart_id: cart._id });
     cart.items = [];
     cart.original_price = 0;
-    cart.promotion_amount = 0;
     cart.total_price = 0;
     await cart.save();
     return cart;

@@ -4,7 +4,7 @@ import { useParams, useNavigate, Link } from "react-router-dom";
 import { Header, Footer } from "../components/layout";
 import ReviewList from "../components/product/ReviewList";
 import ReviewForm from "../components/product/ReviewForm";
-import { productApi, reviewApi, cartApi, wishlistApi } from "../utils/services/api";
+import { productApi, reviewApi, cartApi } from "../utils/services/api";
 import { useAddToCart } from "../hooks/useAddToCart";
 import { STORAGE_KEYS } from "../utils/constants";
 import Toast from "../components/layout/Toast";
@@ -104,44 +104,6 @@ export default function ProductDetailPage() {
         type: "error",
         title: "Lỗi",
         message: result.message,
-      });
-    }
-  };
-
-  const handleAddToWishlist = async () => {
-    if (!product) {
-      setToast({
-        type: "error",
-        title: "Lỗi",
-        message: "Sản phẩm không tồn tại",
-      });
-      return;
-    }
-
-    const token = localStorage.getItem(STORAGE_KEYS.TOKEN);
-    if (!token) {
-      setToast({
-        type: "error",
-        title: "Cần đăng nhập",
-        message: "Vui lòng đăng nhập để thêm vào wishlist",
-      });
-      return;
-    }
-
-    try {
-      await wishlistApi.addToWishlist({
-        product_id: product._id,
-      });
-      setToast({
-        type: "success",
-        title: "Thành công!",
-        message: "Đã thêm vào wishlist",
-      });
-    } catch (error) {
-      setToast({
-        type: "error",
-        title: "Lỗi",
-        message: error.data?.message || "Không thể thêm vào wishlist",
       });
     }
   };
@@ -349,13 +311,6 @@ export default function ProductDetailPage() {
                 className="flex-1 bg-[#846551] text-white px-6 py-3 rounded-lg hover:bg-[#6d5041] transition font-medium disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {product?.stock <= 0 ? 'Hết hàng' : 'Thêm vào giỏ hàng'}
-              </button>
-              <button
-                onClick={handleAddToWishlist}
-                disabled={!product}
-                className="px-6 py-3 border border-[#846551] text-[#846551] rounded-lg hover:bg-[#846551] hover:text-white transition disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                ❤️
               </button>
             </div>
           </div>

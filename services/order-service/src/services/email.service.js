@@ -162,8 +162,6 @@ function orderSummaryTable(order) {
             <td style="padding:8px 14px;font-size:13px;text-align:right;">${formatPrice(order.subtotal)}</td></tr>
         <tr><td colspan="2" style="padding:8px 14px;font-size:13px;color:#6b7280;">Phí vận chuyển</td>
             <td style="padding:8px 14px;font-size:13px;text-align:right;">${formatPrice(order.shippingFee)}</td></tr>
-        ${order.discountAmount > 0 ? `<tr><td colspan="2" style="padding:8px 14px;font-size:13px;color:#22c55e;">Giảm giá</td>
-            <td style="padding:8px 14px;font-size:13px;color:#22c55e;text-align:right;">-${formatPrice(order.discountAmount)}</td></tr>` : ''}
         <tr style="background:#f9f7f5;">
           <td colspan="2" style="padding:12px 14px;font-size:15px;font-weight:bold;color:#374151;">Tổng cộng</td>
           <td style="padding:12px 14px;font-size:15px;font-weight:bold;color:#846551;text-align:right;">${formatPrice(order.total)}</td>

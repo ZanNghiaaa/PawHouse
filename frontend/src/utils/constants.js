@@ -15,9 +15,7 @@ export const ROUTES = {
   ADMIN_ORDERS: '/quan-tri/don-hang',
   ADMIN_CUSTOMERS: '/quan-tri/khach-hang',
   ADMIN_CATEGORIES: '/quan-tri/danh-muc',
-  ADMIN_PROMOTIONS: '/quan-tri/khuyen-mai',
-  ADMIN_CONTACTS: '/quan-tri/lien-he',
-  ADMIN_SETTINGS: '/quan-tri/cai-dat'
+  ADMIN_CONTACTS: '/quan-tri/lien-he'
 }
 
 export const EMAIL_REGEX = /^\S+@\S+\.\S+$/

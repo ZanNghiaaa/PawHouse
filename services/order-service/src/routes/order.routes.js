@@ -4,6 +4,7 @@ const orderController = require('../controllers/order.controller');
 const { authenticate, authorize } = require('../middlewares/auth.middleware');
 
 // Admin routes (defined before /:id to avoid being swallowed by the param route)
+router.get('/dashboard-stats', authenticate, authorize(['admin', 'staff']), orderController.getDashboardStats);
 router.get('/', authenticate, authorize(['admin', 'staff']), orderController.getAllOrders);
 router.get('/search', authenticate, authorize(['admin', 'staff']), orderController.searchOrders);
 router.patch('/admin/:id/status', authenticate, authorize(['admin', 'staff']), orderController.updateOrderStatus);

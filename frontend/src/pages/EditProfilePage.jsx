@@ -445,7 +445,7 @@ export default function EditProfilePage() {
                   />
                   <div>
                     <p className="font-medium text-gray-900">Email marketing</p>
-                    <p className="text-sm text-gray-500">Nhận thông tin khuyến mãi qua email</p>
+                    <p className="text-sm text-gray-500">Nhận thông tin sản phẩm mới qua email</p>
                   </div>
                 </label>
 

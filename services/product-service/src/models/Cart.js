@@ -15,10 +15,6 @@ const cartSchema = new mongoose.Schema({
     type: Number,
     default: 0
   },
-  promotion_amount: {
-    type: Number,
-    default: 0
-  },
   total_price: {
     type: Number,
     default: 0

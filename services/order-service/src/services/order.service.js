@@ -34,9 +34,9 @@ exports.generateOrderCode = () => {
 /**
  * Create a new order from checkout data.
  * @param {string} userId
- * @param {{ items, addressInfo, paymentMethod, note, shippingFee, discountAmount }} orderData
+ * @param {{ items, addressInfo, paymentMethod, note, shippingFee }} orderData
  */
-exports.createOrder = async (userId, { items, addressInfo, paymentMethod, note, shippingFee, discountAmount }) => {
+exports.createOrder = async (userId, { items, addressInfo, paymentMethod, note, shippingFee }) => {
   // Map incoming items into orderItem schema format
   const orderItems = items.map(item => {
     const unitPrice = Number(item.unitPrice || item.price || 0);
@@ -57,8 +57,7 @@ exports.createOrder = async (userId, { items, addressInfo, paymentMethod, note, 
   // Financial calculations
   const subtotal = orderItems.reduce((sum, item) => sum + item.lineTotal, 0);
   const finalShippingFee = shippingFee != null ? Number(shippingFee) : 30000;
-  const finalDiscount = discountAmount != null ? Number(discountAmount) : 0;
-  const total = subtotal + finalShippingFee - finalDiscount;
+  const total = subtotal + finalShippingFee;
 
   // Build address snapshot
   const addressSnapshot = {
@@ -80,7 +79,6 @@ exports.createOrder = async (userId, { items, addressInfo, paymentMethod, note, 
     status: 'pending',
     addressSnapshot,
     shippingFee: finalShippingFee,
-    discountAmount: finalDiscount,
     subtotal,
     total,
     note: note || '',
@@ -261,6 +259,122 @@ exports.updateOrderStatus = async (orderId, status, updatedBy) => {
   }
 
   return { ...order.toObject(), payment: payment || null };
+};
+
+/**
+ * Dashboard statistics (admin).
+ * Returns: order counts by status, revenue this/last month, recent orders.
+ */
+exports.getDashboardStats = async () => {
+  const now = new Date();
+  const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+  const startOfLastMonth = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+  const endOfLastMonth = new Date(now.getFullYear(), now.getMonth(), 0, 23, 59, 59, 999);
+
+  // Aggregate counts by status
+  const statusCounts = await Order.aggregate([
+    { $group: { _id: '$status', count: { $sum: 1 } } }
+  ]);
+  const byStatus = {};
+  let totalOrders = 0;
+  statusCounts.forEach(s => { byStatus[s._id] = s.count; totalOrders += s.count; });
+
+  // Revenue from completed orders
+  const revenueAgg = await Order.aggregate([
+    { $match: { status: 'completed' } },
+    { $group: { _id: null, totalRevenue: { $sum: '$total' } } }
+  ]);
+  const totalRevenue = revenueAgg[0]?.totalRevenue || 0;
+
+  // Revenue this month (completed orders)
+  const monthRevenueAgg = await Order.aggregate([
+    { $match: { status: 'completed', createdAt: { $gte: startOfMonth } } },
+    { $group: { _id: null, revenue: { $sum: '$total' } } }
+  ]);
+  const monthRevenue = monthRevenueAgg[0]?.revenue || 0;
+
+  // Revenue last month
+  const lastMonthRevenueAgg = await Order.aggregate([
+    { $match: { status: 'completed', createdAt: { $gte: startOfLastMonth, $lte: endOfLastMonth } } },
+    { $group: { _id: null, revenue: { $sum: '$total' } } }
+  ]);
+  const lastMonthRevenue = lastMonthRevenueAgg[0]?.revenue || 0;
+
+  // Orders this month
+  const monthOrderCount = await Order.countDocuments({ createdAt: { $gte: startOfMonth } });
+  // Orders last month
+  const lastMonthOrderCount = await Order.countDocuments({ createdAt: { $gte: startOfLastMonth, $lte: endOfLastMonth } });
+
+  // Recent 5 orders
+  const recentOrders = await Order.find().sort({ createdAt: -1 }).limit(5);
+  const payments = await Payment.find({ orderId: { $in: recentOrders.map(o => o._id) } });
+  const paymentMap = {};
+  payments.forEach(p => { paymentMap[p.orderId.toString()] = p; });
+  const recentWithPayment = recentOrders.map(o => ({
+    ...o.toObject(),
+    payment: paymentMap[o._id.toString()] || null
+  }));
+
+  // Daily revenue for last 7 days
+  const sevenDaysAgo = new Date(now);
+  sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 6);
+  sevenDaysAgo.setHours(0, 0, 0, 0);
+  const dailyRevenue = await Order.aggregate([
+    { $match: { status: 'completed', createdAt: { $gte: sevenDaysAgo } } },
+    {
+      $group: {
+        _id: { $dateToString: { format: '%Y-%m-%d', date: '$createdAt' } },
+        revenue: { $sum: '$total' },
+        count: { $sum: 1 }
+      }
+    },
+    { $sort: { _id: 1 } }
+  ]);
+
+  // Monthly revenue for last 4 months
+  const fourMonthsAgo = new Date(now.getFullYear(), now.getMonth() - 3, 1);
+  const monthlyRevenue = await Order.aggregate([
+    { $match: { status: 'completed', createdAt: { $gte: fourMonthsAgo } } },
+    {
+      $group: {
+        _id: { $dateToString: { format: '%Y-%m', date: '$createdAt' } },
+        revenue: { $sum: '$total' },
+        count: { $sum: 1 }
+      }
+    },
+    { $sort: { _id: 1 } }
+  ]);
+
+  // Top selling products (from all completed orders)
+  const topProducts = await Order.aggregate([
+    { $match: { status: 'completed' } },
+    { $unwind: '$items' },
+    {
+      $group: {
+        _id: '$items.productName',
+        totalSold: { $sum: '$items.quantity' },
+        totalRevenue: { $sum: '$items.lineTotal' },
+        image: { $first: '$items.image' },
+        productId: { $first: '$items.productId' }
+      }
+    },
+    { $sort: { totalSold: -1 } },
+    { $limit: 5 }
+  ]);
+
+  return {
+    totalOrders,
+    byStatus,
+    totalRevenue,
+    monthRevenue,
+    lastMonthRevenue,
+    monthOrderCount,
+    lastMonthOrderCount,
+    recentOrders: recentWithPayment,
+    dailyRevenue,
+    monthlyRevenue,
+    topProducts
+  };
 };
 
 /**

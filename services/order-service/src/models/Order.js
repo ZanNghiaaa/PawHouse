@@ -41,7 +41,6 @@ const orderSchema = new mongoose.Schema({
 
   deliveryZoneId: { type: mongoose.Schema.Types.ObjectId, ref: 'DeliveryZone' },
   shippingFee: { type: Number, default: 0, min: 0 },
-  discountAmount: { type: Number, default: 0, min: 0 },
   subtotal: { type: Number, default: 0, min: 0 },
   total: { type: Number, default: 0, min: 0 },
 
