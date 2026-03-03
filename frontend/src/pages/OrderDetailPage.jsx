@@ -301,9 +301,7 @@ export default function OrderDetailPage() {
                   Phương thức thanh toán
                 </h3>
                 <p className="text-sm text-gray-600">
-                  {order.payment?.method === 'vnpay'
-                    ? 'Thanh toán qua VNPay'
-                    : 'Thanh toán khi nhận hàng (COD)'}
+                  Thanh toán khi nhận hàng (COD)
                 </p>
                 <p className="text-sm text-gray-600 mt-1">
                   Trạng thái thanh toán:{' '}

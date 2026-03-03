@@ -1,4 +1,3 @@
-const nodemailer = require('nodemailer');
 const config = require('../config');
 
 let resendClient = null;
@@ -20,21 +19,7 @@ function getResendClient() {
 }
 
 /**
- * SMTP transporter — fallback provider.
- */
-function getTransporter() {
-  const { smtpHost, smtpPort, smtpUser, smtpPass } = config.email;
-  if (!smtpUser || !smtpPass) return null;
-  return nodemailer.createTransport({
-    host: smtpHost,
-    port: smtpPort,
-    secure: smtpPort === 465,
-    auth: { user: smtpUser, pass: smtpPass }
-  });
-}
-
-/**
- * Send email via Resend first, fallback to SMTP.
+ * Send email via Resend API.
  */
 async function sendEmail({ to, subject, html }) {
   // Try Resend first
@@ -58,19 +43,8 @@ async function sendEmail({ to, subject, html }) {
     }
   }
 
-  // Fallback to SMTP
-  const transporter = getTransporter();
-  if (transporter) {
-    try {
-      await transporter.sendMail({ from: config.email.from, to, subject, html });
-      console.log(`[EMAIL-SMTP] Sent to ${to}: "${subject}"`);
-      return true;
-    } catch (err) {
-      console.error('[EMAIL-SMTP] Error:', err.message);
-    }
-  }
-
-  console.warn(`[EMAIL] No email provider configured — skipping email to ${to}`);
+  // Resend API error or not configured
+  console.warn(`[EMAIL] Resend not configured or failed — skipping email to ${to}`);
   return false;
 }
 

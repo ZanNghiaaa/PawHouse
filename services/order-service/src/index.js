@@ -46,9 +46,9 @@ async function start() {
   PATCH  /api/orders/:id/status   - Update order status (admin)
   PATCH  /api/orders/:id/cancel   - Cancel order
 
-  POST   /api/payments/vnpay      - Create VNPay payment
-  POST   /api/payments/cash       - Create cash payment
-  GET    /api/payments/vnpay/callback - VNPay callback
+  POST   /api/payments/cash       - Create cash payment (COD)
+  PATCH  /api/payments/order/:orderId/mark-paid - Admin confirm COD
+  GET    /api/payments/order/:orderId - Get payment by order
   GET    /api/payments/:id        - Get payment detail
 ========================================
       `);

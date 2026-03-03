@@ -2,7 +2,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { Header, Footer } from "../components/layout";
-import { orderApi, cartApi } from "../services/api";
+import { orderApi, cartApi, authApi } from "../services/api";
 import { STORAGE_KEYS } from "../utils/constants";
 import Toast from "../components/layout/Toast";
 
@@ -40,7 +40,27 @@ export default function CheckoutPage() {
     }
 
     fetchCartItems();
+    prefillFromProfile();
   }, [navigate]);
+
+  const prefillFromProfile = async () => {
+    try {
+      const res = await authApi.me();
+      const user = res.user || res;
+      setFormData((prev) => ({
+        ...prev,
+        name: user.fullName || user.name || prev.name,
+        phone: user.phone || prev.phone,
+        email: user.email || prev.email,
+        city: user.address?.city || user.city || prev.city,
+        district: user.address?.district || user.district || prev.district,
+        ward: user.address?.ward || user.ward || prev.ward,
+        address: user.address?.addressLine || user.address?.street || user.address || prev.address,
+      }));
+    } catch {
+      // Không bắt buộc — bỏ qua nếu lỗi
+    }
+  };
 
   const fetchCartItems = async () => {
     try {
@@ -312,20 +332,34 @@ export default function CheckoutPage() {
                 Đơn hàng của bạn
               </h2>
 
-              <div className="space-y-2 mb-4">
-                {cartItems.map((item) => (
-                  <div key={item._id} className="flex justify-between text-sm">
-                    <span className="text-gray-600">
-                      {item.variation_id?.name || "Sản phẩm"} x {item.quantity}
-                    </span>
-                    <span className="text-gray-900">
-                      {(
-                        (item.variation_id?.price || 0) * item.quantity
-                      ).toLocaleString("vi-VN")}
-                      ₫
-                    </span>
-                  </div>
-                ))}
+              <div className="space-y-3 mb-4">
+                {cartItems.map((item) => {
+                  const productName = item.product_id?.name || item.variation_id?.name || "Sản phẩm";
+                  const variationName = item.variation_id?.name || "";
+                  const image = item.product_id?.images?.[0]?.url || item.variation_id?.image || null;
+                  const price = item.variation_id?.price ?? item.product_id?.price ?? 0;
+                  return (
+                    <div key={item._id} className="flex items-center gap-3">
+                      <div className="w-12 h-12 rounded-lg overflow-hidden bg-gray-100 flex-shrink-0 border border-gray-200">
+                        {image ? (
+                          <img src={image} alt={productName} className="w-full h-full object-cover" />
+                        ) : (
+                          <div className="w-full h-full flex items-center justify-center text-gray-400 text-lg">🐾</div>
+                        )}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-medium text-gray-800 truncate">{productName}</p>
+                        {variationName && variationName !== productName && (
+                          <p className="text-xs text-gray-500 truncate">{variationName}</p>
+                        )}
+                        <p className="text-xs text-gray-500">x{item.quantity}</p>
+                      </div>
+                      <span className="text-sm text-gray-900 font-medium flex-shrink-0">
+                        {(price * item.quantity).toLocaleString("vi-VN")}₫
+                      </span>
+                    </div>
+                  );
+                })}
               </div>
 
               <div className="border-t pt-4 space-y-2">
