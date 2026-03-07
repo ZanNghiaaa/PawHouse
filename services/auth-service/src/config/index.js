@@ -9,6 +9,17 @@ module.exports = {
     expiresIn: process.env.JWT_EXPIRES || '7d'
   },
   
+  cloudinary: {
+    cloudName: process.env.CLOUDINARY_CLOUD_NAME || '',
+    apiKey: process.env.CLOUDINARY_API_KEY || '',
+    apiSecret: process.env.CLOUDINARY_API_SECRET || ''
+  },
+  
+  upload: {
+    // Max avatar file size in bytes (default 5MB)
+    maxAvatarSizeBytes: parseInt(process.env.MAX_AVATAR_SIZE_MB || '5', 10) * 1024 * 1024
+  },
+  
   resend: {
     apiKey: process.env.RESEND_API_KEY,
     fromEmail: process.env.RESEND_FROM_EMAIL || 'onboarding@resend.dev'
