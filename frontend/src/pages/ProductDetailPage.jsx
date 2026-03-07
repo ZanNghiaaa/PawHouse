@@ -2,9 +2,7 @@
 import React, { useState, useEffect } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { Header, Footer } from "../components/layout";
-import ReviewList from "../components/product/ReviewList";
-import ReviewForm from "../components/product/ReviewForm";
-import { productApi, reviewApi, cartApi } from "../utils/services/api";
+import { productApi, cartApi } from "../utils/services/api";
 import { useAddToCart } from "../hooks/useAddToCart";
 import { STORAGE_KEYS } from "../utils/constants";
 import Toast from "../components/layout/Toast";
@@ -15,12 +13,9 @@ export default function ProductDetailPage() {
   const { addToCart } = useAddToCart();
   
   const [product, setProduct] = useState(null);
-  const [reviews, setReviews] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [toast, setToast] = useState(null);
-  const [showReviewForm, setShowReviewForm] = useState(false);
-  const [editingReview, setEditingReview] = useState(null);
   const [currentUser, setCurrentUser] = useState(null);
 
   useEffect(() => {
@@ -36,7 +31,6 @@ export default function ProductDetailPage() {
       }
     }
     fetchProduct();
-    fetchReviews();
   }, [id]);
 
   const fetchProduct = async () => {
@@ -68,20 +62,6 @@ export default function ProductDetailPage() {
     }
   };
 
-  const fetchReviews = async () => {
-    try {
-      const response = await reviewApi.getReviews({
-        target_id: id, // Can be productId or slug, backend will handle it
-      });
-      
-      if (response.success && response.data) {
-        setReviews(response.data.reviews || response.data || []);
-      }
-    } catch (err) {
-      console.error("Failed to fetch reviews:", err);
-    }
-  };
-
   const handleAddToCart = async () => {
     if (!product) {
       setToast({
@@ -107,70 +87,6 @@ export default function ProductDetailPage() {
       });
     }
   };
-
-  const handleSubmitReview = async (reviewData) => {
-    try {
-      if (editingReview) {
-        await reviewApi.updateReview(editingReview._id, reviewData);
-        setToast({
-          type: "success",
-          title: "Thành công!",
-          message: "Đã cập nhật đánh giá",
-        });
-      } else {
-        await reviewApi.createReview(reviewData);
-        setToast({
-          type: "success",
-          title: "Thành công!",
-          message: "Đã thêm đánh giá",
-        });
-      }
-      setShowReviewForm(false);
-      setEditingReview(null);
-      fetchReviews();
-    } catch (error) {
-      console.error("Failed to submit review:", error);
-      setToast({
-        type: "error",
-        title: "Lỗi",
-        message: error.data?.message || "Không thể gửi đánh giá",
-      });
-    }
-  };
-
-  const handleEditReview = (review) => {
-    setEditingReview(review);
-    setShowReviewForm(true);
-  };
-
-  const handleDeleteReview = async (reviewId) => {
-    if (!confirm("Bạn có chắc chắn muốn xóa đánh giá này?")) {
-      return;
-    }
-
-    try {
-      await reviewApi.deleteReview(reviewId);
-      setToast({
-        type: "success",
-        title: "Thành công!",
-        message: "Đã xóa đánh giá",
-      });
-      fetchReviews();
-    } catch (error) {
-      console.error("Failed to delete review:", error);
-      setToast({
-        type: "error",
-        title: "Lỗi",
-        message: error.data?.message || "Không thể xóa đánh giá",
-      });
-    }
-  };
-
-  // Calculate average rating
-  const averageRating =
-    reviews.length > 0
-      ? reviews.reduce((sum, r) => sum + (r.rating || 0), 0) / reviews.length
-      : 0;
 
   if (loading) {
     return (
@@ -251,27 +167,6 @@ export default function ProductDetailPage() {
               {product.name}
             </h1>
 
-            {/* Rating */}
-            <div className="flex items-center gap-2 mb-4">
-              <div className="flex gap-1">
-                {[...Array(5)].map((_, i) => (
-                  <span
-                    key={i}
-                    className={
-                      i < Math.round(averageRating)
-                        ? "text-amber-400"
-                        : "text-gray-300"
-                    }
-                  >
-                    ⭐
-                  </span>
-                ))}
-              </div>
-              <span className="text-sm text-gray-600">
-                ({reviews.length} đánh giá)
-              </span>
-            </div>
-
             {/* Price */}
             <div className="mb-6">
               <div className="flex items-center gap-4">
@@ -316,45 +211,6 @@ export default function ProductDetailPage() {
           </div>
         </div>
 
-        {/* Reviews Section */}
-        <div className="bg-white rounded-2xl shadow-lg p-6">
-          <div className="flex items-center justify-between mb-6">
-            <h2 className="text-2xl font-bold text-gray-900">
-              Đánh giá sản phẩm ({reviews.length})
-            </h2>
-            {currentUser && !showReviewForm && (
-              <button
-                onClick={() => setShowReviewForm(true)}
-                className="px-4 py-2 bg-[#846551] text-white rounded-lg hover:bg-[#6d5041] transition font-medium"
-              >
-                Viết đánh giá
-              </button>
-            )}
-          </div>
-
-          {/* Review Form */}
-          {showReviewForm && (
-            <div className="mb-8">
-              <ReviewForm
-                productId={id}
-                onSubmit={handleSubmitReview}
-                onCancel={() => {
-                  setShowReviewForm(false);
-                  setEditingReview(null);
-                }}
-                initialData={editingReview}
-              />
-            </div>
-          )}
-
-          {/* Review List */}
-          <ReviewList
-            reviews={reviews}
-            currentUserId={currentUser?._id || currentUser?.id}
-            onEdit={handleEditReview}
-            onDelete={handleDeleteReview}
-          />
-        </div>
       </main>
       <Footer />
     </div>

@@ -9,12 +9,6 @@ module.exports = {
     expiresIn: process.env.JWT_EXPIRES || '7d'
   },
   
-  cloudinary: {
-    cloudName: process.env.CLOUDINARY_CLOUD_NAME,
-    apiKey: process.env.CLOUDINARY_API_KEY,
-    apiSecret: process.env.CLOUDINARY_API_SECRET
-  },
-  
   authService: {
     url: process.env.AUTH_SERVICE_URL || 'http://localhost:5001'
   }

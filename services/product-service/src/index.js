@@ -4,7 +4,6 @@ const mongoose = require('mongoose');
 const config = require('./config');
 const productRoutes = require('./routes/product.routes');
 const categoryRoutes = require('./routes/category.routes');
-const reviewRoutes = require('./routes/review.routes');
 const cartRoutes = require('./routes/cart.routes');
 const stockRoutes = require('./routes/stock.routes');
 const warehouseRoutes = require('./routes/warehouse.routes');
@@ -20,7 +19,6 @@ app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 // Routes
 app.use('/api/products', productRoutes);
 app.use('/api/categories', categoryRoutes);
-app.use('/api/reviews', reviewRoutes);
 app.use('/api/cart', cartRoutes);
 app.use('/api/stock', stockRoutes);
 app.use('/api/warehouses', warehouseRoutes);
@@ -92,9 +90,6 @@ async function start() {
   POST   /api/categories
   PUT    /api/categories/:id
   DELETE /api/categories/:id
-
-  GET    /api/reviews
-  POST   /api/reviews
 
   POST   /api/cart/add
   GET    /api/cart

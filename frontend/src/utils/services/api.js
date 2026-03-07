@@ -152,24 +152,4 @@ export const orderApi = {
   exportBill: (id) => api.get(`/orders/${id}/export`),
 };
 
-export const reviewApi = {
-  createReview: (data) => api.post("/reviews", data),
-  getReviews: (params) => {
-    const queryParams = new URLSearchParams(params).toString();
-    return api.get(`/reviews${queryParams ? `?${queryParams}` : ''}`);
-  },
-  getReview: (id) => api.get(`/reviews/${id}`),
-  updateReview: (id, data) => api.put(`/reviews/${id}`, data),
-  deleteReview: (id) => api.delete(`/reviews/${id}`),
-  searchReviews: (params) => {
-    const queryParams = new URLSearchParams(params).toString();
-    return api.get(`/reviews/search${queryParams ? `?${queryParams}` : ''}`);
-  },
-  createReply: (reviewId, data) => api.post(`/reviews/${reviewId}/replies`, data),
-  getReplies: (reviewId, params) => {
-    const queryParams = new URLSearchParams(params).toString();
-    return api.get(`/reviews/${reviewId}/replies${queryParams ? `?${queryParams}` : ''}`);
-  },
-};
-
 export default api;
