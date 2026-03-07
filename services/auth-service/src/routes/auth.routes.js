@@ -1,6 +1,5 @@
 const express = require('express');
 const multer = require('multer');
-const config = require('../config');
 const authController = require('../controllers/auth.controller');
 const { authenticate } = require('../middlewares/auth.middleware');
 
@@ -9,9 +8,9 @@ const router = express.Router();
 // Configure multer for avatar upload
 const upload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: config.upload?.maxAvatarSizeBytes || 5 * 1024 * 1024 },
+  limits: { fileSize: 5 * 1024 * 1024 }, // 5MB limit
   fileFilter: (req, file, cb) => {
-    if (file && file.mimetype && file.mimetype.startsWith('image/')) {
+    if (file.mimetype.startsWith('image/')) {
       cb(null, true);
     } else {
       cb(new Error('Chỉ chấp nhận file ảnh'));
