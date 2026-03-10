@@ -194,9 +194,10 @@ export default function UpdateStockModal({ isOpen, onClose, productId, onSuccess
                 <div className="flex items-start gap-4">
                   {productInfo.images?.[0] && (
                     <img 
-                      src={productInfo.images[0]} 
+                      src={productInfo.images[0]?.url || productInfo.images[0]} 
                       alt={productInfo.name}
                       className="w-20 h-20 rounded-xl object-cover border-2 border-white shadow-md flex-shrink-0"
+                      onError={(e) => { e.target.style.display = 'none'; }}
                     />
                   )}
                   <div className="flex-1 min-w-0">

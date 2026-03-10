@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { toast } from 'react-toastify';
 import { stockApi } from '../../services/api';
 import { AdminLayout, UpdateStockModal } from '../../components/admin';
 
@@ -81,6 +82,10 @@ export default function StockListPage() {
 
   const handleUpdateSuccess = () => {
     fetchStockLevels();
+    toast.success('✅ Cập nhật tồn kho thành công!', {
+      position: 'top-right',
+      autoClose: 3000,
+    });
   };
 
   // Filter stock levels by search term
