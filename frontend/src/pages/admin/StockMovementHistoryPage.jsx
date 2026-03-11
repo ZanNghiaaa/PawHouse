@@ -148,47 +148,23 @@ export default function StockMovementHistoryPage() {
   const getMovementTypeStyle = (type) => {
     switch (type) {
       case 'IN':
-        return {
-          bg: 'bg-green-100',
-          text: 'text-green-800',
-          icon: '⬆️',
-          label: 'Nhập kho'
-        };
+        return { bg: 'bg-green-100', text: 'text-green-800', icon: '⬆️', label: 'Nhập kho' };
       case 'OUT':
-        return {
-          bg: 'bg-red-100',
-          text: 'text-red-800',
-          icon: '⬇️',
-          label: 'Xuất kho'
-        };
+        return { bg: 'bg-red-100', text: 'text-red-800', icon: '⬇️', label: 'Xuất kho' };
       case 'ADJUSTMENT':
-        return {
-          bg: 'bg-yellow-100',
-          text: 'text-yellow-800',
-          icon: '⚖️',
-          label: 'Điều chỉnh'
-        };
+        return { bg: 'bg-yellow-100', text: 'text-yellow-800', icon: '⚖️', label: 'Điều chỉnh' };
       case 'TRANSFER':
-        return {
-          bg: 'bg-blue-100',
-          text: 'text-blue-800',
-          icon: '🔄',
-          label: 'Chuyển kho'
-        };
+        return { bg: 'bg-blue-100', text: 'text-blue-800', icon: '🔄', label: 'Chuyển kho' };
       case 'RETURN':
-        return {
-          bg: 'bg-purple-100',
-          text: 'text-purple-800',
-          icon: '↩️',
-          label: 'Trả hàng'
-        };
+        return { bg: 'bg-purple-100', text: 'text-purple-800', icon: '↩️', label: 'Hoàn trả kho' };
+      case 'RESERVE':
+        return { bg: 'bg-orange-100', text: 'text-orange-800', icon: '🔒', label: 'Tạm giữ đơn' };
+      case 'RELEASE':
+        return { bg: 'bg-teal-100', text: 'text-teal-800', icon: '🔓', label: 'Trả lại (Hủy đơn)' };
+      case 'FULFILL':
+        return { bg: 'bg-red-100', text: 'text-red-800', icon: '✅', label: 'Hoàn thành đơn' };
       default:
-        return {
-          bg: 'bg-gray-100',
-          text: 'text-gray-800',
-          icon: '📦',
-          label: type
-        };
+        return { bg: 'bg-gray-100', text: 'text-gray-800', icon: '📦', label: type };
     }
   };
 
@@ -199,9 +175,10 @@ export default function StockMovementHistoryPage() {
       'ADJUSTMENT': '⚙️ Điều chỉnh',
       'TRANSFER': '🔄 Chuyển kho',
       'RETURN': '↩️ Trả hàng',
+      'ORDER': '🛒 Đơn hàng',
       'OTHER': '📋 Khác'
     };
-    return labels[refType] || refType;
+    return labels[refType] || refType || '-';
   };
 
   // Filter movements by search term (client-side for current page)
@@ -339,9 +316,12 @@ export default function StockMovementHistoryPage() {
                 <option value="">Tất cả loại</option>
                 <option value="IN">⬆️ Nhập kho</option>
                 <option value="OUT">⬇️ Xuất kho</option>
+                <option value="RESERVE">🔒 Tạm giữ đơn</option>
+                <option value="RELEASE">🔓 Trả lại (Hủy đơn)</option>
+                <option value="FULFILL">✅ Hoàn thành đơn</option>
+                <option value="RETURN">↩️ Hoàn trả kho (Refund)</option>
                 <option value="ADJUSTMENT">⚖️ Điều chỉnh</option>
                 <option value="TRANSFER">🔄 Chuyển kho</option>
-                <option value="RETURN">↩️ Trả hàng</option>
               </select>
             </div>
             
@@ -547,13 +527,19 @@ export default function StockMovementHistoryPage() {
                           </div>
                         </td>
                         <td className="px-4 lg:px-6 py-4 whitespace-nowrap">
-                          <span className={`inline-flex items-center px-2 lg:px-3 py-1 rounded-lg text-xs lg:text-sm font-bold ${
-                            movement.type === 'IN' ? 'bg-green-100 text-green-800' : 
-                            movement.type === 'OUT' ? 'bg-red-100 text-red-800' : 
-                            'bg-gray-100 text-gray-800'
-                          }`}>
-                            {movement.type === 'IN' ? '+' : movement.type === 'OUT' ? '-' : ''}{movement.quantity}
-                          </span>
+                          {(() => {
+                            const isAdd = ['IN', 'RELEASE', 'RETURN'].includes(movement.type);
+                            const isSub = ['OUT', 'RESERVE', 'FULFILL'].includes(movement.type);
+                            return (
+                              <span className={`inline-flex items-center px-2 lg:px-3 py-1 rounded-lg text-xs lg:text-sm font-bold ${
+                                isAdd ? 'bg-green-100 text-green-800' :
+                                isSub ? 'bg-red-100 text-red-800' :
+                                'bg-gray-100 text-gray-800'
+                              }`}>
+                                {isAdd ? '+' : isSub ? '-' : ''}{movement.quantity}
+                              </span>
+                            );
+                          })()}
                         </td>
                         <td className="px-4 lg:px-6 py-4 whitespace-nowrap">
                           <div className="text-xs lg:text-sm text-gray-900">
@@ -569,11 +555,6 @@ export default function StockMovementHistoryPage() {
                           <div className="text-xs lg:text-sm text-gray-900 max-w-[150px] lg:max-w-xs truncate" title={movement.reason}>
                             {movement.reason || '-'}
                           </div>
-                          {movement.notes && (
-                            <div className="text-xs text-gray-500 max-w-[150px] lg:max-w-xs truncate" title={movement.notes}>
-                              {movement.notes}
-                            </div>
-                          )}
                         </td>
                         <td className="px-4 lg:px-6 py-4 whitespace-nowrap">
                           <div className="text-xs lg:text-sm text-gray-900 truncate max-w-[120px]" title={movement.createdBy?.email}>

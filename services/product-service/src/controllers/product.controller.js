@@ -1,4 +1,4 @@
-const { Product } = require("../models");
+const { Product, StockLevel, Warehouse } = require("../models");
 
 const productController = {
   // Get all products
@@ -178,6 +178,26 @@ const productController = {
 
       await product.save();
       await product.populate("categoryIds", "name slug");
+
+      // Tự động tạo StockLevel cho sản phẩm mới tạo (dùng cho reserve/release/fulfill flow)
+      try {
+        const warehouse = await Warehouse.findOne();
+        if (warehouse && stock > 0) {
+          await StockLevel.findOneAndUpdate(
+            { productId: product._id, warehouseId: warehouse._id },
+            {
+              $setOnInsert: {
+                quantity: stock,
+                reservedQuantity: 0,
+                availableQuantity: stock
+              }
+            },
+            { upsert: true }
+          );
+        }
+      } catch (slErr) {
+        console.warn('[Product] Could not init StockLevel (non-fatal):', slErr.message);
+      }
 
       res.status(201).json({ product });
     } catch (error) {

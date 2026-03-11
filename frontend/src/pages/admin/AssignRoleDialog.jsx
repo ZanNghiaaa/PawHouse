@@ -31,15 +31,15 @@ const AssignRoleDialog = ({ account, onClose, onAssign }) => {
     const roles = [
         {
             value: AccountRole.USER,
-            label: 'User',
+            label: 'Người dùng',
             icon: User,
-            description: 'Basic user with limited permissions',
+            description: 'Tài khoản cơ bản với quyền hạn giới hạn',
         },
         {
             value: AccountRole.ADMIN,
-            label: 'Admin',
+            label: 'Quản trị viên',
             icon: Crown,
-            description: 'Full access to all features and settings',
+            description: 'Toàn quyền truy cập tất cả tính năng và cài đặt',
         },
     ];
 
@@ -47,9 +47,9 @@ const AssignRoleDialog = ({ account, onClose, onAssign }) => {
         <Dialog open={!!account} onOpenChange={onClose}>
             <DialogContent className="sm:max-w-[550px]">
                 <DialogHeader>
-                    <DialogTitle>Assign Role</DialogTitle>
+                    <DialogTitle>Phân công vai trò</DialogTitle>
                     <DialogDescription>
-                        Assign a role to <span className="font-medium text-gray-900">{account.name}</span>
+                        Phân công vai trò cho <span className="font-medium text-gray-900">{account.name}</span>
                     </DialogDescription>
                 </DialogHeader>
                 <div className="py-4">
@@ -87,10 +87,10 @@ const AssignRoleDialog = ({ account, onClose, onAssign }) => {
                 </div>
                 <DialogFooter>
                     <Button variant="outline" onClick={onClose}>
-                        Cancel
+                        Hủy
                     </Button>
                     <Button onClick={handleAssign} className="bg-[#846551] hover:bg-[#6B503F]">
-                        Assign Role
+                        Xác nhận
                     </Button>
                 </DialogFooter>
             </DialogContent>

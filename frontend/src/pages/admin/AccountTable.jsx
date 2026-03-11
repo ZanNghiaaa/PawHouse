@@ -21,7 +21,7 @@ const AccountTable = ({ accounts, onViewDetail, onAssignRole, onBanUnban, onDele
     if (accounts.length === 0) {
         return (
             <div className="py-20 text-center text-gray-400">
-                No accounts found
+                Không có tài khoản nào
             </div>
         );
     }
@@ -66,11 +66,11 @@ const AccountTable = ({ accounts, onViewDetail, onAssignRole, onBanUnban, onDele
     const getStatusLabel = (status) => {
         switch (status) {
             case AccountStatus.ACTIVE:
-                return 'Active';
+                return 'Hoạt động';
             case AccountStatus.BANNED:
-                return 'Banned';
+                return 'Bị khoá';
             case AccountStatus.INACTIVE:
-                return 'Inactive';  // NEW: For soft-deleted
+                return 'Không hoạt động';  // NEW: For soft-deleted
             default:
                 return status;
         }
@@ -81,12 +81,12 @@ const AccountTable = ({ accounts, onViewDetail, onAssignRole, onBanUnban, onDele
             <Table>
                 <TableHeader>
                     <TableRow className="bg-gray-50 hover:bg-gray-50">
-                        <TableHead className="text-gray-700 font-semibold">NAME</TableHead>
+                        <TableHead className="text-gray-700 font-semibold">HỌ TÊN</TableHead>
                         <TableHead className="text-gray-700 font-semibold">EMAIL</TableHead>
-                        <TableHead className="text-gray-700 font-semibold">ROLE</TableHead>
-                        <TableHead className="text-gray-700 font-semibold">STATUS</TableHead>
-                        <TableHead className="text-gray-700 font-semibold">CREATED</TableHead>
-                        <TableHead className="text-gray-700 font-semibold text-center">ACTIONS</TableHead>
+                        <TableHead className="text-gray-700 font-semibold">VAI TRÒ</TableHead>
+                        <TableHead className="text-gray-700 font-semibold">TRẠNG THÁI</TableHead>
+                        <TableHead className="text-gray-700 font-semibold">NGÀY TẠO</TableHead>
+                        <TableHead className="text-gray-700 font-semibold text-center">THÁO TÁC</TableHead>
                     </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -121,7 +121,7 @@ const AccountTable = ({ accounts, onViewDetail, onAssignRole, onBanUnban, onDele
                                                 </Button>
                                             </TooltipTrigger>
                                             <TooltipContent>
-                                                <p>View Details</p>
+                                                <p>Xem chi tiết</p>
                                             </TooltipContent>
                                         </Tooltip>
                                         {/* UPDATED: Assign Role - Disabled + Tooltip for deleted */}
@@ -138,7 +138,7 @@ const AccountTable = ({ accounts, onViewDetail, onAssignRole, onBanUnban, onDele
                                                 </Button>
                                             </TooltipTrigger>
                                             <TooltipContent>
-                                                <p>{account.is_deleted ? 'Cannot assign roles to deleted users' : 'Assign Role'}</p>
+                                                <p>{account.is_deleted ? 'Không thể phân công vai trò cho tài khoản đã bị xóa' : 'Phân công vai trò'}</p>
                                             </TooltipContent>
                                         </Tooltip>
                                         {/* Delete Button */}
@@ -154,7 +154,7 @@ const AccountTable = ({ accounts, onViewDetail, onAssignRole, onBanUnban, onDele
                                                 </Button>
                                             </TooltipTrigger>
                                             <TooltipContent>
-                                                <p>Delete Account</p>
+                                                <p>Xóa tài khoản</p>
                                             </TooltipContent>
                                         </Tooltip>
                                     </div>

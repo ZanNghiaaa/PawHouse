@@ -29,7 +29,7 @@ export default function AdminLayout({ children }) {
 
   // Auto-expand stock menu if on stock pages
   useEffect(() => {
-    if (location.pathname.includes('/ton-kho') || location.pathname.includes('/nhap-kho') || location.pathname.includes('/kho')) {
+    if (location.pathname.includes('/ton-kho') || location.pathname.includes('/nhap-kho')) {
       setStockMenuOpen(true);
     }
   }, [location.pathname]);
@@ -69,7 +69,6 @@ export default function AdminLayout({ children }) {
   const stockSubMenu = [
     { label: "Danh sách tồn kho", path: "/quan-tri/ton-kho" },
     { label: "Nhập kho", path: "/quan-tri/nhap-kho" },
-    { label: "Quản lý kho", path: "/quan-tri/kho" },
   ];
 
   const isActive = (item) => {
@@ -132,7 +131,7 @@ export default function AdminLayout({ children }) {
             <button
               onClick={() => setStockMenuOpen(!stockMenuOpen)}
               className={`flex items-center justify-between w-full gap-3 px-4 py-3 rounded-lg transition-all ${
-                location.pathname.includes('/ton-kho') || location.pathname.includes('/nhap-kho') || location.pathname === '/quan-tri/kho'
+                location.pathname.includes('/ton-kho') || location.pathname.includes('/nhap-kho')
                   ? "bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-md"
                   : "text-gray-700 hover:bg-orange-50"
               }`}

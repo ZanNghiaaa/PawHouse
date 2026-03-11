@@ -33,11 +33,14 @@ export default function CreateStockEntryPage() {
   const fetchWarehouses = async () => {
     try {
       const response = await api.get('/stock/warehouses');
-      console.log('Warehouses response:', response);
-      setWarehouses(response?.warehouses || response?.data?.warehouses || []);
+      const list = response?.warehouses || response?.data?.warehouses || [];
+      setWarehouses(list);
+      // Tự động chọn kho đầu tiên (Kho Xuân Ngân)
+      if (list.length > 0) {
+        setFormData(prev => ({ ...prev, warehouseId: list[0]._id }));
+      }
     } catch (error) {
       console.error('Error fetching warehouses:', error);
-      // Không set error để không che mất message khác
     }
   };
 
@@ -92,7 +95,7 @@ export default function CreateStockEntryPage() {
       setTimeout(() => {
         setFormData({
           productId: '',
-          warehouseId: '',
+          warehouseId: warehouses[0]?._id || '',
           quantity: '',
           reason: ''
         });
@@ -285,7 +288,7 @@ export default function CreateStockEntryPage() {
         {!loadingData && (
           <>
             {/* Stats Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
               <div className="bg-gradient-to-br from-orange-50 to-orange-100 p-6 rounded-xl shadow-lg border border-orange-200 hover:shadow-xl transition-all">
                 <div className="flex items-center justify-between">
                   <div>
@@ -299,25 +302,12 @@ export default function CreateStockEntryPage() {
                   </div>
                 </div>
               </div>
-              <div className="bg-gradient-to-br from-amber-50 to-amber-100 p-6 rounded-xl shadow-lg border border-amber-200 hover:shadow-xl transition-all">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <div className="text-sm text-amber-600 font-medium mb-1">Tổng kho</div>
-                    <div className="text-3xl font-black text-amber-700">{warehouses.length}</div>
-                  </div>
-                  <div className="bg-gradient-to-br from-amber-500 to-amber-600 p-3 rounded-full shadow-lg">
-                    <svg className="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-                    </svg>
-                  </div>
-                </div>
-              </div>
               <div className="bg-gradient-to-br from-green-50 to-green-100 p-6 rounded-xl shadow-lg border border-green-200 hover:shadow-xl transition-all">
                 <div className="flex items-center justify-between">
                   <div>
                     <div className="text-sm text-green-600 font-medium mb-1">Trạng thái</div>
                     <div className="text-lg font-bold text-green-700">
-                      {warehouses.length > 0 && products.length > 0 ? (
+                      {products.length > 0 ? (
                         <span className="flex items-center gap-1">
                           <svg className="w-5 h-5 text-green-600" fill="currentColor" viewBox="0 0 20 20">
                             <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
@@ -329,7 +319,7 @@ export default function CreateStockEntryPage() {
                           <svg className="w-5 h-5 text-yellow-500" fill="currentColor" viewBox="0 0 20 20">
                             <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
                           </svg>
-                          Chưa đủ
+                          Chưa có sản phẩm
                         </span>
                       )}
                     </div>
@@ -343,27 +333,16 @@ export default function CreateStockEntryPage() {
               </div>
             </div>
 
-            {/* Warning if no data */}
-            {(warehouses.length === 0 || products.length === 0) && (
+            {/* Warning if no products */}
+            {products.length === 0 && (
               <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-6 mb-6">
                 <h3 className="font-bold text-yellow-800 mb-3">⚠️ Cần chuẩn bị dữ liệu</h3>
-                {warehouses.length === 0 && (
-                  <div className="mb-3">
-                    <p className="text-yellow-700 mb-2">• Chưa có kho nào. Tạo kho bằng API:</p>
-                    <code className="block bg-yellow-100 p-3 rounded text-sm">
-                      POST http://localhost:5002/api/stock/warehouses<br/>
-                      {`{ "name": "Kho HN", "code": "WH-HN01", "address": {...} }`}
-                    </code>
-                  </div>
-                )}
-                {products.length === 0 && (
-                  <div>
-                    <p className="text-yellow-700 mb-2">• Chưa có sản phẩm nào.</p>
-                    <Link to="/quan-tri/san-pham" className="text-blue-600 hover:underline">
-                      → Tạo sản phẩm mới
-                    </Link>
-                  </div>
-                )}
+                <div>
+                  <p className="text-yellow-700 mb-2">• Chưa có sản phẩm nào.</p>
+                  <Link to="/quan-tri/san-pham" className="text-blue-600 hover:underline">
+                    → Tạo sản phẩm mới
+                  </Link>
+                </div>
               </div>
             )}
 
@@ -410,45 +389,24 @@ export default function CreateStockEntryPage() {
                   </div>
                 </div>
 
-                {/* Select Warehouse */}
+                {/* Kho - Hiển thị cố định (Kho CanTho) */}
                 <div>
                   <label className="flex items-center gap-2 text-gray-700 font-bold mb-3 text-lg">
                     <svg className="w-6 h-6 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
                     </svg>
-                    Kho <span className="text-red-500">*</span>
+                    Kho
                   </label>
-                  <div className="relative">
-                    <select
-                      name="warehouseId"
-                      value={formData.warehouseId}
-                      onChange={handleChange}
-                      className="w-full border-2 border-gray-300 rounded-xl py-4 px-5 pr-10 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200 transition-all bg-gray-50 hover:bg-white text-base appearance-none cursor-pointer"
-                      required
-                      disabled={warehouses.length === 0}
-                      style={{ backgroundImage: 'none' }}
-                    >
-                    <option value="">-- Chọn kho --</option>
-                    {warehouses.map(warehouse => (
-                      <option key={warehouse._id} value={warehouse._id}>
-                        {warehouse.name} ({warehouse.code}) {warehouse.address?.city ? `- ${warehouse.address.city}` : ''}
-                      </option>
-                    ))}
-                  </select>
-                  <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none">
-                    <svg className="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
-                    </svg>
+                  <div className="w-full border-2 border-amber-300 rounded-xl py-4 px-5 bg-amber-50 flex items-center gap-3">
+                    <span className="text-2xl">🏢</span>
+                    <div>
+                      <span className="text-amber-800 font-bold text-base">{warehouses[0]?.name || 'Kho Xuân Ngân'}</span>
+                      {warehouses[0]?.code && (
+                        <span className="ml-2 text-sm text-amber-600">({warehouses[0].code})</span>
+                      )}
+                    </div>
                   </div>
-                  </div>
-                  <div className="flex items-center gap-2 mt-2">
-                    <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                    <p className="text-sm text-gray-500">
-                      {warehouses.length === 0 ? '⚠️ Không có kho' : `${warehouses.length} kho khả dụng`}
-                    </p>
-                  </div>
+                  <p className="text-sm text-gray-500 mt-2">Kho mặc định — không thể thay đổi</p>
                 </div>
 
                 {/* Quantity */}
@@ -507,9 +465,9 @@ export default function CreateStockEntryPage() {
                 <div className="pt-6">
                   <button
                     type="submit"
-                    disabled={loading || warehouses.length === 0 || products.length === 0}
+                    disabled={loading || products.length === 0}
                     className={`w-full text-white font-bold py-5 px-8 rounded-xl transition-all text-lg flex items-center justify-center gap-3 ${
-                      loading || warehouses.length === 0 || products.length === 0
+                      loading || products.length === 0
                         ? 'bg-gray-400 cursor-not-allowed'
                         : 'bg-gradient-to-r from-orange-600 to-orange-500 hover:from-orange-700 hover:to-orange-600 hover:shadow-2xl transform hover:-translate-y-1 active:translate-y-0'
                     }`}
@@ -551,7 +509,7 @@ export default function CreateStockEntryPage() {
                   </li>
                   <li className="flex items-start gap-2">
                     <span className="text-orange-500 mt-0.5">•</span>
-                    <span>Chọn kho lưu trữ</span>
+                    <span>Kho mặc định: Kho Xuân Ngân</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <span className="text-orange-500 mt-0.5">•</span>

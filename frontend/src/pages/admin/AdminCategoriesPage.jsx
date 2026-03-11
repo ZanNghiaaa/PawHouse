@@ -43,7 +43,7 @@ export default function AdminCategoriesPage() {
     }
   };
 
-  const handleCreate = () => {
+  const handleCreate = () => { 
     setEditingCategory(null);
     setShowForm(true);
   };

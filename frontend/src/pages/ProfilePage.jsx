@@ -170,7 +170,7 @@ export default function ProfilePage() {
               </h3>
               <div className="grid sm:grid-cols-2 gap-4">
                 <div className="flex items-center justify-between p-4 bg-gray-50 rounded-xl">
-                  <span className="text-gray-700">Email marketing</span>
+                  <span className="text-gray-700">Email tiếp thị</span>
                   <span className={`px-3 py-1 rounded-full text-sm ${
                     user?.settings?.marketingEmail
                       ? 'bg-green-100 text-green-700'
@@ -180,7 +180,7 @@ export default function ProfilePage() {
                   </span>
                 </div>
                 <div className="flex items-center justify-between p-4 bg-gray-50 rounded-xl">
-                  <span className="text-gray-700">Push notification</span>
+                  <span className="text-gray-700">Thông báo đẩy</span>
                   <span className={`px-3 py-1 rounded-full text-sm ${
                     user?.settings?.pushNotification
                       ? 'bg-green-100 text-green-700'

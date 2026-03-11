@@ -57,6 +57,15 @@ export default function UpdateStockModal({ isOpen, onClose, productId, onSuccess
       const stockLevels = stockLevelsResponse?.stockLevels || [];
       setStockLevels(stockLevels);
       setAllWarehouses(warehousesResponse?.warehouses || []);
+
+      // Auto-select first available warehouse
+      const validStocks = stockLevels.filter(sl => sl.warehouseId && sl.warehouseId._id);
+      if (validStocks.length > 0) {
+        setFormData(prev => ({ ...prev, warehouseId: validStocks[0].warehouseId._id }));
+        setSelectedWarehouseStock(validStocks[0]);
+      } else if (warehousesResponse?.warehouses?.length > 0) {
+        setFormData(prev => ({ ...prev, warehouseId: warehousesResponse.warehouses[0]._id }));
+      }
       
       // Calculate totals from stock levels
       const total = stockLevels.reduce((sum, level) => sum + (level.quantity || 0), 0);
@@ -93,11 +102,6 @@ export default function UpdateStockModal({ isOpen, onClose, productId, onSuccess
     e.preventDefault();
     
     // Validation
-    if (!formData.warehouseId) {
-      setError('Vui lòng chọn kho hàng trước khi cập nhật');
-      return;
-    }
-    
     if (!formData.quantity || formData.quantity <= 0) {
       setError('Vui lòng nhập số lượng hợp lệ (phải lớn hơn 0)');
       return;
@@ -220,97 +224,47 @@ export default function UpdateStockModal({ isOpen, onClose, productId, onSuccess
               </div>
             )}
             
-            {/* Warehouse */}
+            {/* Warehouse - Hiển thị cố định (Kho Xuân Ngân) */}
             <div>
               <label className="block text-sm font-semibold text-gray-700 mb-2 flex items-center gap-1.5">
                 <span className="text-lg">🏢</span>
                 <span>Kho hàng</span>
-                <span className="text-red-500">*</span>
               </label>
-              {(() => {
-                const validStockLevels = stockLevels.filter(sl => sl.warehouseId && sl.warehouseId._id);
-                
-                // If product exists in warehouses, show those warehouses with stock info
-                if (validStockLevels.length > 0) {
-                  return (
-                    <>
-                      <select
-                        name="warehouseId"
-                        value={formData.warehouseId}
-                        onChange={handleChange}
-                        required
-                        className="w-full px-4 py-3 border-2 border-gray-300 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-all bg-white text-gray-900 font-medium shadow-sm hover:border-gray-400"
-                      >
-                        <option value="">-- Chọn kho hàng --</option>
-                        {validStockLevels.map(stockLevel => (
-                          <option key={stockLevel._id} value={stockLevel.warehouseId._id}>
-                            {stockLevel.warehouseId.name} ({stockLevel.warehouseId.code}) - Tồn: {stockLevel.quantity} | Khả dụng: {stockLevel.availableQuantity}
-                          </option>
-                        ))}
-                      </select>
-                      {selectedWarehouseStock && (
-                        <div className="mt-3 p-4 bg-gradient-to-r from-blue-50 to-cyan-50 border-2 border-blue-200 rounded-xl shadow-sm">
-                          <div className="space-y-2">
-                            <div className="flex items-center justify-between">
-                              <div className="flex items-center gap-2">
-                                <span className="text-lg">📊</span>
-                                <span className="text-sm font-medium text-gray-700">Tồn kho hiện tại</span>
-                              </div>
-                              <span className="text-lg font-bold text-blue-700">{selectedWarehouseStock.quantity}</span>
-                            </div>
-                            <div className="h-px bg-blue-200"></div>
-                            <div className="flex items-center justify-between">
-                              <div className="flex items-center gap-2">
-                                <span className="text-lg">✅</span>
-                                <span className="text-sm font-medium text-gray-700">Số lượng khả dụng</span>
-                              </div>
-                              <span className="text-lg font-bold text-green-700">{selectedWarehouseStock.availableQuantity}</span>
-                            </div>
-                          </div>
-                        </div>
-                      )}
-                    </>
-                  );
-                }
-                
-                // If product doesn't exist in any warehouse yet, show all warehouses for initial stock entry
-                if (allWarehouses.length > 0) {
-                  return (
-                    <>
-                      <select
-                        name="warehouseId"
-                        value={formData.warehouseId}
-                        onChange={handleChange}
-                        required
-                        className="w-full px-4 py-3 border-2 border-gray-300 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-all bg-white text-gray-900 font-medium shadow-sm hover:border-gray-400"
-                      >
-                        <option value="">-- Chọn kho hàng --</option>
-                        {allWarehouses.map(warehouse => (
-                          <option key={warehouse._id} value={warehouse._id}>
-                            {warehouse.name} ({warehouse.code})
-                          </option>
-                        ))}
-                      </select>
-                      <div className="mt-3 p-3 bg-amber-50 border-2 border-amber-200 rounded-xl flex items-start gap-2.5">
-                        <svg className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                        </svg>
-                        <p className="text-sm text-amber-700 font-medium">
-                          Sản phẩm chưa có trong kho nào. Chọn kho để nhập lần đầu.
-                        </p>
+              <div className="w-full border-2 border-amber-300 rounded-xl py-3 px-4 bg-amber-50 flex items-center gap-3">
+                <span className="text-2xl">🏢</span>
+                <div>
+                  <span className="text-amber-800 font-bold text-base">
+                    {stockLevels[0]?.warehouseId?.name || allWarehouses[0]?.name || 'Kho Xuân Ngân'}
+                  </span>
+                  {(stockLevels[0]?.warehouseId?.code || allWarehouses[0]?.code) && (
+                    <span className="ml-2 text-sm text-amber-600">
+                      ({stockLevels[0]?.warehouseId?.code || allWarehouses[0]?.code})
+                    </span>
+                  )}
+                </div>
+              </div>
+              <p className="text-sm text-gray-500 mt-2">Kho mặc định — không thể thay đổi</p>
+              {selectedWarehouseStock && (
+                <div className="mt-3 p-4 bg-gradient-to-r from-blue-50 to-cyan-50 border-2 border-blue-200 rounded-xl shadow-sm">
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <span className="text-lg">📊</span>
+                        <span className="text-sm font-medium text-gray-700">Tồn kho hiện tại</span>
                       </div>
-                    </>
-                  );
-                }
-                
-                // No warehouses at all
-                return (
-                  <div className="w-full px-4 py-3.5 border-2 border-red-300 rounded-xl bg-red-50 text-red-700 text-sm font-medium flex items-center gap-2">
-                    <span className="text-lg">❌</span>
-                    <span>Không có kho hàng nào. Vui lòng tạo kho trước.</span>
+                      <span className="text-lg font-bold text-blue-700">{selectedWarehouseStock.quantity}</span>
+                    </div>
+                    <div className="h-px bg-blue-200"></div>
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <span className="text-lg">✅</span>
+                        <span className="text-sm font-medium text-gray-700">Số lượng khả dụng</span>
+                      </div>
+                      <span className="text-lg font-bold text-green-700">{selectedWarehouseStock.availableQuantity}</span>
+                    </div>
                   </div>
-                );
-              })()}
+                </div>
+              )}
             </div>
             
             {/* Type: IN or OUT */}
@@ -466,7 +420,7 @@ export default function UpdateStockModal({ isOpen, onClose, productId, onSuccess
               </button>
               <button
                 type="submit"
-                disabled={loading || !formData.warehouseId || !formData.quantity || formData.quantity <= 0 || (stockLevels.length === 0 && allWarehouses.length === 0)}
+                disabled={loading || !formData.quantity || formData.quantity <= 0}
                 className="flex-1 px-6 py-3.5 bg-gradient-to-r from-orange-500 to-amber-500 text-white rounded-xl hover:from-orange-600 hover:to-amber-600 font-semibold transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-lg hover:shadow-xl disabled:shadow-sm"
               >
                 {loading ? (

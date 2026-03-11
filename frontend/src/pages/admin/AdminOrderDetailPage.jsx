@@ -36,11 +36,11 @@ export default function AdminOrderDetailPage() {
       if (response.success || response.data) {
         setOrder(response.data || response);
       } else {
-        setError("Order not found");
+        setError("Không tìm thấy đơn hàng");
       }
     } catch (err) {
       console.error("Failed to fetch order detail:", err);
-      setError("Unable to load order details");
+      setError("Đã xảy ra lỗi khi tải chi tiết đơn hàng");
     } finally {
       setLoading(false);
     }
@@ -95,7 +95,7 @@ export default function AdminOrderDetailPage() {
     return (
       <AdminLayout>
         <div className="flex items-center justify-center min-h-[400px]">
-          <p className="text-gray-500">Loading order details...</p>
+          <p className="text-gray-500">Đang tải chi tiết đơn hàng...</p>
         </div>
       </AdminLayout>
     );
@@ -110,12 +110,12 @@ export default function AdminOrderDetailPage() {
             onClick={() => navigate("/quan-tri/don-hang")}
             className="flex items-center gap-2 text-blue-600 hover:text-blue-700"
           >
-            <ArrowLeft size={18} /> Back to Orders
+            <ArrowLeft size={18} /> Quay lại danh sách đơn hàng
           </Button>
 
           <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-8 text-center">
             <p className="text-gray-600 text-lg">
-              {error || "Order not found"}
+              {error || "Không tìm thấy đơn hàng"}
             </p>
           </div>
         </div>
@@ -132,13 +132,13 @@ export default function AdminOrderDetailPage() {
           onClick={() => navigate("/quan-tri/don-hang")}
           className="flex items-center gap-2 text-blue-600 hover:text-blue-700"
         >
-          <ArrowLeft size={18} /> Back to Orders
+          <ArrowLeft size={18} /> Quay lại danh sách đơn hàng
         </Button>
 
         <div className="flex items-center gap-2 mb-2">
           <Package size={24} className="text-[#846551]" />
           <h2 className="text-2xl font-bold text-[#2c2c2c]">
-            Order Details
+            Chi tiết đơn hàng
           </h2>
         </div>
 
@@ -146,25 +146,25 @@ export default function AdminOrderDetailPage() {
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
             <div>
-              <p className="text-gray-500 text-sm mb-1">Order ID</p>
+              <p className="text-gray-500 text-sm mb-1">Mã đơn hàng</p>
               <p className="text-lg font-semibold text-gray-900">
                 {order.orderId || order._id}
               </p>
             </div>
             <div>
-              <p className="text-gray-500 text-sm mb-1">Order Date</p>
+              <p className="text-gray-500 text-sm mb-1">Ngày đặt</p>
               <p className="text-lg font-semibold text-gray-900">
                 {formatDate(order.createdAt)}
               </p>
             </div>
             <div>
-              <p className="text-gray-500 text-sm mb-1">Total Amount</p>
+              <p className="text-gray-500 text-sm mb-1">Tổng tiền</p>
               <p className="text-lg font-semibold text-gray-900">
                 {formatPrice(order.totalAmount || order.total)}
               </p>
             </div>
             <div>
-              <p className="text-gray-500 text-sm mb-1">Status</p>
+              <p className="text-gray-500 text-sm mb-1">Trạng thái</p>
               <div className="flex items-center gap-2">
                 {getStatusBadge(order.status)}
               </div>
@@ -173,7 +173,7 @@ export default function AdminOrderDetailPage() {
 
           {/* Status Change */}
           <div className="border-t pt-6">
-            <p className="text-gray-500 text-sm mb-2">Update Order Status</p>
+            <p className="text-gray-500 text-sm mb-2">Cập nhật trạng thái đơn hàng</p>
             <div className="flex items-center gap-4">
               <Select
                 value={order.status}
@@ -197,7 +197,7 @@ export default function AdminOrderDetailPage() {
                 <span className="text-sm text-gray-400 italic">Đơn hàng đã kết thúc, không thể thay đổi trạng thái</span>
               )}
               {updatingStatus && (
-                <span className="text-gray-500 text-sm">Updating...</span>
+                <span className="text-gray-500 text-sm">Đang cập nhật...</span>
               )}
             </div>
           </div>
@@ -208,11 +208,11 @@ export default function AdminOrderDetailPage() {
           {/* Customer Info */}
           <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
             <h3 className="text-lg font-bold text-gray-900 mb-4">
-              Customer Information
+              Thông tin khách hàng
             </h3>
             <div className="space-y-3">
               <div>
-                <p className="text-gray-500 text-sm">Name</p>
+                <p className="text-gray-500 text-sm">Họ tên</p>
                 <p className="text-gray-900 font-medium">
                   {order.customerName ||
                     order.customer?.name ||
@@ -230,7 +230,7 @@ export default function AdminOrderDetailPage() {
                 </p>
               </div>
               <div>
-                <p className="text-gray-500 text-sm">Phone</p>
+                <p className="text-gray-500 text-sm">Số điện thoại</p>
                 <p className="text-gray-900 font-medium">
                   {order.customerPhone ||
                     order.shippingAddress?.phone ||
@@ -244,11 +244,11 @@ export default function AdminOrderDetailPage() {
           {/* Shipping Information */}
           <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
             <h3 className="text-lg font-bold text-gray-900 mb-4">
-              Shipping Address
+              Địa chỉ giao hàng
             </h3>
             <div className="space-y-3">
               <div>
-                <p className="text-gray-500 text-sm">Address</p>
+                <p className="text-gray-500 text-sm">Địa chỉ</p>
                 <p className="text-gray-900 font-medium">
                   {order.shippingAddress?.street ||
                     order.shipAddress?.street ||
@@ -257,7 +257,7 @@ export default function AdminOrderDetailPage() {
                 </p>
               </div>
               <div>
-                <p className="text-gray-500 text-sm">City/Province</p>
+                <p className="text-gray-500 text-sm">Tỉnh/Thành phố</p>
                 <p className="text-gray-900 font-medium">
                   {order.shippingAddress?.city ||
                     order.shipAddress?.city ||
@@ -266,7 +266,7 @@ export default function AdminOrderDetailPage() {
                 </p>
               </div>
               <div>
-                <p className="text-gray-500 text-sm">District</p>
+                <p className="text-gray-500 text-sm">Quận/Huyện</p>
                 <p className="text-gray-900 font-medium">
                   {order.shippingAddress?.district ||
                     order.shipAddress?.district ||
@@ -281,26 +281,26 @@ export default function AdminOrderDetailPage() {
         {/* Order Items */}
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
           <h3 className="text-lg font-bold text-gray-900 mb-4">
-            Order Items ({order.items?.length || 0})
+            Sản phẩm trong đơn ({order.items?.length || 0})
           </h3>
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead>
                 <tr className="border-b">
                   <th className="text-left py-3 px-4 text-gray-500 font-semibold text-sm">
-                    Product Name
+                    Tên sản phẩm
                   </th>
                   <th className="text-left py-3 px-4 text-gray-500 font-semibold text-sm">
                     SKU
                   </th>
                   <th className="text-center py-3 px-4 text-gray-500 font-semibold text-sm">
-                    Quantity
+                    Số lượng
                   </th>
                   <th className="text-right py-3 px-4 text-gray-500 font-semibold text-sm">
-                    Unit Price
+                    Đơn giá
                   </th>
                   <th className="text-right py-3 px-4 text-gray-500 font-semibold text-sm">
-                    Total
+                    Thành tiền
                   </th>
                 </tr>
               </thead>
@@ -336,7 +336,7 @@ export default function AdminOrderDetailPage() {
                       colSpan="5"
                       className="py-8 text-center text-gray-500"
                     >
-                      No items in this order
+                      Không có sản phẩm nào trong đơn hàng
                     </td>
                   </tr>
                 )}
@@ -348,18 +348,18 @@ export default function AdminOrderDetailPage() {
         {/* Order Summary */}
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
           <h3 className="text-lg font-bold text-gray-900 mb-4">
-            Order Summary
+            Tóm tắt đơn hàng
           </h3>
           <div className="space-y-3 border-t pt-4">
             <div className="flex justify-between">
-              <span className="text-gray-600">Subtotal:</span>
+              <span className="text-gray-600">Tạm tính:</span>
               <span className="text-gray-900 font-medium">
                 {formatPrice(order.subtotal || order.totalAmount)}
               </span>
             </div>
             {order.shippingCost && order.shippingCost > 0 && (
               <div className="flex justify-between">
-                <span className="text-gray-600">Shipping Cost:</span>
+                <span className="text-gray-600">Phí vận chuyển:</span>
                 <span className="text-gray-900 font-medium">
                   {formatPrice(order.shippingCost)}
                 </span>
@@ -367,14 +367,14 @@ export default function AdminOrderDetailPage() {
             )}
             {order.taxAmount && order.taxAmount > 0 && (
               <div className="flex justify-between">
-                <span className="text-gray-600">Tax:</span>
+                <span className="text-gray-600">Thuế:</span>
                 <span className="text-gray-900 font-medium">
                   {formatPrice(order.taxAmount)}
                 </span>
               </div>
             )}
             <div className="border-t pt-3 flex justify-between">
-              <span className="text-gray-900 font-bold">Total:</span>
+              <span className="text-gray-900 font-bold">Tổng cộng:</span>
               <span className="text-lg font-bold text-gray-900">
                 {formatPrice(order.totalAmount || order.total)}
               </span>

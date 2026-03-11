@@ -13,7 +13,10 @@ const stockMovementSchema = new mongoose.Schema({
   },
   type: {
     type: String,
-    enum: ['IN', 'OUT', 'ADJUSTMENT', 'TRANSFER', 'RETURN'],
+    // RESERVE   : giữ hàng khi tạo đơn (pending)
+    // RELEASE   : trả hàng khi huỷ đơn
+    // FULFILL   : trừ hẳn khi đơn hoàn thành
+    enum: ['IN', 'OUT', 'ADJUSTMENT', 'TRANSFER', 'RETURN', 'RESERVE', 'RELEASE', 'FULFILL'],
     required: true
   },
   quantity: {
@@ -26,10 +29,10 @@ const stockMovementSchema = new mongoose.Schema({
   },
   referenceType: {
     type: String,
-    enum: ['PURCHASE', 'SALE', 'ADJUSTMENT', 'TRANSFER', 'RETURN', 'OTHER']
+    enum: ['PURCHASE', 'SALE', 'ADJUSTMENT', 'TRANSFER', 'RETURN', 'ORDER', 'OTHER']
   },
   referenceId: {
-    type: String
+    type: String  // orderId hoặc orderCode
   },
   createdBy: {
     type: mongoose.Schema.Types.ObjectId,

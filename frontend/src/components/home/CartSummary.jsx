@@ -25,8 +25,8 @@ export default function CartSummary({ total, count, cart = [], selectedItems = [
     if (selectedItems.length === 0 && cart.length === 0) {
       setToast({
         type: "error",
-        title: "No items",
-        message: "Please select at least one product to checkout",
+        title: "Giỏ hàng trống",
+        message: "Vui lòng chọn ít nhất một sản phẩm để thanh toán",
       });
       return;
     }
@@ -42,15 +42,15 @@ export default function CartSummary({ total, count, cart = [], selectedItems = [
   return (
     <div className="p-6 bg-[#fdfaf6] border border-gray-200 rounded shadow-sm">
       <h2 className="text-lg font-light mb-4 text-gray-700 tracking-wide uppercase">
-        Cart Summary
+        Tóm tắt đơn hàng
       </h2>
 
       {/* Subtotal */}
       <div className="flex justify-between text-sm py-2 border-b border-gray-200">
         <span className="text-gray-600">
           {selectedItems.length > 0
-            ? `${selectedItems.length} Selected`
-            : `${count} Products`}
+            ? `${selectedItems.length} sản phẩm đã chọn`
+            : `${count} sản phẩm`}
         </span>
         <span className="text-gray-700">
           {selectedTotal.toLocaleString("vi-VN")}đ
@@ -59,7 +59,7 @@ export default function CartSummary({ total, count, cart = [], selectedItems = [
 
       {/* Final total */}
       <div className="flex justify-between font-medium py-3 mt-2 bg-[#f3eee7] px-2 rounded">
-        <span>Total</span>
+        <span>Tổng cộng</span>
         <span>{selectedTotal.toLocaleString("vi-VN")}đ</span>
       </div>
 
@@ -68,7 +68,7 @@ export default function CartSummary({ total, count, cart = [], selectedItems = [
         disabled={selectedItems.length === 0 && cart.length === 0}
         className="mt-6 w-full bg-black text-white py-3 text-sm uppercase tracking-wider hover:bg-gray-900 transition disabled:opacity-60 disabled:cursor-not-allowed"
       >
-        Checkout
+        Thanh toán
       </button>
 
       {toast && (

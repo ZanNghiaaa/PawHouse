@@ -130,7 +130,7 @@ export default function SessionManagement() {
                     <div>
                       <div className="flex items-center gap-2 mb-2">
                         <h3 className="text-lg font-semibold text-gray-800">
-                          {session.device || 'Unknown Device'}
+                          {session.device || 'Thiết bị không xác định'}
                         </h3>
                         <span className="px-2 py-1 bg-green-100 text-green-700 text-xs font-medium rounded">
                           Đang hoạt động
@@ -139,11 +139,11 @@ export default function SessionManagement() {
                       <div className="space-y-1 text-sm text-gray-600">
                         <div className="flex items-center gap-2">
                           <span>{getBrowserIcon(session.browser)}</span>
-                          <span>{session.browser || 'Unknown'} trên {session.os || 'Unknown'}</span>
+                          <span>{session.browser || 'Không xác định'} trên {session.os || 'Không xác định'}</span>
                         </div>
                         <div className="flex items-center gap-2">
                           <span>📍</span>
-                          <span>{session.ip || 'Unknown IP'}</span>
+                          <span>{session.ip || 'IP không xác định'}</span>
                         </div>
                         <div className="flex items-center gap-2">
                           <span>🕐</span>

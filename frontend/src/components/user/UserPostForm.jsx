@@ -290,7 +290,7 @@ export default function UserPostForm({ post = null, onSuccess, onCancel, user })
               >
                 <span className="flex items-center justify-center gap-2">
                   <span>👁️</span>
-                  <span>Preview</span>
+                  <span>Xem trước</span>
                 </span>
               </button>
             </div>
@@ -347,7 +347,7 @@ Viết những câu chuyện, kinh nghiệm thú vị về thú cưng của bạ
                 </div>
               ) : (
                 <div className="prose prose-orange max-w-none min-h-[500px]">
-                  <h3 className="text-lg font-bold text-gray-900 mb-4 pb-2 border-b">Preview</h3>
+                  <h3 className="text-lg font-bold text-gray-900 mb-4 pb-2 border-b">Xem trước</h3>
                   {renderMarkdownPreview(formData.content)}
                 </div>
               )}

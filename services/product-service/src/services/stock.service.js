@@ -22,42 +22,43 @@ async function createStockEntry(data) {
     throw new Error('Warehouse is not active');
   }
 
-  // Tìm hoặc tạo stock level
-  let stockLevel = await StockLevel.findOne({ productId, warehouseId });
-  
-  if (!stockLevel) {
-    // Nếu OUT mà chưa có stock level thì không thể xuất
-    if (type === 'OUT') {
-      throw new Error('Cannot remove stock from empty warehouse');
-    }
-    
-    stockLevel = new StockLevel({
-      productId,
-      warehouseId,
-      quantity: 0,
-      reservedQuantity: 0
-    });
-  }
+  // Phase 1: Atomic update — tránh race condition khi nhiều request đồng thời
+  const actualQuantity = Math.abs(quantity);
+  let stockLevel;
 
-  // Xử lý theo loại giao dịch
-  const actualQuantity = Math.abs(quantity); // Đảm bảo quantity dương
-  
   if (type === 'OUT') {
-    // Validate xuất kho
-    const availableQuantity = stockLevel.quantity - stockLevel.reservedQuantity;
-    if (actualQuantity > availableQuantity) {
-      throw new Error(`Insufficient stock. Available: ${availableQuantity}, Requested: ${actualQuantity}`);
+    // Atomic: chỉ trừ khi availableQuantity (= quantity - reservedQuantity) >= actualQuantity
+    // Dùng $expr để so sánh 2 field trong cùng document — đảm bảo tính nhất quán
+    stockLevel = await StockLevel.findOneAndUpdate(
+      {
+        productId,
+        warehouseId,
+        $expr: { $gte: [{ $subtract: ['$quantity', '$reservedQuantity'] }, actualQuantity] }
+      },
+      { $inc: { quantity: -actualQuantity, availableQuantity: -actualQuantity } },
+      { new: true }
+    );
+
+    if (!stockLevel) {
+      // Phân biệt: không có stock level hay không đủ hàng
+      const existing = await StockLevel.findOne({ productId, warehouseId });
+      if (!existing) throw new Error('Cannot remove stock from empty warehouse');
+      const available = existing.quantity - existing.reservedQuantity;
+      throw new Error(`Insufficient stock. Available: ${available}, Requested: ${actualQuantity}`);
     }
-    
-    // Trừ số lượng
-    stockLevel.quantity -= actualQuantity;
   } else {
-    // Nhập kho - cộng số lượng
-    stockLevel.quantity += actualQuantity;
-    stockLevel.lastRestockedAt = new Date();
+    // Atomic upsert: tạo mới nếu chưa có, tăng số lượng nếu đã có
+    // $setOnInsert chỉ áp dụng khi INSERT (không ảnh hưởng khi UPDATE)
+    stockLevel = await StockLevel.findOneAndUpdate(
+      { productId, warehouseId },
+      {
+        $inc: { quantity: actualQuantity, availableQuantity: actualQuantity },
+        $set: { lastRestockedAt: new Date() },
+        $setOnInsert: { reservedQuantity: 0, reorderLevel: 10 }
+      },
+      { new: true, upsert: true }
+    );
   }
-  
-  await stockLevel.save();
 
   // Cập nhật tổng stock vào Product (bypass validation)
   const totalStock = await StockLevel.aggregate([

@@ -8,10 +8,10 @@ const categoryController = {
 
       const query = {};
       if (isActive !== undefined) {
-        query.isActive = isActive === "true";
+        query.isActive = isActive === "true"; 
       }
 
-      const categories = await Category.find(query)
+      const categories = await Category.find(query) 
         .populate("parentId", "name slug")
         .sort({ name: 1 });
 

@@ -88,17 +88,26 @@ exports.createOrder = async (userId, { items, addressInfo, paymentMethod, note, 
 
   await order.save();
 
-  // Deduct stock in product service after order is saved
-  try {
-    const productServiceUrl = process.env.PRODUCT_SERVICE_URL || 'http://localhost:5002';
-    const deductItems = orderItems
-      .filter(item => item.productId)
-      .map(item => ({ productId: item.productId.toString(), quantity: item.quantity }));
-    if (deductItems.length > 0) {
-      await axios.post(`${productServiceUrl}/api/internal/deduct-stock`, { items: deductItems });
+  // Phase 2: Reserve stock — FATAL: nếu không đủ hàng thì xóa đơn và báo lỗi ngay cho khách
+  const productServiceUrl = process.env.PRODUCT_SERVICE_URL || 'http://localhost:5002';
+  const stockItems = orderItems
+    .filter(item => item.productId)
+    .map(item => ({ productId: item.productId.toString(), quantity: item.quantity }));
+
+  if (stockItems.length > 0) {
+    try {
+      await axios.post(`${productServiceUrl}/api/internal/reserve-stock`, {
+        items: stockItems,
+        orderId: order._id.toString(),
+        orderCode: order.orderCode
+      });
+    } catch (reserveErr) {
+      // Rollback: xóa đơn hàng vừa tạo để không có đơn rác trong DB
+      await Order.deleteOne({ _id: order._id }).catch(() => {});
+      const errData = reserveErr.response?.data;
+      const errorMsg = errData?.error || 'Sản phẩm không đủ hàng trong kho, vui lòng thử lại';
+      throw Object.assign(new Error(errorMsg), { status: reserveErr.response?.status || 400 });
     }
-  } catch (stockErr) {
-    console.warn('[Order] Could not deduct stock (non-fatal):', stockErr.message);
   }
 
   // Always create a COD payment record
@@ -239,12 +248,66 @@ exports.updateOrderStatus = async (orderId, status, updatedBy) => {
   order.status = status;
   await order.save();
 
-  // Khi giao hàng thành công → tự động xác nhận đã thu tiền COD
+  // Phase 2: Fulfill stock khi đơn hoàn thành — trừ hẳn quantity khỏi kho
   if (status === 'completed') {
     await Payment.updateMany(
       { orderId: order._id, status: 'pending' },
       { status: 'paid', paidAt: new Date() }
     );
+
+    try {
+      const productServiceUrl = process.env.PRODUCT_SERVICE_URL || 'http://localhost:5002';
+      const stockItems = order.items
+        .filter(item => item.productId)
+        .map(item => ({ productId: item.productId.toString(), quantity: item.quantity }));
+      if (stockItems.length > 0) {
+        await axios.post(`${productServiceUrl}/api/internal/fulfill-stock`, {
+          items: stockItems,
+          orderId: order._id.toString(),
+          orderCode: order.orderCode
+        });
+      }
+    } catch (stockErr) {
+      console.warn('[Order] Could not fulfill stock (non-fatal):', stockErr.message);
+    }
+  }
+
+  // Phase 2: Release stock khi admin/staff huỷ đơn — trả hàng reserved về available
+  if (status === 'cancelled') {
+    try {
+      const productServiceUrl = process.env.PRODUCT_SERVICE_URL || 'http://localhost:5002';
+      const stockItems = order.items
+        .filter(item => item.productId)
+        .map(item => ({ productId: item.productId.toString(), quantity: item.quantity }));
+      if (stockItems.length > 0) {
+        await axios.post(`${productServiceUrl}/api/internal/release-stock`, {
+          items: stockItems,
+          orderId: order._id.toString(),
+          orderCode: order.orderCode
+        });
+      }
+    } catch (stockErr) {
+      console.warn('[Order] Could not release stock on cancel (non-fatal):', stockErr.message);
+    }
+  }
+
+  // Phase 2: Return stock khi đơn bị refund — hàng vật lý trả về kho
+  if (status === 'refunded') {
+    try {
+      const productServiceUrl = process.env.PRODUCT_SERVICE_URL || 'http://localhost:5002';
+      const stockItems = order.items
+        .filter(item => item.productId)
+        .map(item => ({ productId: item.productId.toString(), quantity: item.quantity }));
+      if (stockItems.length > 0) {
+        await axios.post(`${productServiceUrl}/api/internal/return-stock`, {
+          items: stockItems,
+          orderId: order._id.toString(),
+          orderCode: order.orderCode
+        });
+      }
+    } catch (stockErr) {
+      console.warn('[Order] Could not return stock on refund (non-fatal):', stockErr.message);
+    }
   }
 
   const payment = await Payment.findOne({ orderId: order._id });
@@ -395,6 +458,23 @@ exports.cancelOrder = async (orderId, userId) => {
 
   // Mark payment as failed if pending
   await Payment.updateMany({ orderId: order._id, status: 'pending' }, { status: 'failed' });
+
+  // Phase 2: Release reserved stock khi huỷ đơn — trả hàng về available
+  try {
+    const productServiceUrl = process.env.PRODUCT_SERVICE_URL || 'http://localhost:5002';
+    const stockItems = order.items
+      .filter(item => item.productId)
+      .map(item => ({ productId: item.productId.toString(), quantity: item.quantity }));
+    if (stockItems.length > 0) {
+      await axios.post(`${productServiceUrl}/api/internal/release-stock`, {
+        items: stockItems,
+        orderId: order._id.toString(),
+        orderCode: order.orderCode
+      });
+    }
+  } catch (stockErr) {
+    console.warn('[Order] Could not release stock (non-fatal):', stockErr.message);
+  }
 
   // Send cancellation email (non-blocking)
   const toEmail = order.addressSnapshot?.email || await getUserEmail(order.userId).catch(() => null);

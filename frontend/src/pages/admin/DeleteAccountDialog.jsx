@@ -28,22 +28,22 @@ const DeleteAccountDialog = ({ account, onClose, onConfirm }) => {
                             <Trash2 className="w-6 h-6 text-red-600" />
                         </div>
                         <AlertDialogTitle>
-                            Delete Account
+                            Xóa tài khoản
                         </AlertDialogTitle>
                     </div>
                     <AlertDialogDescription>
-                        Are you sure you want to permanently delete{' '}
+                        Bạn có chắc chắn muốn xóa vĩnh viễn tài khoản của{' '}
                         <span className="font-medium text-gray-900">{account.name}</span> (
-                        {account.email})? This action cannot be undone and all associated data will be deleted.
+                        {account.email})? Hành động này không thể hoàn tác và toàn bộ dữ liệu liên quan sẽ bị xóa.
                     </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
-                    <AlertDialogCancel onClick={onClose}>Cancel</AlertDialogCancel>
+                    <AlertDialogCancel onClick={onClose}>Hủy</AlertDialogCancel>
                     <AlertDialogAction
                         onClick={onConfirm}
                         className='bg-red-600 hover:bg-red-700'
                     >
-                        Delete Account
+                        Xóa tài khoản
                     </AlertDialogAction>
                 </AlertDialogFooter>
             </AlertDialogContent>

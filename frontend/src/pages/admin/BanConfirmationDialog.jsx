@@ -36,28 +36,27 @@ const BanConfirmationDialog = ({ account, onClose, onConfirm }) => {
                             </div>
                         )}
                         <AlertDialogTitle>
-                            {isBanning ? 'Ban Account' : 'Unban Account'}
+                            {isBanning ? 'Khoá tài khoản' : 'Mở khoá tài khoản'}
                         </AlertDialogTitle>
                     </div>
                     <AlertDialogDescription>
                         {isBanning ? (
                             <>
-                                Are you sure you want to ban{' '}
+                                Bạn có chắc chắn muốn khoá tài khoản của{' '}
                                 <span className="font-medium text-gray-900">{account.name}</span> (
-                                {account.email})? This user will no longer be able to access the
-                                system.
+                                {account.email})? Người dùng này sẽ không còn có thể truy cập hệ thống.
                             </>
                         ) : (
                             <>
-                                Are you sure you want to unban{' '}
+                                Bạn có chắc chắn muốn mở khoá{' '}
                                 <span className="font-medium text-gray-900">{account.name}</span> (
-                                {account.email})? This user will regain access to the system.
+                                {account.email})? Người dùng này sẽ được trậy lại quyền truy cập hệ thống.
                             </>
                         )}
                     </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
-                    <AlertDialogCancel onClick={onClose}>Cancel</AlertDialogCancel>
+                    <AlertDialogCancel onClick={onClose}>Hủy</AlertDialogCancel>
                     <AlertDialogAction
                         onClick={onConfirm}
                         className={
@@ -66,7 +65,7 @@ const BanConfirmationDialog = ({ account, onClose, onConfirm }) => {
                                 : 'bg-green-600 hover:bg-green-700'
                         }
                     >
-                        {isBanning ? 'Ban Account' : 'Unban Account'}
+                        {isBanning ? 'Khoá tài khoản' : 'Mở khoá tài khoản'}
                     </AlertDialogAction>
                 </AlertDialogFooter>
             </AlertDialogContent>

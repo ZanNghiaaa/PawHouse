@@ -54,11 +54,11 @@ const AccountDetailDialog = ({ account, onClose, onBanUnban }) => {
     const getStatusLabel = (status) => {
         switch (status) {
             case AccountStatus.ACTIVE:
-                return 'Active';
+                return 'Hoạt động';
             case AccountStatus.BANNED:
-                return 'Banned';
+                return 'Bị khóa';
             case AccountStatus.INACTIVE:
-                return 'Inactive';  // NEW: For deleted
+                return 'Không hoạt động';
             default:
                 return status;
         }
@@ -68,14 +68,14 @@ const AccountDetailDialog = ({ account, onClose, onBanUnban }) => {
         <Dialog open={!!account} onOpenChange={onClose}>
             <DialogContent className="sm:max-w-[500px]">
                 <DialogHeader>
-                    <DialogTitle>Account Details</DialogTitle>
+                    <DialogTitle>Chi tiết tài khoản</DialogTitle>
                     <DialogDescription>
                         {account.is_deleted && (  // NEW: Warning for deleted accounts
                             <div className="mb-2 p-2 bg-gray-100 rounded text-sm text-gray-700">
-                                ⚠️ This account is soft-deleted (inactive).
+                                ⚠️ Tài khoản này đã bị xoá (không hoạt động).
                             </div>
                         )}
-                        View detailed information about this account
+                        Xem thông tin chi tiết của tài khoản này
                     </DialogDescription>
                 </DialogHeader>
                 <div className="space-y-6 py-4">
@@ -85,7 +85,7 @@ const AccountDetailDialog = ({ account, onClose, onBanUnban }) => {
                             <User className="w-5 h-5 text-blue-600" />
                         </div>
                         <div className="flex-1">
-                            <p className="text-sm text-gray-500 mb-1">Name</p>
+                            <p className="text-sm text-gray-500 mb-1">Họ tên</p>
                             <p className="text-gray-900">{account.name}</p>
                         </div>
                     </div>
@@ -107,7 +107,7 @@ const AccountDetailDialog = ({ account, onClose, onBanUnban }) => {
                             <Shield className="w-5 h-5 text-purple-600" />
                         </div>
                         <div className="flex-1">
-                            <p className="text-sm text-gray-500 mb-1">Role</p>
+                            <p className="text-sm text-gray-500 mb-1">Vai trò</p>
                             <Badge className={getRoleBadgeColor(account.role)}>
                                 {account.role.charAt(0).toUpperCase() + account.role.slice(1)}
                             </Badge>
@@ -128,7 +128,7 @@ const AccountDetailDialog = ({ account, onClose, onBanUnban }) => {
                             />
                         </div>
                         <div className="flex-1">
-                            <p className="text-sm text-gray-500 mb-1">Status</p>
+                            <p className="text-sm text-gray-500 mb-1">Trạng thái</p>
                             <Badge className={getStatusBadgeClass(account.status)}>
                                 {getStatusLabel(account.status)}
                             </Badge>
@@ -141,7 +141,7 @@ const AccountDetailDialog = ({ account, onClose, onBanUnban }) => {
                             <Calendar className="w-5 h-5 text-orange-600" />
                         </div>
                         <div className="flex-1">
-                            <p className="text-sm text-gray-500 mb-1">Created At</p>
+                            <p className="text-sm text-gray-500 mb-1">Ngày tạo</p>
                             <p className="text-gray-900">{formatDate(account.createdAt)}</p>
                         </div>
                     </div>
@@ -150,7 +150,7 @@ const AccountDetailDialog = ({ account, onClose, onBanUnban }) => {
                 {/* Dialog Footer with Actions */}
                 <div className="border-t pt-4 flex gap-2 justify-end">
                     <Button variant="outline" onClick={onClose}>
-                        Close
+                        Đóng
                     </Button>
                     {!account.is_deleted && (
                         <Button
@@ -161,7 +161,7 @@ const AccountDetailDialog = ({ account, onClose, onBanUnban }) => {
                                     : 'bg-green-600 hover:bg-green-700'
                             }
                         >
-                            {account.status === AccountStatus.ACTIVE ? 'Ban Account' : 'Unban Account'}
+                            {account.status === AccountStatus.ACTIVE ? 'Khoá tài khoản' : 'Mở khoá tài khoản'}
                         </Button>
                     )}
                 </div>

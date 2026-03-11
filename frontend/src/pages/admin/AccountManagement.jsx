@@ -82,11 +82,11 @@ const AccountManagement = () => {
     const handleAssignRole = async (accountId, newRole) => {
         try {
             await assignRole(accountId, newRole);
-            toast.success("Role assigned successfully!");
+            toast.success("Đã phân công vai trò thành công!");
             setAccountToAssignRole(null);
-            fetchAccounts();  // Refresh list
+            fetchAccounts();
         } catch (error) {
-            toast.error(error.message || "Failed to assign role");
+            toast.error(error.message || "Phân công vai trò thất bại");
         }
     };
 
@@ -99,11 +99,11 @@ const AccountManagement = () => {
             try {
                 const newStatus = accountToBanUnban.status === AccountStatus.ACTIVE ? AccountStatus.BANNED : AccountStatus.ACTIVE;
                 await banUnbanAccount(accountToBanUnban.id, newStatus);
-                toast.success(`Account ${newStatus === AccountStatus.ACTIVE ? 'unbanned' : 'banned'} successfully!`);
+                toast.success(`Tài khoản đã được ${newStatus === AccountStatus.ACTIVE ? 'mở khoá' : 'khoá'} thành công!`);
                 setAccountToBanUnban(null);
-                fetchAccounts();  // Refresh list
+                fetchAccounts();
             } catch (error) {
-                toast.error(error.message || "Failed to update status");
+                toast.error(error.message || "Cập nhật trạng thái thất bại");
             }
         }
     };
@@ -117,7 +117,7 @@ const AccountManagement = () => {
             const deletedId = accountToDelete.id;
             try {
                 await deleteAccount(deletedId);
-                toast.success("Account deleted successfully!");
+                toast.success("Đã xóa tài khoản thành công!");
                 setAccountToDelete(null);
                 setAccountsData((prev) => {
                     const nextAccounts = prev.accounts.filter((item) => item.id !== deletedId);
@@ -136,7 +136,7 @@ const AccountManagement = () => {
                 fetchAccounts();  // Refresh list from server
             } catch (error) {
                 if (error.status === 404) {
-                    toast.info("Account is already deleted or not found");
+                    toast.info("Tài khoản đã bị xóa hoặc không tồn tại");
                     setAccountToDelete(null);
                     setAccountsData((prev) => ({
                         ...prev,
@@ -145,7 +145,7 @@ const AccountManagement = () => {
                     fetchAccounts();
                     return;
                 }
-                toast.error(error.message || "Failed to delete account");
+                toast.error(error.message || "Xóa tài khoản thất bại");
             }
         }
     };
@@ -159,7 +159,7 @@ const AccountManagement = () => {
                 <div>
                     <h2 className="flex items-center gap-2 text-2xl font-bold text-[#2c2c2c] mb-6">
                         <Users size={24} className="text-[#846551]" />
-                        Account Management
+                        Quản lý tài khoản
                     </h2>
                 </div>
 
@@ -170,7 +170,7 @@ const AccountManagement = () => {
                             <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
                             <Input
                                 type="text"
-                                placeholder="Search accounts by name or email..."
+                                placeholder="Tìm kiếm theo tên hoặc email..."
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
                                 className="pl-10 bg-white border-gray-200"
@@ -179,36 +179,36 @@ const AccountManagement = () => {
                         <div className="flex gap-4">
                             <Select value={statusFilter} onValueChange={setStatusFilter} disabled={isLoading}>
                                 <SelectTrigger className="w-[180px] bg-white border-gray-200">
-                                    <SelectValue placeholder="All Status" />
+                                    <SelectValue placeholder="Tất cả trạng thái" />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    <SelectItem value="all">All Status</SelectItem>
-                                    <SelectItem value={AccountStatus.ACTIVE}>Active</SelectItem>
-                                    <SelectItem value={AccountStatus.BANNED}>Banned</SelectItem>
-                                    <SelectItem value={AccountStatus.INACTIVE}>Inactive</SelectItem>
+                                    <SelectItem value="all">Tất cả trạng thái</SelectItem>
+                                    <SelectItem value={AccountStatus.ACTIVE}>Hoạt động</SelectItem>
+                                    <SelectItem value={AccountStatus.BANNED}>Bị khoá</SelectItem>
+                                    <SelectItem value={AccountStatus.INACTIVE}>Không hoạt động</SelectItem>
                                 </SelectContent>
                             </Select>
                             <Select value={roleFilter} onValueChange={setRoleFilter} disabled={isLoading}>
                                 <SelectTrigger className="w-[180px] bg-white border-gray-200">
-                                    <SelectValue placeholder="All Roles" />
+                                    <SelectValue placeholder="Tất cả vai trò" />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    <SelectItem value="all">All Roles</SelectItem>
-                                    <SelectItem value={AccountRole.USER}>User</SelectItem>
-                                    <SelectItem value={AccountRole.ADMIN}>Admin</SelectItem>
+                                    <SelectItem value="all">Tất cả vai trò</SelectItem>
+                                    <SelectItem value={AccountRole.USER}>Người dùng</SelectItem>
+                                    <SelectItem value={AccountRole.ADMIN}>Quản trị viên</SelectItem>
                                 </SelectContent>
                             </Select>
                         </div>
                     </div>
                     <p className="text-gray-500 text-sm">
-                        Showing {accounts.length} of {pagination.totalItems || 0} accounts
+                        Hiển thị {accounts.length} trong tổng số {pagination.totalItems || 0} tài khoản
                     </p>
                 </div>
 
                 {/* Table */}
                 <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
                     {isLoading ? (
-                        <div className="p-8 text-center text-gray-500">Loading accounts...</div>
+                        <div className="p-8 text-center text-gray-500">Đang tải...</div>
                     ) : (
                         <AccountTable
                             accounts={accounts}

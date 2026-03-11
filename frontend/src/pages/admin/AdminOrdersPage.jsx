@@ -114,10 +114,10 @@ export default function AdminOrdersPage() {
         <div>
           <h2 className="flex items-center gap-2 text-2xl font-bold text-[#2c2c2c] mb-2">
             <Package size={24} className="text-[#846551]" />
-            Order Management
+            Quản lý đơn hàng
           </h2>
           <p className="text-gray-500">
-            Showing {orders.length} of {pagination.totalItems || 0} orders
+            Hiển thị {orders.length} trong tổng số {pagination.totalItems || 0} đơn hàng
           </p>
         </div>
 
@@ -128,7 +128,7 @@ export default function AdminOrdersPage() {
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
               <Input
                 type="text"
-                placeholder="Search by order ID, customer name or email..."
+                placeholder="Tìm theo mã đơn, tên hoặc email khách hàng..."
                 value={searchQuery}
                 onChange={(e) => {
                   setSearchQuery(e.target.value);
@@ -146,10 +146,10 @@ export default function AdminOrdersPage() {
               disabled={loading}
             >
               <SelectTrigger className="w-[200px] bg-white border-gray-200">
-                <SelectValue placeholder="All Status" />
+                <SelectValue placeholder="Tất cả trạng thái" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">All Status</SelectItem>
+                <SelectItem value="all">Tất cả trạng thái</SelectItem>
                 <SelectItem value="pending">Chờ xác nhận</SelectItem>
                 <SelectItem value="confirmed">Đã xác nhận</SelectItem>
                 <SelectItem value="shipping">Đang giao</SelectItem>
@@ -163,34 +163,34 @@ export default function AdminOrdersPage() {
         {/* Table */}
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
           {loading ? (
-            <div className="p-8 text-center text-gray-500">Loading orders...</div>
+            <div className="p-8 text-center text-gray-500">Đang tải...</div>
           ) : orders.length === 0 ? (
-            <div className="p-8 text-center text-gray-500">No orders found</div>
+            <div className="p-8 text-center text-gray-500">Không có đơn hàng nào</div>
           ) : (
             <div className="overflow-x-auto">
               <Table>
                 <TableHeader>
                   <TableRow className="bg-gray-50 hover:bg-gray-50">
                     <TableHead className="text-gray-700 font-semibold">
-                      ORDER ID
+                      MÃ ĐỞ N HÀNG
                     </TableHead>
                     <TableHead className="text-gray-700 font-semibold">
-                      CUSTOMER
+                      KHÁCH HÀNG
                     </TableHead>
                     <TableHead className="text-gray-700 font-semibold">
                       EMAIL
                     </TableHead>
                     <TableHead className="text-gray-700 font-semibold">
-                      TOTAL
+                      TỔNG TIỀN
                     </TableHead>
                     <TableHead className="text-gray-700 font-semibold">
-                      STATUS
+                      TRẠNG THÁI
                     </TableHead>
                     <TableHead className="text-gray-700 font-semibold">
-                      DATE
+                      NGÀY ĐẶT
                     </TableHead>
                     <TableHead className="text-gray-700 font-semibold text-center">
-                      ACTIONS
+                      THÁO TÁC
                     </TableHead>
                   </TableRow>
                 </TableHeader>
@@ -209,7 +209,7 @@ export default function AdminOrdersPage() {
                         {order.customerName ||
                           order.customer?.name ||
                           order.addressSnapshot?.fullName ||
-                          "Unknown"}
+                          "Không xác định"}
                       </TableCell>
                       <TableCell className="text-gray-600">
                         {order.customerEmail ||
@@ -235,7 +235,7 @@ export default function AdminOrdersPage() {
                           }
                           className="text-blue-600 hover:text-blue-700"
                         >
-                          View Details
+                          Xem chi tiết
                         </Button>
                       </TableCell>
                     </TableRow>
