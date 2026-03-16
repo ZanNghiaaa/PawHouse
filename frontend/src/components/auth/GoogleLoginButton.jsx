@@ -22,9 +22,10 @@ const Spinner = () => (
 export default function GoogleLoginButton({ onSuccess, onError, disabled }) {
   const [isLoading, setIsLoading] = useState(false)
   const tokenClientRef = useRef(null)
+  const isConfigured = Boolean(GOOGLE_CLIENT_ID)
 
   useEffect(() => {
-    if (!GOOGLE_CLIENT_ID) { 
+    if (!isConfigured) {
       console.error('VITE_GOOGLE_CLIENT_ID is not configured')
       return
     }
@@ -43,7 +44,7 @@ export default function GoogleLoginButton({ onSuccess, onError, disabled }) {
     }
 
     initializeGoogle()
-  }, [])
+  }, [isConfigured])
 
   const handleTokenResponse = async (tokenResponse) => {
     if (tokenResponse.error) {
@@ -77,28 +78,32 @@ export default function GoogleLoginButton({ onSuccess, onError, disabled }) {
     tokenClientRef.current.requestAccessToken()
   }
 
-  if (!GOOGLE_CLIENT_ID) {
-    return null
-  }
-
   return (
-    <button
-      type="button"
-      onClick={handleClick}
-      disabled={disabled || isLoading}
-      className="w-full flex items-center justify-center gap-3 rounded-2xl border border-gray-200 bg-white py-3 px-4 font-medium text-gray-700 hover:bg-gray-50 hover:border-gray-300 transition-all disabled:opacity-60 disabled:cursor-not-allowed"
-    >
-      {isLoading ? (
-        <>
-          <Spinner />
-          <span>Đang xử lý...</span>
-        </>
-      ) : (
-        <>
-          <GoogleIcon />
-          <span>Tiếp tục với Google</span>
-        </>
+    <div className="space-y-2">
+      <button
+        type="button"
+        onClick={handleClick}
+        disabled={disabled || isLoading || !isConfigured}
+        className="w-full flex items-center justify-center gap-3 rounded-2xl border border-gray-200 bg-white py-3 px-4 font-medium text-gray-700 hover:bg-gray-50 hover:border-gray-300 transition-all disabled:opacity-60 disabled:cursor-not-allowed"
+      >
+        {isLoading ? (
+          <>
+            <Spinner />
+            <span>Đang xử lý...</span>
+          </>
+        ) : (
+          <>
+            <GoogleIcon />
+            <span>Tiếp tục với Google</span>
+          </>
+        )}
+      </button>
+
+      {!isConfigured && (
+        <p className="text-xs text-amber-700">
+          Chua cau hinh Google Login. Them VITE_GOOGLE_CLIENT_ID vao file frontend/.env.local.
+        </p>
       )}
-    </button>
+    </div>
   )
 }
