@@ -39,10 +39,14 @@ const productSchema = new mongoose.Schema({
     trim: true 
   },
   isActive: { type: Boolean, default: true },
+  isDeleted: { type: Boolean, default: false },
+  deletedAt: { type: Date, default: null },
+  deletedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
   createdBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' }
 }, { timestamps: true });
 
 productSchema.index({ isActive: 1, createdAt: -1 });
+productSchema.index({ isDeleted: 1, createdAt: -1 });
 productSchema.index({ categoryIds: 1 });
 productSchema.index({ name: 'text', description: 'text', brand: 'text' });
 

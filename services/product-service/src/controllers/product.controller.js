@@ -17,6 +17,9 @@ const productController = {
 
       const query = {};
 
+      // Hide soft-deleted products from normal listing
+      query.isDeleted = false;
+
       if (search) {
         query.$text = { $search: search };
       }
@@ -69,7 +72,7 @@ const productController = {
         "name slug",
       );
 
-      if (!product) {
+      if (!product || product.isDeleted) {
         return res.status(404).json({ error: "Không tìm thấy sản phẩm" });
       }
 
@@ -83,10 +86,10 @@ const productController = {
   // Get product by slug (for public pages)
   async getBySlug(req, res) {
     try {
-      const product = await Product.findOne({ slug: req.params.slug }).populate(
-        "categoryIds",
-        "name slug",
-      );
+      const product = await Product.findOne({
+        slug: req.params.slug,
+        isDeleted: false,
+      }).populate("categoryIds", "name slug");
 
       if (!product) {
         return res.status(404).json({ error: "Không tìm thấy sản phẩm" });
@@ -145,17 +148,28 @@ const productController = {
       }
 
       // Check if SKU already exists
-      const existingSKU = await Product.findOne({ sku: sku.toUpperCase() });
+      const existingSKU = await Product.findOne({
+        sku: sku.toUpperCase(),
+        isDeleted: false,
+      });
       if (existingSKU) {
         return res.status(400).json({ error: "Mã SKU đã tồn tại" });
       }
 
       // Check if slug already exists and auto-generate unique slug
       let finalSlug = slug;
-      const existingProduct = await Product.findOne({ slug: finalSlug });
+      const existingProduct = await Product.findOne({
+        slug: finalSlug,
+        isDeleted: false,
+      });
       if (existingProduct) {
         let counter = 1;
-        while (await Product.findOne({ slug: `${slug}-${counter}` })) {
+        while (
+          await Product.findOne({
+            slug: `${slug}-${counter}`,
+            isDeleted: false,
+          })
+        ) {
           counter++;
         }
         finalSlug = `${slug}-${counter}`;
@@ -232,7 +246,10 @@ const productController = {
         return res.status(403).json({ error: "Không có quyền thực hiện" });
       }
 
-      const product = await Product.findById(req.params.id);
+      const product = await Product.findOne({
+        _id: req.params.id,
+        isDeleted: false,
+      });
       if (!product) {
         return res.status(404).json({ error: "Không tìm thấy sản phẩm" });
       }
@@ -253,6 +270,7 @@ const productController = {
         // Check if SKU already exists for another product
         const existingSKU = await Product.findOne({
           sku: sku.toUpperCase(),
+          isDeleted: false,
           _id: { $ne: req.params.id },
         });
         if (existingSKU) {
@@ -272,6 +290,7 @@ const productController = {
       if (slug && slug !== product.slug) {
         const existingProduct = await Product.findOne({
           slug,
+          isDeleted: false,
           _id: { $ne: req.params.id },
         });
         if (existingProduct) {
@@ -314,14 +333,28 @@ const productController = {
         return res.status(403).json({ error: "Không có quyền thực hiện" });
       }
 
-      const product = await Product.findById(req.params.id);
+      const product = await Product.findOne({
+        _id: req.params.id,
+        isDeleted: false,
+      });
       if (!product) {
         return res.status(404).json({ error: "Không tìm thấy sản phẩm" });
       }
 
-      await Product.findByIdAndDelete(req.params.id);
+      await Product.findByIdAndUpdate(req.params.id, {
+        isDeleted: true,
+        deletedAt: new Date(),
+        deletedBy: req.user?.userId || null,
+      });
 
-      res.json({ message: "Xóa sản phẩm thành công" });
+      res.json({
+        message: "Xóa mềm sản phẩm thành công",
+        deletedProduct: {
+          id: product._id,
+          name: product.name,
+          isDeleted: true,
+        },
+      });
     } catch (error) {
       console.error("Error deleting product:", error);
       res.status(500).json({ error: "Lỗi khi xóa sản phẩm" });
@@ -334,6 +367,7 @@ const productController = {
       const { q } = req.query;
       const products = await Product.find({
         name: { $regex: q, $options: "i" },
+        isDeleted: false,
       })
         .limit(50)
         .sort({ createdAt: -1 });
@@ -348,8 +382,11 @@ const productController = {
   // Get product statistics
   async getStats(req, res) {
     try {
-      const total = await Product.countDocuments();
-      const active = await Product.countDocuments({ isActive: true });
+      const total = await Product.countDocuments({ isDeleted: false });
+      const active = await Product.countDocuments({
+        isActive: true,
+        isDeleted: false,
+      });
 
       res.json({
         total,
